@@ -1,0 +1,603 @@
+"""Tabla periódica interactiva, pintada entera con QPainter en un solo widget.
+
+La capa estática (casillas, cabeceras, leyenda) se cachea en un QPixmap y solo
+se regenera al cambiar tamaño, modo, propiedad o tema. Hover, selección,
+comparación y atenuado se dibujan encima en cada frame: barato y fluido.
+"""
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, QSizeF, Qt, QTimer, QVariantAnimation, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from ..core import repository as repo
+from ..core.schema import CATEGORIES, PROP_BY_KEY
+from . import theme as th
+
+# Filas visuales: 1-7 normales, 9 y 10 (lantánidos/actínidos) tras un espacio.
+GAP_ROWS = 0.38       # espacio entre el período 7 y la fila de lantánidos
+LEFT_MARGIN = 0.42    # columna de números de período (en casillas)
+TOP_MARGIN = 0.10
+
+CATEGORY_ORDER = tuple(CATEGORIES)
+
+
+def _row_offset(ypos: int) -> float:
+    """Fila visual (desde 0) para un ypos del dataset."""
+    if ypos <= 7:
+        return ypos - 1
+    return ypos - 2 + GAP_ROWS  # 9 -> 7+gap, 10 -> 8+gap
+
+
+class PeriodicTable(QWidget):
+    elementSelected = Signal(int)       # clic / teclado
+    compareToggled = Signal(int)        # Ctrl+clic / espacio
+    hoverChanged = Signal(int)          # 0 = ninguno
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.setMinimumSize(560, 340)
+
+        self._els = repo.load()
+        self._mode = "category"            # "category" | "heat"
+        self._heat_key = "electronegativity"
+        self._log = False
+        self._range: tuple[float, float] | None = None
+        self._value_key = "auto"
+        self._selected = 0
+        self._compare: list[int] = []
+        self._hover = 0
+        self._hl: tuple[str, object] | None = None   # ("group"|"period"|"category", valor)
+        self._hl_set: frozenset[int] = frozenset()
+        self._dim = 0.0
+        self._cache: QPixmap | None = None
+
+        self._rects: dict[int, QRectF] = {}
+        self._hit_extra: list[tuple[QRectF, tuple[str, object]]] = []  # cabeceras, leyenda, placeholders
+        self._s = 40.0
+        self._legend_rect = QRectF()
+        self._grad_rect = QRectF()
+
+        self._anim = QVariantAnimation(self, duration=160, easingCurve=QEasingCurve.OutCubic)
+        self._anim.valueChanged.connect(self._on_dim)
+        th.manager().changed.connect(lambda _t: self.invalidate())
+        self._resizing = False
+        self._resize_timer = QTimer(self, singleShot=True, interval=80, timeout=self._end_resize)
+
+    # ---------------------------------------------------------------- API
+    def sizeHint(self) -> QSize:
+        return QSize(1000, 600)
+
+    def set_mode(self, mode: str) -> None:
+        if mode != self._mode:
+            self._mode = mode
+            self.invalidate()
+
+    def mode(self) -> str:
+        return self._mode
+
+    def set_heat_key(self, key: str, log: bool | None = None) -> None:
+        self._heat_key = key
+        self._range = repo.numeric_range(key)
+        if log is None:
+            log = self.suggest_log(key)
+        self._log = log
+        self.invalidate()
+
+    def heat_key(self) -> str:
+        return self._heat_key
+
+    def set_log(self, on: bool) -> None:
+        self._log = on
+        self.invalidate()
+
+    @staticmethod
+    def suggest_log(key: str) -> bool:
+        r = repo.numeric_range(key)
+        return bool(r and r[0] > 0 and r[1] / r[0] > 1000)
+
+    def set_value_key(self, key: str) -> None:
+        self._value_key = key
+        self.invalidate()
+
+    def select(self, z: int, *, emit: bool = True) -> None:
+        if not 1 <= z <= len(self._els):
+            return
+        self._selected = z
+        self.update()
+        if emit:
+            self.elementSelected.emit(z)
+
+    def selected(self) -> int:
+        return self._selected
+
+    def set_compare(self, zs: list[int]) -> None:
+        self._compare = list(zs)
+        self.update()
+
+    def set_highlight(self, kind: str | None, value=None) -> None:
+        new = (kind, value) if kind else None
+        if new == self._hl:
+            return
+        self._hl = new
+        if new:
+            self._hl_set = frozenset(e["z"] for e in self._els if self._matches(e, kind, value))
+        self._anim.stop()
+        self._anim.setStartValue(self._dim)
+        self._anim.setEndValue(1.0 if new else 0.0)
+        self._anim.start()
+
+    def invalidate(self) -> None:
+        self._cache = None
+        self.update()
+
+    # ------------------------------------------------------------ helpers
+    @staticmethod
+    def _matches(e: dict, kind: str, value) -> bool:
+        if kind == "category":
+            return e.get("category") == value
+        if kind == "group":
+            return e.get("group") == value and e.get("ypos", 0) <= 7
+        if kind == "period":
+            return e.get("period") == value
+        return False
+
+    def _on_dim(self, v) -> None:
+        self._dim = float(v)
+        self.update()
+
+    def _value_key_effective(self) -> str:
+        if self._value_key != "auto":
+            return self._value_key
+        return self._heat_key if self._mode == "heat" else "atomic_weight"
+
+    def _norm(self, v) -> float | None:
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not self._range:
+            return None
+        lo, hi = self._range
+        if self._log and lo > 0 and v > 0:
+            lo, hi, v = math.log10(lo), math.log10(hi), math.log10(v)
+        return 0.5 if hi == lo else (v - lo) / (hi - lo)
+
+    def _fill(self, e: dict) -> QColor:
+        if self._mode == "heat":
+            t = self._norm(e.get(self._heat_key))
+            return QColor(th.current().missing) if t is None else th.heat_color(t)
+        return th.manager().cell_color(e.get("category"))
+
+    # ------------------------------------------------------------- layout
+    def resizeEvent(self, ev) -> None:
+        # Mientras se arrastra el borde se reescala la última caché (barato) y la
+        # nítida se regenera recién cuando el tamaño se queda quieto.
+        self._layout()
+        if self._cache is not None and self.isVisible():
+            self._resizing = True
+            self._resize_timer.start()
+        else:
+            self._cache = None
+        super().resizeEvent(ev)
+
+    def _end_resize(self) -> None:
+        self._resizing = False
+        self.invalidate()
+
+    def _layout(self) -> None:
+        w, h = self.width(), self.height()
+        units_w = LEFT_MARGIN + 18 + 0.15
+        units_h = TOP_MARGIN + 7 + GAP_ROWS + 2 + 0.1
+        s = max(8.0, min((w - 24) / units_w, (h - 20) / units_h))
+        self._s = s
+        ox = (w - units_w * s) / 2 + LEFT_MARGIN * s
+        oy = (h - units_h * s) / 2 + TOP_MARGIN * s
+        gap = max(1.5, s * 0.06)
+        self._origin = QPointF(ox, oy)
+
+        def cell(col: float, row: float) -> QRectF:
+            return QRectF(ox + (col - 1) * s + gap / 2, oy + row * s + gap / 2, s - gap, s - gap)
+
+        self._cell = cell
+        self._rects = {e["z"]: cell(e["xpos"], _row_offset(e["ypos"])) for e in self._els}
+
+        extra: list[tuple[QRectF, tuple[str, object]]] = []
+        # números de grupo sobre la casilla más alta de cada columna
+        self._group_hdr: list[tuple[QRectF, int]] = []
+        for g in range(1, 19):
+            top = min((_row_offset(e["ypos"]) for e in self._els if e["xpos"] == g and e["ypos"] <= 7), default=0)
+            r = QRectF(ox + (g - 1) * s, oy + top * s - s * 0.30, s, s * 0.28)
+            self._group_hdr.append((r, g))
+            extra.append((r, ("group", g)))
+        self._period_hdr: list[tuple[QRectF, int]] = []
+        for p in range(1, 8):
+            r = QRectF(ox - LEFT_MARGIN * s, oy + (p - 1) * s, LEFT_MARGIN * s * 0.9, s)
+            self._period_hdr.append((r, p))
+            extra.append((r, ("period", p)))
+        # casillas de referencia La–Lu / Ac–Lr en el grupo 3
+        self._placeholders = [(cell(3, 5), "lanthanide", "57–71"), (cell(3, 6), "actinide", "89–103")]
+        for r, cat, _ in self._placeholders:
+            extra.append((r, ("category", cat)))
+        # etiquetas de las filas f
+        self._frow_labels = [
+            (QRectF(ox, oy + _row_offset(9) * s, 2 * s - gap, s), "lanthanide", "Lantánidos"),
+            (QRectF(ox, oy + _row_offset(10) * s, 2 * s - gap, s), "actinide", "Actínidos"),
+        ]
+        for r, cat, _ in self._frow_labels:
+            extra.append((r, ("category", cat)))
+
+        # zona libre arriba al centro (columnas 3-12, filas 1-3) = leyenda
+        lr = QRectF(ox + 2 * s + s * 0.15, oy + s * 0.05, 10 * s - s * 0.3, 2.62 * s)
+        self._legend_rect = lr
+        self._chips: list[tuple[QRectF, str]] = []
+        cols, rows = 3, 4
+        cw, ch = lr.width() / cols, min(lr.height() / (rows + 0.2), s * 0.55)
+        y0 = lr.top() + (lr.height() - ch * rows) / 2
+        for i, cat in enumerate(CATEGORY_ORDER):
+            c, r = i // rows, i % rows
+            rect = QRectF(lr.left() + c * cw, y0 + r * ch, cw - s * 0.1, ch - s * 0.06)
+            self._chips.append((rect, cat))
+            if self._mode == "category":
+                extra.append((rect, ("category", cat)))
+        self._grad_rect = QRectF(lr.left() + s * 0.2, lr.top() + lr.height() * 0.42,
+                                 lr.width() - s * 0.4, max(6.0, s * 0.30))
+        self._hit_extra = extra
+
+    # ------------------------------------------------------------- pintar
+    def _fonts(self, s: float) -> dict[str, QFont]:
+        base = self.font().family()
+
+        def f(px: float, weight=QFont.Normal) -> QFont:
+            font = QFont(base)
+            font.setPixelSize(max(6, round(px)))
+            font.setWeight(weight)
+            return font
+
+        return {
+            "z": f(s * 0.17, QFont.DemiBold),
+            "sym": f(s * 0.38, QFont.Bold),
+            "name": f(s * 0.135),
+            "val": f(s * 0.125, QFont.DemiBold),
+            "hdr": f(s * 0.2, QFont.DemiBold),
+            "legend": f(max(9, s * 0.2)),
+            "title": f(max(10, s * 0.26), QFont.DemiBold),
+        }
+
+    def _build_cache(self) -> QPixmap:
+        if not self._rects:
+            self._layout()
+        dpr = self.devicePixelRatioF()
+        pm = QPixmap(round(self.width() * dpr), round(self.height() * dpr))
+        pm.setDevicePixelRatio(dpr)
+        t = th.current()
+        pm.fill(QColor(t.window))
+        p = QPainter(pm)
+        p.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
+        s = self._s
+        F = self._fonts(s)
+        self._layout_fonts = F
+        radius = s * 0.11
+        vkey = self._value_key_effective()
+        show_small = s >= 46
+
+        # cabeceras
+        p.setFont(F["hdr"])
+        p.setPen(QColor(t.text_faint))
+        for r, g in self._group_hdr:
+            p.drawText(r, Qt.AlignCenter, str(g))
+        for r, per in self._period_hdr:
+            p.drawText(r, Qt.AlignRight | Qt.AlignVCenter, f"{per}  ")
+
+        # casillas
+        for e in self._els:
+            r = self._rects[e["z"]]
+            bg = self._fill(e)
+            p.setPen(Qt.NoPen)
+            p.setBrush(bg)
+            p.drawRoundedRect(r, radius, radius)
+            missing = self._mode == "heat" and self._norm(e.get(self._heat_key)) is None
+            if self._mode == "heat":
+                fg = QColor(t.text_faint) if missing else th.readable_text(bg)
+            else:
+                fg = QColor(t.cell_text)
+            # brillo sutil arriba
+            if not missing:
+                hi = QLinearGradient(r.topLeft(), r.bottomLeft())
+                hi.setColorAt(0, QColor(255, 255, 255, 26))
+                hi.setColorAt(0.5, QColor(255, 255, 255, 0))
+                p.setBrush(hi)
+                p.drawRoundedRect(r, radius, radius)
+            pad = s * 0.07
+            inner = r.adjusted(pad, pad * 0.6, -pad, -pad * 0.6)
+            p.setPen(fg)
+            p.setFont(F["z"])
+            p.drawText(inner, Qt.AlignLeft | Qt.AlignTop, str(e["z"]))
+            p.setFont(F["sym"])
+            sym_rect = QRectF(r.left(), r.top() + r.height() * (0.14 if show_small else 0.18), r.width(), r.height() * 0.46)
+            p.drawText(sym_rect, Qt.AlignCenter, e["symbol"])
+            if show_small:
+                p.setFont(F["name"])
+                fm = QFontMetricsF(F["name"])
+                nr = QRectF(inner.left(), r.top() + r.height() * 0.58, inner.width(), r.height() * 0.2)
+                p.drawText(nr, Qt.AlignHCenter | Qt.AlignVCenter, fm.elidedText(e["name"], Qt.ElideRight, nr.width()))
+                if vkey and vkey != "none":
+                    txt = repo.format_value(vkey, e.get(vkey), with_unit=False)
+                    c = QColor(fg)
+                    c.setAlphaF(0.78)
+                    p.setPen(c)
+                    p.setFont(F["val"])
+                    fm = QFontMetricsF(F["val"])
+                    vr = QRectF(inner.left(), r.top() + r.height() * 0.76, inner.width(), r.height() * 0.19)
+                    p.drawText(vr, Qt.AlignHCenter | Qt.AlignVCenter, fm.elidedText(txt, Qt.ElideRight, vr.width()))
+
+        # referencias La–Lu / Ac–Lr
+        for r, cat, label in self._placeholders:
+            col = th.manager().category_color(cat) if self._mode == "category" else QColor(t.text_faint)
+            pen = QPen(col, max(1.0, s * 0.025), Qt.DashLine)
+            p.setPen(pen)
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(r.adjusted(1, 1, -1, -1), radius, radius)
+            p.setFont(F["name"] if show_small else F["z"])
+            p.setPen(QColor(t.text_muted))
+            p.drawText(r, Qt.AlignCenter, label)
+        p.setFont(F["hdr"])
+        for r, cat, label in self._frow_labels:
+            p.setPen(QColor(t.text_faint))
+            p.drawText(r.adjusted(0, 0, -s * 0.15, 0), Qt.AlignRight | Qt.AlignVCenter, label)
+
+        # leyenda
+        if self._mode == "category":
+            self._paint_category_legend(p, F)
+        else:
+            self._paint_heat_legend(p, F)
+        p.end()
+        return pm
+
+    def _paint_category_legend(self, p: QPainter, F: dict) -> None:
+        t = th.current()
+        p.setFont(F["legend"])
+        fm = QFontMetricsF(F["legend"])
+        for rect, cat in self._chips:
+            sw = min(rect.height() * 0.62, self._s * 0.3)
+            sq = QRectF(rect.left() + 4, rect.center().y() - sw / 2, sw, sw)
+            p.setPen(Qt.NoPen)
+            p.setBrush(th.manager().category_color(cat))
+            p.drawRoundedRect(sq, sw * 0.28, sw * 0.28)
+            p.setPen(QColor(t.text_muted))
+            tr = QRectF(sq.right() + sw * 0.5, rect.top(), rect.right() - sq.right() - sw * 0.5, rect.height())
+            p.drawText(tr, Qt.AlignVCenter | Qt.AlignLeft, fm.elidedText(CATEGORIES[cat], Qt.ElideRight, tr.width()))
+
+    def _paint_heat_legend(self, p: QPainter, F: dict) -> None:
+        t = th.current()
+        gr = self._grad_rect
+        prop = PROP_BY_KEY.get(self._heat_key)
+        title = prop.label if prop else self._heat_key
+        if prop and prop.unit:
+            title += f"  ({prop.unit})"
+        if self._log:
+            title += "  · escala logarítmica"
+        p.setFont(F["title"])
+        p.setPen(QColor(t.text))
+        p.drawText(QRectF(gr.left(), self._legend_rect.top(), gr.width(), gr.top() - self._legend_rect.top() - 4),
+                   Qt.AlignLeft | Qt.AlignBottom, title)
+        g = QLinearGradient(gr.topLeft(), gr.topRight())
+        for pos, col in th.HEAT_STOPS:
+            g.setColorAt(pos, col)
+        p.setPen(Qt.NoPen)
+        p.setBrush(g)
+        p.drawRoundedRect(gr, gr.height() / 2, gr.height() / 2)
+        p.setFont(F["legend"])
+        p.setPen(QColor(t.text_muted))
+        lab = QRectF(gr.left(), gr.bottom() + 3, gr.width(), self._s * 0.34)
+        if self._range:
+            lo, hi = self._range
+            p.drawText(lab, Qt.AlignLeft | Qt.AlignTop, repo.format_value(self._heat_key, lo))
+            p.drawText(lab, Qt.AlignRight | Qt.AlignTop, repo.format_value(self._heat_key, hi))
+        # muestra de "sin dato"
+        n_missing = sum(1 for e in self._els if self._norm(e.get(self._heat_key)) is None)
+        sw = self._s * 0.24
+        sq = QRectF(gr.center().x() - sw * 2.6, lab.bottom() + sw * 0.25, sw, sw)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(t.missing))
+        p.drawRoundedRect(sq, 3, 3)
+        p.setPen(QColor(t.text_faint))
+        p.drawText(QRectF(sq.right() + 6, sq.top() - 4, gr.width() / 2, sw + 8), Qt.AlignVCenter | Qt.AlignLeft,
+                   f"Sin dato ({n_missing})")
+
+    def paintEvent(self, ev) -> None:
+        if self._resizing and self._cache is not None:
+            p = QPainter(self)
+            p.fillRect(self.rect(), QColor(th.current().window))
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            dpr = self._cache.devicePixelRatio()
+            src = QSizeF(self._cache.width() / dpr, self._cache.height() / dpr)
+            k = min(self.width() / src.width(), self.height() / src.height())
+            tw, th_ = src.width() * k, src.height() * k
+            p.drawPixmap(QRectF((self.width() - tw) / 2, (self.height() - th_) / 2, tw, th_), self._cache,
+                         QRectF(0, 0, self._cache.width(), self._cache.height()))
+            p.end()
+            return
+        if self._cache is None or self._cache.size() != self.size() * self.devicePixelRatioF():
+            self._layout()
+            self._cache = self._build_cache()
+        p = QPainter(self)
+        p.drawPixmap(0, 0, self._cache)
+        p.setRenderHint(QPainter.Antialiasing)
+        t = th.current()
+        s = self._s
+        radius = s * 0.11
+
+        # atenuado de lo que no está resaltado
+        if self._dim > 0.001 and self._hl:
+            veil = QColor(t.window)
+            veil.setAlphaF(0.72 * self._dim)
+            p.setPen(Qt.NoPen)
+            p.setBrush(veil)
+            for z, r in self._rects.items():
+                if z not in self._hl_set:
+                    p.drawRoundedRect(r.adjusted(-0.5, -0.5, 0.5, 0.5), radius, radius)
+            ring = QColor(t.text)
+            ring.setAlphaF(0.55 * self._dim)
+            p.setPen(QPen(ring, 1.2))
+            p.setBrush(Qt.NoBrush)
+            for z in self._hl_set:
+                p.drawRoundedRect(self._rects[z], radius, radius)
+            # chip de leyenda activo
+            kind, val = self._hl
+            if kind == "category" and self._mode == "category":
+                for rect, cat in self._chips:
+                    if cat == val:
+                        p.setPen(QPen(QColor(t.accent), 1.5))
+                        p.drawRoundedRect(rect, 6, 6)
+
+        # hover: levanta la casilla con borde claro
+        if self._hover and self._hover in self._rects:
+            r = self._rects[self._hover]
+            glow = QColor(255, 255, 255, 34 if t.dark else 60)
+            p.setPen(Qt.NoPen)
+            p.setBrush(glow)
+            p.drawRoundedRect(r, radius, radius)
+            p.setPen(QPen(QColor(t.text), max(1.2, s * 0.03)))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+            if self._mode == "heat":
+                self._paint_heat_marker(p, self._hover)
+        if self._mode == "heat" and self._selected and self._selected != self._hover:
+            self._paint_heat_marker(p, self._selected, faint=True)
+
+        # comparación: borde y número
+        badge_font = QFont(self.font().family())
+        badge_font.setPixelSize(max(8, round(s * 0.16)))
+        badge_font.setWeight(QFont.Bold)
+        for i, z in enumerate(self._compare):
+            r = self._rects.get(z)
+            if not r:
+                continue
+            p.setPen(QPen(QColor(t.accent), max(2.0, s * 0.05)))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(r.adjusted(1, 1, -1, -1), radius, radius)
+            d = s * 0.27
+            br = QRectF(r.right() - d * 0.85, r.top() - d * 0.15, d, d)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(t.accent))
+            p.drawEllipse(br)
+            p.setPen(QColor(t.accent_text))
+            p.setFont(badge_font)
+            p.drawText(br, Qt.AlignCenter, str(i + 1))
+
+        # selección: anillo doble (acento + separación)
+        if self._selected in self._rects and not self._compare:
+            r = self._rects[self._selected]
+            w = max(2.0, s * 0.055)
+            p.setBrush(Qt.NoBrush)
+            p.setPen(QPen(QColor(t.window), w * 2.2))
+            p.drawRoundedRect(r.adjusted(-w, -w, w, w), radius + w, radius + w)
+            p.setPen(QPen(QColor(t.accent), w))
+            p.drawRoundedRect(r.adjusted(-w, -w, w, w), radius + w, radius + w)
+        p.end()
+
+    def _paint_heat_marker(self, p: QPainter, z: int, faint: bool = False) -> None:
+        t = self._norm(self._els[z - 1].get(self._heat_key))
+        if t is None:
+            return
+        gr = self._grad_rect
+        x = gr.left() + t * gr.width()
+        h = gr.height() * 0.55
+        tri = QPolygonF([QPointF(x, gr.top() - 2), QPointF(x - h * 0.7, gr.top() - 2 - h), QPointF(x + h * 0.7, gr.top() - 2 - h)])
+        col = QColor(th.current().text)
+        if faint:
+            col.setAlphaF(0.45)
+        p.setPen(Qt.NoPen)
+        p.setBrush(col)
+        p.drawPolygon(tri)
+        p.setPen(QPen(col, 1.5))
+        p.drawLine(QPointF(x, gr.top()), QPointF(x, gr.bottom()))
+
+    # ------------------------------------------------------------ eventos
+    def _hit(self, pos: QPointF) -> int:
+        for z, r in self._rects.items():
+            if r.contains(pos):
+                return z
+        return 0
+
+    def _hit_extra_at(self, pos: QPointF):
+        for r, what in self._hit_extra:
+            if r.contains(pos):
+                return what
+        return None
+
+    def mouseMoveEvent(self, ev) -> None:
+        pos = ev.position()
+        z = self._hit(pos)
+        if z != self._hover:
+            self._hover = z
+            self.hoverChanged.emit(z)
+            self.update()
+        extra = None if z else self._hit_extra_at(pos)
+        self.setCursor(Qt.PointingHandCursor if (z or extra) else Qt.ArrowCursor)
+        self.set_highlight(*(extra if extra else (None, None)))
+
+    def leaveEvent(self, ev) -> None:
+        if self._hover:
+            self._hover = 0
+            self.hoverChanged.emit(0)
+        self.set_highlight(None)
+        self.update()
+
+    def mousePressEvent(self, ev) -> None:
+        if ev.button() != Qt.LeftButton:
+            return
+        z = self._hit(ev.position())
+        if not z:
+            return
+        if ev.modifiers() & Qt.ControlModifier:
+            self.compareToggled.emit(z)
+        else:
+            self.select(z)
+
+    def keyPressEvent(self, ev) -> None:
+        dirs = {Qt.Key_Left: (-1, 0), Qt.Key_Right: (1, 0), Qt.Key_Up: (0, -1), Qt.Key_Down: (0, 1)}
+        if ev.key() in dirs:
+            self.select(self._neighbor(self._selected or 1, *dirs[ev.key()]))
+            return
+        if ev.key() == Qt.Key_Space and self._selected:
+            self.compareToggled.emit(self._selected)
+            return
+        if ev.key() == Qt.Key_Home:
+            self.select(1)
+            return
+        if ev.key() == Qt.Key_End:
+            self.select(len(self._els))
+            return
+        super().keyPressEvent(ev)
+
+    def _neighbor(self, z: int, dx: int, dy: int) -> int:
+        if not self._rects:
+            self._layout()
+        c = self._rects[z].center()
+        best, best_score = z, float("inf")
+        for oz, r in self._rects.items():
+            if oz == z:
+                continue
+            d = r.center() - c
+            primary = d.x() * dx + d.y() * dy
+            if primary <= 1:
+                continue
+            secondary = abs(d.y()) if dx else abs(d.x())
+            score = primary + secondary * 3
+            if score < best_score:
+                best, best_score = oz, score
+        return best
+
+    def focusInEvent(self, ev) -> None:
+        self.update()
+        super().focusInEvent(ev)
+
+    def grab_clean(self) -> QPixmap:
+        """Captura sin hover (para capturas y exportes rápidos)."""
+        hv, self._hover = self._hover, 0
+        pm = self.grab()
+        self._hover = hv
+        return pm
