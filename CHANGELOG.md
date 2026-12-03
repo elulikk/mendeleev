@@ -27,6 +27,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 📄 Hoja A4, A3 o Carta, horizontal o vertical, con título, subtítulo, pie, bloque f debajo o integrado (32 columnas) y leyenda con casilla de ejemplo explicada.
 - 💾 Diseños guardables y abribles en `.json`, 5 diseños incluidos y el último usado recordado entre sesiones.
 - 👀 Vista previa en vivo con zoom (Ctrl + rueda) y redibujo diferido para que no se trabe. También se abre suelto con `python -m mendeleev_app.export`.
+- 🖼️ `tools/export_examples.py`: regenera los ejemplos del exportador (PDF, PNG y SVG) en `capturas/export/`.
 
 ### 🔧 Cambiado
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.
