@@ -1,0 +1,532 @@
+"""Ventana principal sin marco (estilo MAGNETO): barra de título propia,
+barra de herramientas, tabla periódica y panel de tarjeta / comparación."""
+from __future__ import annotations
+
+from PySide6.QtCore import QByteArray, QEvent, QPointF, QRectF, QSize, Qt, QTimer
+from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen, QShortcut
+from PySide6.QtWidgets import (
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QSplitter, QStackedWidget,
+    QToolButton, QVBoxLayout, QWidget,
+)
+
+from ..core import repository as repo
+from ..core.schema import PROPERTIES, Kind
+from . import settings as st
+from . import theme as th
+from .compare import MAX_COMPARE, CompareView
+from .element_card import ElementCard
+from .logo import paint_logo
+from .periodic_table import PeriodicTable
+from .search import SearchPalette
+
+GRIP = 6  # px del borde para redimensionar
+
+NUMERIC_PROPS = [p for p in PROPERTIES if p.kind is Kind.NUM and p.key != "z"]
+
+
+class WinButton(QToolButton):
+    """Botón de la barra de título con el glifo dibujado a mano."""
+
+    def __init__(self, kind: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.kind = kind
+        self.setObjectName("WinClose" if kind == "close" else "WinBtn")
+        self.setFixedSize(46, 34)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.maximized = False
+
+    def paintEvent(self, ev) -> None:
+        super().paintEvent(ev)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        col = QColor("#ffffff") if (self.kind == "close" and self.underMouse()) else QColor(th.current().text)
+        p.setPen(QPen(col, 1.1))
+        c = QPointF(self.width() / 2, self.height() / 2)
+        d = 5.0
+        if self.kind == "min":
+            p.drawLine(QPointF(c.x() - d, c.y()), QPointF(c.x() + d, c.y()))
+        elif self.kind == "max":
+            if self.maximized:
+                p.drawRect(QRectF(c.x() - d, c.y() - d + 2, 2 * d - 2, 2 * d - 2))
+                p.drawPolyline([QPointF(c.x() - d + 2, c.y() - d), QPointF(c.x() + d, c.y() - d),
+                                QPointF(c.x() + d, c.y() + d - 2)])
+            else:
+                p.drawRect(QRectF(c.x() - d, c.y() - d, 2 * d, 2 * d))
+        else:
+            p.drawLine(QPointF(c.x() - d, c.y() - d), QPointF(c.x() + d, c.y() + d))
+            p.drawLine(QPointF(c.x() + d, c.y() - d), QPointF(c.x() - d, c.y() + d))
+        p.end()
+
+
+class LogoMark(QWidget):
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(22, 22)
+
+    def paintEvent(self, ev) -> None:
+        p = QPainter(self)
+        paint_logo(p, QRectF(self.rect()), 0.1, tile=False)
+        p.end()
+
+
+class TitleBar(QWidget):
+    def __init__(self, win: "MainWindow") -> None:
+        super().__init__(win)
+        self.win = win
+        self.setObjectName("TitleBar")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setFixedHeight(34)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(12, 0, 0, 0)
+        lay.setSpacing(8)
+        lay.addWidget(LogoMark())
+        title = QLabel("Mendeleev")
+        title.setObjectName("TitleText")
+        lay.addWidget(title)
+        self.subtitle = QLabel("· Tabla periódica")
+        self.subtitle.setObjectName("Faint")
+        lay.addWidget(self.subtitle)
+        lay.addStretch(1)
+        self.btn_min = WinButton("min")
+        self.btn_max = WinButton("max")
+        self.btn_close = WinButton("close")
+        self.btn_min.setToolTip("Minimizar")
+        self.btn_max.setToolTip("Maximizar")
+        self.btn_close.setToolTip("Cerrar")
+        self.btn_min.clicked.connect(win.showMinimized)
+        self.btn_max.clicked.connect(win.toggle_maximized)
+        self.btn_close.clicked.connect(win.close)
+        for b in (self.btn_min, self.btn_max, self.btn_close):
+            lay.addWidget(b)
+
+    def mousePressEvent(self, ev) -> None:
+        if ev.button() == Qt.LeftButton:
+            handle = self.win.windowHandle()
+            if handle:
+                handle.startSystemMove()
+
+    def mouseDoubleClickEvent(self, ev) -> None:
+        if ev.button() == Qt.LeftButton:
+            self.win.toggle_maximized()
+
+
+class MainWindow(QWidget):
+    def __init__(self) -> None:
+        super().__init__(None, Qt.Window | Qt.FramelessWindowHint)
+        self.setObjectName("Root")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setMouseTracking(True)
+        self.setWindowTitle("Mendeleev")
+        self.setMinimumSize(900, 560)
+        self._compare: list[int] = []
+        self._sizes_before_compare: list[int] | None = None
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(GRIP - 5, GRIP - 5, GRIP - 5, GRIP - 5)
+        root.setSpacing(0)
+        self._root_layout = root
+        self.titlebar = TitleBar(self)
+        root.addWidget(self.titlebar)
+        root.addWidget(self._build_toolbar())
+
+        self.table = PeriodicTable()
+        self.card = ElementCard()
+        self.card.setObjectName("CardPanel")
+        self.card.setAttribute(Qt.WA_StyledBackground, True)
+        self.compare = CompareView()
+        self.compare.setObjectName("CardPanel")
+        self.compare.setAttribute(Qt.WA_StyledBackground, True)
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self.card)
+        self.stack.addWidget(self.compare)
+        self.stack.setMinimumWidth(330)
+
+        table_pane = QWidget()
+        table_pane.setObjectName("TablePane")
+        table_pane.setAttribute(Qt.WA_StyledBackground, True)
+        tl = QVBoxLayout(table_pane)
+        tl.setContentsMargins(10, 8, 6, 6)
+        tl.addWidget(self.table)
+
+        self.splitter = QSplitter(Qt.Horizontal)
+        self.splitter.setHandleWidth(1)
+        self.splitter.addWidget(table_pane)
+        self.splitter.addWidget(self.stack)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setStretchFactor(1, 0)
+        self.splitter.setCollapsible(0, False)
+        self.splitter.setCollapsible(1, False)
+        root.addWidget(self.splitter, 1)
+
+        self.palette = SearchPalette(self)
+        self.toast_label = QLabel(self)
+        self.toast_label.setObjectName("Toast")
+        self.toast_label.hide()
+        self._toast_timer = QTimer(self, singleShot=True, interval=1900, timeout=self.toast_label.hide)
+
+        # señales
+        self.table.elementSelected.connect(self._on_select)
+        self.table.compareToggled.connect(self._toggle_compare)
+        self.card.toast.connect(self.show_toast)
+        self.card.keysChanged.connect(self._refresh_compare)
+        self.compare.closed.connect(self.clear_compare)
+        self.compare.removeRequested.connect(self._toggle_compare)
+        self.palette.chosen.connect(self._jump_to)
+        th.manager().changed.connect(self._on_theme)
+
+        for seq in ("Ctrl+K", "Ctrl+F"):
+            QShortcut(QKeySequence(seq), self, activated=self.palette.open)
+        QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self._escape)
+        QShortcut(QKeySequence("F11"), self, activated=self.toggle_maximized)
+        QShortcut(QKeySequence("Ctrl+T"), self, activated=self.toggle_theme)
+        QShortcut(QKeySequence("Ctrl+1"), self, activated=lambda: self.set_mode("category"))
+        QShortcut(QKeySequence("Ctrl+2"), self, activated=lambda: self.set_mode("heat"))
+        QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
+        QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
+        copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
+        copy.setContext(Qt.WidgetShortcut)
+
+        self._restore()
+        self._edge_state = Qt.Edges()
+        self._override = False
+        QApplication.instance().installEventFilter(self)
+
+    # ----------------------------------------------------------- toolbar
+    def _build_toolbar(self) -> QWidget:
+        bar = QWidget()
+        bar.setObjectName("ToolBar")
+        bar.setAttribute(Qt.WA_StyledBackground, True)
+        lay = QHBoxLayout(bar)
+        lay.setContentsMargins(14, 8, 14, 8)
+        lay.setSpacing(8)
+
+        self.mode_group = QButtonGroup(self)
+        self.btn_cat = QPushButton("Categorías")
+        self.btn_cat.setObjectName("SegLeft")
+        self.btn_heat = QPushButton("Mapa de calor")
+        self.btn_heat.setObjectName("SegRight")
+        self.btn_cat.setToolTip("Colorear por categoría química (Ctrl+1)")
+        self.btn_heat.setToolTip("Colorear según una propiedad numérica (Ctrl+2)")
+        seg = QHBoxLayout()
+        seg.setSpacing(0)
+        for b in (self.btn_cat, self.btn_heat):
+            b.setCheckable(True)
+            self.mode_group.addButton(b)
+            seg.addWidget(b)
+        lay.addLayout(seg)
+        self.btn_cat.clicked.connect(lambda: self.set_mode("category"))
+        self.btn_heat.clicked.connect(lambda: self.set_mode("heat"))
+
+        self.heat_combo = QComboBox()
+        self.heat_combo.setMinimumWidth(230)
+        self.heat_combo.setMaxVisibleItems(20)
+        for p in NUMERIC_PROPS:
+            self.heat_combo.addItem(p.label, p.key)
+        self.heat_combo.currentIndexChanged.connect(self._on_heat_prop)
+        lay.addWidget(self.heat_combo)
+        self.log_check = QCheckBox("Escala log")
+        self.log_check.setToolTip("Escala logarítmica: útil cuando los valores abarcan varios órdenes de magnitud")
+        self.log_check.toggled.connect(self._on_log)
+        lay.addWidget(self.log_check)
+
+        lay.addSpacing(10)
+        lbl = QLabel("En la casilla:")
+        lbl.setObjectName("Muted")
+        lay.addWidget(lbl)
+        self.value_combo = QComboBox()
+        self.value_combo.setMinimumWidth(170)
+        self.value_combo.setMaxVisibleItems(20)
+        self.value_combo.addItem("Automático", "auto")
+        self.value_combo.addItem("Nada", "none")
+        for p in PROPERTIES:
+            if p.key in ("z", "symbol", "name") or p.kind is Kind.LIST:
+                continue
+            self.value_combo.addItem(p.label, p.key)
+        self.value_combo.setToolTip("Qué dato se ve abajo de cada casilla")
+        self.value_combo.currentIndexChanged.connect(self._on_value_key)
+        lay.addWidget(self.value_combo)
+
+        lay.addStretch(1)
+        self.search_btn = QPushButton("⌕   Buscar elemento…        Ctrl+K")
+        self.search_btn.setObjectName("SearchBtn")
+        self.search_btn.clicked.connect(lambda: self.palette.open())
+        lay.addWidget(self.search_btn)
+        self.export_btn = QPushButton("Exportar tabla…")
+        self.export_btn.setObjectName("Primary")
+        self.export_btn.setToolTip("Exportar la tabla a PDF o PNG (Ctrl+E)")
+        self.export_btn.clicked.connect(self._export)
+        lay.addWidget(self.export_btn)
+        self.theme_btn = QPushButton()
+        self.theme_btn.setFixedWidth(40)
+        self.theme_btn.clicked.connect(self.toggle_theme)
+        lay.addWidget(self.theme_btn)
+        return bar
+
+    # ------------------------------------------------------------- estado
+    def _restore(self) -> None:
+        t = st.get_str("ui/theme", "oscuro")
+        self._apply_theme_button(t)
+        heat = st.get_str("table/heat_prop", "electronegativity")
+        i = max(0, self.heat_combo.findData(heat))
+        self.heat_combo.blockSignals(True)
+        self.heat_combo.setCurrentIndex(i)
+        self.heat_combo.blockSignals(False)
+        key = self.heat_combo.currentData()
+        log_default = PeriodicTable.suggest_log(key)
+        log = st.get_bool(f"table/log/{key}", log_default)
+        self.log_check.blockSignals(True)
+        self.log_check.setChecked(log)
+        self.log_check.blockSignals(False)
+        self.table.set_heat_key(key, log)
+        vk = st.get_str("table/cell_value", "auto")
+        vi = max(0, self.value_combo.findData(vk))
+        self.value_combo.blockSignals(True)
+        self.value_combo.setCurrentIndex(vi)
+        self.value_combo.blockSignals(False)
+        self.table.set_value_key(self.value_combo.currentData())
+        self.set_mode(st.get_str("table/mode", "category"), save=False)
+
+        z = st.get_int("element/last", 26)
+        if not 1 <= z <= len(repo.load()):
+            z = 26
+        self.table.select(z, emit=False)
+        self.card.set_element(repo.by_z(z))
+
+        geo = st.store().value("window/geometry")
+        if isinstance(geo, QByteArray) and not geo.isEmpty():
+            self.restoreGeometry(geo)
+        else:
+            self.resize(1480, 860)
+        split = st.store().value("window/splitter")
+        if isinstance(split, QByteArray) and not split.isEmpty():
+            self.splitter.restoreState(split)
+        else:
+            self.splitter.setSizes([1060, 400])
+
+    def start_maximized(self) -> bool:
+        return st.get_bool("window/maximized", False)
+
+    def closeEvent(self, ev) -> None:
+        s = st.store()
+        s.setValue("window/maximized", self.isMaximized())
+        if not self.isMaximized():
+            s.setValue("window/geometry", self.saveGeometry())
+        s.setValue("window/splitter", self.splitter.saveState())
+        s.setValue("element/last", self.table.selected())
+        super().closeEvent(ev)
+
+    # ------------------------------------------------------------- modos
+    def set_mode(self, mode: str, save: bool = True) -> None:
+        if mode not in ("category", "heat"):
+            mode = "category"
+        (self.btn_cat if mode == "category" else self.btn_heat).setChecked(True)
+        heat = mode == "heat"
+        self.heat_combo.setVisible(heat)
+        self.log_check.setVisible(heat)
+        self.table.set_mode(mode)
+        if save:
+            st.put("table/mode", mode)
+
+    def _on_heat_prop(self, _i: int) -> None:
+        key = self.heat_combo.currentData()
+        st.put("table/heat_prop", key)
+        log = st.get_bool(f"table/log/{key}", PeriodicTable.suggest_log(key))
+        self.log_check.blockSignals(True)
+        self.log_check.setChecked(log)
+        self.log_check.blockSignals(False)
+        self.table.set_heat_key(key, log)
+        if self.table.mode() != "heat":
+            self.set_mode("heat")
+
+    def _on_log(self, on: bool) -> None:
+        st.put(f"table/log/{self.heat_combo.currentData()}", on)
+        self.table.set_log(on)
+
+    def _on_value_key(self, _i: int) -> None:
+        key = self.value_combo.currentData()
+        st.put("table/cell_value", key)
+        self.table.set_value_key(key)
+
+    # -------------------------------------------------------------- tema
+    def toggle_theme(self) -> None:
+        name = "claro" if th.current().dark else "oscuro"
+        st.put("ui/theme", name)
+        th.manager().set_theme(name)
+
+    def _apply_theme_button(self, name: str) -> None:
+        dark = name != "claro"
+        self.theme_btn.setText("☀" if dark else "☾")
+        self.theme_btn.setToolTip(("Pasar a tema claro" if dark else "Pasar a tema oscuro") + " (Ctrl+T)")
+
+    def _on_theme(self, t: th.Theme) -> None:
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.instance().setStyleSheet(th.stylesheet(t))
+        self._apply_theme_button(t.name)
+        for b in (self.titlebar.btn_min, self.titlebar.btn_max, self.titlebar.btn_close):
+            b.update()
+
+    # --------------------------------------------------------- selección
+    def _on_select(self, z: int) -> None:
+        self.card.set_element(repo.by_z(z))
+        st.put("element/last", z)
+        if self._compare:
+            self.clear_compare()
+
+    def _jump_to(self, z: int) -> None:
+        self.clear_compare()
+        self.table.select(z)
+        self.table.setFocus()
+
+    def _toggle_compare(self, z: int) -> None:
+        cur = list(self._compare)
+        if not cur and self.table.selected() and self.table.selected() != z:
+            cur = [self.table.selected()]
+        if z in cur:
+            cur.remove(z)
+        elif len(cur) >= MAX_COMPARE:
+            self.show_toast(f"Podés comparar hasta {MAX_COMPARE} elementos")
+            return
+        else:
+            cur.append(z)
+        self._compare = cur
+        self.table.set_compare(cur)
+        self._refresh_compare()
+
+    def _refresh_compare(self, *_):
+        if len(self._compare) >= 2:
+            self.compare.set_data(self._compare, self.card.keys())
+            if self.stack.currentWidget() is not self.compare:
+                self._sizes_before_compare = self.splitter.sizes()
+            self.stack.setCurrentWidget(self.compare)
+            self._fit_compare()
+        else:
+            self.stack.setCurrentWidget(self.card)
+            if len(self._compare) == 1:
+                z = self._compare[0]
+                self.card.set_element(repo.by_z(z))
+
+    def _fit_compare(self) -> None:
+        """Ensancha el panel para que las columnas entren sin scroll horizontal."""
+        total = sum(self.splitter.sizes())
+        want = min(CompareView.preferred_width(len(self._compare)), int(total * 0.62))
+        if self.splitter.sizes()[1] < want:
+            self.splitter.setSizes([total - want, want])
+
+    def clear_compare(self) -> None:
+        if not self._compare:
+            return
+        self._compare = []
+        self.table.set_compare([])
+        self.stack.setCurrentWidget(self.card)
+        if self._sizes_before_compare:
+            self.splitter.setSizes(self._sizes_before_compare)
+            self._sizes_before_compare = None
+
+    def _escape(self) -> None:
+        if self.palette.isVisible():
+            self.palette.close_palette()
+        elif self._compare:
+            self.clear_compare()
+        else:
+            self.table.set_highlight(None)
+
+    # ------------------------------------------------------------ varios
+    def _export(self) -> None:
+        try:
+            from mendeleev_app.export import open_export_dialog
+        except ImportError:
+            self.show_toast("Exportar tabla: próximamente")
+            return
+        try:
+            open_export_dialog(self)
+        except TypeError:
+            open_export_dialog()
+
+    def show_toast(self, text: str) -> None:
+        self.toast_label.setText(text)
+        self.toast_label.adjustSize()
+        self.toast_label.move((self.width() - self.toast_label.width()) // 2,
+                              self.height() - self.toast_label.height() - 28)
+        self.toast_label.show()
+        self.toast_label.raise_()
+        self._toast_timer.start()
+
+    def toggle_maximized(self) -> None:
+        self.showNormal() if self.isMaximized() else self.showMaximized()
+
+    def changeEvent(self, ev) -> None:
+        if ev.type() == ev.Type.WindowStateChange:
+            m = self.isMaximized()
+            self.titlebar.btn_max.maximized = m
+            self.titlebar.btn_max.setToolTip("Restaurar" if m else "Maximizar")
+            self.titlebar.btn_max.update()
+            g = 0 if m else GRIP - 5
+            self._root_layout.setContentsMargins(g, g, g, g)
+        super().changeEvent(ev)
+
+    def resizeEvent(self, ev) -> None:
+        if self.palette.isVisible():
+            self.palette.setGeometry(self.rect())
+        super().resizeEvent(ev)
+
+    # ------------------------------------------- redimensionar sin marco
+    def _edges(self, pos) -> Qt.Edges:
+        if self.isMaximized():
+            return Qt.Edges()
+        x, y, w, h = pos.x(), pos.y(), self.width(), self.height()
+        e = Qt.Edges()
+        if x < GRIP:
+            e |= Qt.LeftEdge
+        if x > w - GRIP:
+            e |= Qt.RightEdge
+        if y < GRIP:
+            e |= Qt.TopEdge
+        if y > h - GRIP:
+            e |= Qt.BottomEdge
+        return e
+
+    _CURSORS = {
+        Qt.LeftEdge: Qt.SizeHorCursor, Qt.RightEdge: Qt.SizeHorCursor,
+        Qt.TopEdge: Qt.SizeVerCursor, Qt.BottomEdge: Qt.SizeVerCursor,
+    }
+
+    def eventFilter(self, obj, ev) -> bool:
+        """Filtro a nivel aplicación: detecta los bordes aunque el mouse esté sobre un hijo."""
+        et = ev.type()
+        if et not in (QEvent.MouseMove, QEvent.MouseButtonPress) or not isinstance(obj, QWidget):
+            return False
+        if obj.window() is not self:
+            return False
+        pos = self.mapFromGlobal(ev.globalPosition().toPoint())
+        e = self._edges(QPointF(pos))
+        if et == QEvent.MouseMove and not ev.buttons():
+            if e != self._edge_state:
+                self._edge_state = e
+                if e in (Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.BottomEdge):
+                    cur = Qt.SizeFDiagCursor
+                elif e in (Qt.RightEdge | Qt.TopEdge, Qt.LeftEdge | Qt.BottomEdge):
+                    cur = Qt.SizeBDiagCursor
+                else:
+                    cur = self._CURSORS.get(e)
+                if self._override:
+                    QApplication.restoreOverrideCursor()
+                    self._override = False
+                if cur is not None:
+                    QApplication.setOverrideCursor(cur)
+                    self._override = True
+            return False
+        if et == QEvent.MouseButtonPress and e and ev.button() == Qt.LeftButton and self.windowHandle():
+            self.windowHandle().startSystemResize(e)
+            return True
+        return False
+
+    def leaveEvent(self, ev) -> None:
+        if self._override:
+            QApplication.restoreOverrideCursor()
+            self._override = False
+            self._edge_state = Qt.Edges()
+        super().leaveEvent(ev)
+
+    def sizeHint(self) -> QSize:
+        return QSize(1480, 860)

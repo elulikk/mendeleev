@@ -13,6 +13,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - ⚗️ Dataset completo: propiedades mecánicas, eléctricas, magnéticas, críticas, ópticas, color, alótropos, grupo espacial y término fundamental tomados de la planilla, parseados (coma decimal, "×10⁷", "×10⁻⁶") y convertidos a las unidades del contrato.
 - ☢️ Isótopos estables, cantidad de isótopos, vida media y modo de decaimiento del isótopo más estable; nuevo `data/isotopes.json` con todos los isótopos por Z.
 - ✅ `tools/validate_dataset.py`: chequea los 118 elementos, tipos, rangos plausibles y posiciones únicas en la tabla.
+- 🪟 Interfaz principal: ventana sin marco con barra de título propia (arrastrable, doble clic para maximizar, bordes redimensionables), tema oscuro de alto contraste y tema claro (Ctrl+T).
+- ⚛️ Splash animada con el logo dibujado a mano; la app arranca en ~0,8 s.
+- 🧮 Tabla periódica pintada con QPainter: 118 casillas con Z, símbolo, nombre y un dato a elección; color por categoría o mapa de calor de cualquier propiedad numérica (con leyenda de gradiente y escala logarítmica).
+- ✨ Al pasar por la leyenda, los números de grupo o de período se resaltan sus elementos; flechas del teclado para moverte por la tabla.
+- 🃏 Tarjeta del elemento con cabecera grande y propiedades agrupadas; selector con presets (Básico, Físico-químico, Completo, Mi selección), buscador y árbol con checkboxes. Se copia como texto o como imagen.
+- ⚖️ Comparar de 2 a 4 elementos lado a lado (Ctrl+clic), marcando el valor más alto.
+- 🔍 Buscador Ctrl+K / Ctrl+F por nombre, símbolo o número atómico, sin importar las tildes.
+- 💾 Recuerda tamaño y posición de la ventana, el último elemento, el tema, el modo de color y las propiedades elegidas.
 
 ### 🔧 Cambiado
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.

@@ -1,0 +1,59 @@
+"""Capturas automáticas para la landing y el changelog.
+
+Uso: `MENDELEEV_CAPTURE=capturas python main.py` — saca las capturas con
+`QWidget.grab()` y cierra la app. No toca las preferencias guardadas.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+
+
+def run(win, out_dir: str) -> None:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    win.closeEvent = lambda ev: ev.accept()  # no pisar preferencias del usuario
+    win.showNormal()
+    win.resize(1480, 860)
+    app = QApplication.instance()
+    from . import settings as st
+    last = st.store().value("element/last")
+
+    def settle():
+        for _ in range(5):
+            app.processEvents()
+
+    def shot(name: str) -> None:
+        settle()
+        win.grab().save(str(out / name))
+        print(f"[captura] {out / name}")
+
+    def step1():
+        win.table.set_mode("category")
+        win.table.select(26)
+        shot("tabla_tarjeta.png")
+        QTimer.singleShot(150, step2)
+
+    def step2():
+        win.heat_combo.blockSignals(True)
+        win.heat_combo.setCurrentIndex(win.heat_combo.findData("electronegativity"))
+        win.heat_combo.blockSignals(False)
+        win.table.set_heat_key("electronegativity", False)
+        win.set_mode("heat", save=False)
+        win.table.select(8)
+        shot("mapa_calor.png")
+        QTimer.singleShot(150, step3)
+
+    def step3():
+        win.set_mode("category", save=False)
+        win.table.select(26)
+        for z in (29, 47, 79):
+            win._toggle_compare(z)
+        shot("comparacion.png")
+        if last is not None:
+            st.put("element/last", last)
+        QTimer.singleShot(100, app.quit)
+
+    QTimer.singleShot(300, step1)
