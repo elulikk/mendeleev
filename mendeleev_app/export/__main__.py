@@ -5,9 +5,11 @@ from PySide6.QtWidgets import QApplication
 
 
 def main() -> int:
+    from .. import identity
+
+    identity.set_app_user_model_id()
     app = QApplication.instance() or QApplication(sys.argv)
-    app.setApplicationName("Mendeleev")
-    app.setOrganizationName("Mendeleev")
+    identity.apply(app)
     from . import open_export_dialog
 
     open_export_dialog(None)

@@ -3,12 +3,11 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSettings
 
-ORG = "Mendeleev"
-APP = "Mendeleev"
+from ..identity import APP, ORG, settings as _settings  # noqa: F401  (identidad propia)
 
 
 def store() -> QSettings:
-    return QSettings(ORG, APP)
+    return _settings()
 
 
 def get_str(key: str, default: str = "") -> str:

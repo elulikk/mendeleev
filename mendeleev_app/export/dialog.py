@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, QSettings, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPainter, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from .. import identity
 from ..core import repository as repo
 from ..core.schema import CATEGORIES, GROUPS, PROPERTIES, Kind
 from . import renderer
@@ -181,9 +182,10 @@ class ExportDialog(QDialog):
         super().__init__(parent)
         self.setObjectName("ExportDialog")
         self.setWindowTitle("Exportar tabla periódica")
+        self.setWindowIcon(identity.app_icon())
         self.setStyleSheet(QSS)
         self.resize(1560, 940)
-        self.settings = QSettings("Mendeleev", "Mendeleev")
+        self.settings = identity.settings()
         self.design = design or self._load_last() or preset("Clásica A4")
         self._syncers: list = []
         self._loading = False

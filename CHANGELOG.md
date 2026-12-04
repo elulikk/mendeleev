@@ -28,11 +28,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 💾 Diseños guardables y abribles en `.json`, 5 diseños incluidos y el último usado recordado entre sesiones.
 - 👀 Vista previa en vivo con zoom (Ctrl + rueda) y redibujo diferido para que no se trabe. También se abre suelto con `python -m mendeleev_app.export`.
 - 🖼️ `tools/export_examples.py`: regenera los ejemplos del exportador (PDF, PNG y SVG) en `capturas/export/`.
+- 🖼️ Ícono propio (`assets/mendeleev.ico`, de 16 a 256 px) dibujado desde el logo, con una versión simplificada que se lee nítida a 16 px. Se regenera con `tools/make_icon.py`.
+- 🪪 Identidad propia ante Windows: AppUserModelID `Tiniebla.Mendeleev`, así la barra de tareas no la agrupa con `python.exe` ni con otras apps Python y se puede anclar; ícono en la ventana, la splash y el exportador.
+- 1️⃣ Instancia única: si ya está abierta, abrirla otra vez trae al frente la ventana existente.
+- 📦 `tools/build_exe.py`: arma `Mendeleev.exe` con PyInstaller (sin consola, ~60 MB, arranca en ~0,7 s) con ícono y datos de versión, para que el Administrador de tareas muestre «Mendeleev» y no «Python».
+- 💻 `tools/instalar.py` y `tools/desinstalar.py`: instalación por usuario en `%LOCALAPPDATA%\Programs\Mendeleev`, accesos directos en el Escritorio y el Menú Inicio (con el AUMID de la app) y entrada en «Aplicaciones instaladas».
 
 ### 🔧 Cambiado
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.
 - 🏷️ Categorías: del Mt al Og pasan a "Propiedades desconocidas"; Lu y Lr quedan como lantánido y actínido.
 - 🎯 Electronegatividad con la escala de Pauling revisada (Au 2,54; W 2,36; Pb 2,33) y años de descubrimiento según el reconocimiento de la IUPAC.
+- 🔧 Las preferencias pasan a `HKCU\Software\Tiniebla\Mendeleev` (se migran solas desde la ubicación anterior) y todo el código usa la misma identidad de QSettings.
 
 ### 🐛 Corregido
 - 🧹 Se descartan valores incoherentes de la planilla: columnas corridas del Og, Curie en elementos no magnéticos, susceptibilidades en unidades desconocidas, durezas Brinell erróneas (Au, Ag, Pd), conductividad metálica del fósforo y superconductividad del Gd.

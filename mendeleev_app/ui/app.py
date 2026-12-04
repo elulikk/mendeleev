@@ -11,9 +11,10 @@ from PySide6.QtCore import QElapsedTimer, QPropertyAnimation, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPainter  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
+from .. import identity  # noqa: E402
 from . import settings as st  # noqa: E402
 from . import theme as th  # noqa: E402
-from .logo import make_icon, paint_logo  # noqa: E402
+from .logo import paint_logo  # noqa: E402
 
 SPLASH_MIN_MS = 300   # la splash se ve al menos esto (si cargar tarda más, dura lo que tarde)
 FONT_CANDIDATES = ("Segoe UI Variable Text", "Inter", "Segoe UI")
@@ -25,6 +26,7 @@ class Splash(QWidget):
     def __init__(self) -> None:
         super().__init__(None, Qt.SplashScreen | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setWindowIcon(identity.app_icon())
         self.setFixedSize(340, 300)
         self._clock = QElapsedTimer()
         self._clock.start()
@@ -66,6 +68,28 @@ class Splash(QWidget):
         self.close()
 
 
+def _ms_since_process_start() -> float | None:
+    """Milisegundos desde que Windows creó el proceso (incluye el arranque del .exe)."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    ft = [wintypes.FILETIME() for _ in range(4)]
+    now = wintypes.FILETIME()
+    k32 = ctypes.windll.kernel32
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.GetProcessTimes.argtypes = (wintypes.HANDLE,) + (ctypes.POINTER(wintypes.FILETIME),) * 4
+    if not k32.GetProcessTimes(k32.GetCurrentProcess(), *[ctypes.byref(f) for f in ft]):
+        return None
+    k32.GetSystemTimePreciseAsFileTime(ctypes.byref(now))
+
+    def val(f):
+        return (f.dwHighDateTime << 32) | f.dwLowDateTime
+
+    return (val(now) - val(ft[0])) / 10_000
+
+
 def _pick_font(app: QApplication) -> None:
     families = set(QFontDatabase.families())
     for fam in FONT_CANDIDATES:
@@ -77,12 +101,19 @@ def _pick_font(app: QApplication) -> None:
 
 
 def run(argv: list[str]) -> int:
+    # Identidad ante Windows antes de crear cualquier ventana: barra de tareas propia.
+    identity.set_app_user_model_id()
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication.instance() or QApplication(argv)
-    app.setApplicationName("Mendeleev")
-    app.setOrganizationName(st.ORG)
-    app.setApplicationDisplayName("Mendeleev")
-    app.setWindowIcon(make_icon())
+    identity.apply(app)
+
+    from .single_instance import SingleInstance, bring_to_front
+
+    single = SingleInstance(app)
+    if not single.acquire():
+        single.notify_existing()  # ya hay una abierta: la traemos al frente y salimos
+        return 0
+    identity.migrate_legacy_settings()
     _pick_font(app)
 
     marks = {"qapp": time.perf_counter()}
@@ -98,6 +129,8 @@ def run(argv: list[str]) -> int:
     from .window import MainWindow  # import diferido: la splash aparece antes
 
     win = MainWindow()
+    win.setWindowIcon(identity.app_icon())
+    single.activated.connect(lambda: bring_to_front(win) if not splash.isVisible() else None)
     app.processEvents()
     marks["ventana armada"] = time.perf_counter()
 
@@ -114,10 +147,18 @@ def run(argv: list[str]) -> int:
         fade.setEndValue(1.0)
         fade.start()
         splash.finish()
-        if os.environ.get("MENDELEEV_TIMING"):
+        timing = os.environ.get("MENDELEEV_TIMING")
+        if timing:
             marks["visible"] = time.perf_counter()
             detail = " | ".join(f"{k} {(v - _T0) * 1000:.0f}" for k, v in marks.items())
-            print(f"[mendeleev] ms desde importar la UI: {detail}", file=sys.stderr)
+            since = _ms_since_process_start()
+            line = f"[mendeleev] ms desde importar la UI: {detail}" + (
+                f" | desde que arrancó el proceso: {since:.0f}" if since is not None else "")
+            if timing == "1" and sys.stderr:
+                print(line, file=sys.stderr)
+            elif timing != "1":  # ruta de archivo (el .exe no tiene consola)
+                with open(timing, "a", encoding="utf-8") as fh:
+                    fh.write(line + "\n")
         cap = os.environ.get("MENDELEEV_CAPTURE")
         if cap:
             from . import capture
