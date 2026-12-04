@@ -39,6 +39,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🖱️ Doble clic en un elemento de la tabla abre la vista 3D (señal `elementActivated`); el clic simple y Ctrl+clic siguen igual. Muestra nombre, estado, densidad, punto de fusión y de ebullición, y un campo de temperatura (Galio líquido a 30 °C). En modo Temperatura arranca con la temperatura del slider. El módulo se carga recién al primer doble clic: no suma al arranque.
 - 🧩 Registro de vistas (`viewer3d/views.py`): sumar el átomo o la estructura cristalina es registrar otra `ViewSpec`.
 - 🖼️ `tools/render_3d_samples.py`: capturas PNG de la muestra de los 12 del prototipo, de los 118 (`--todos`) o de la ventana completa (`--ventana`); funciona sin GPU con llvmpipe.
+- 🎀 Ribbon con pestañas **Vista · Temperatura · Elemento · Exportar** y grupos rotulados (colorear por, propiedad del mapa de calor, dato en la casilla, tema, slider de temperatura con referencias, muestra 3D, copiar texto/imagen, comparar, buscar, exportar). Reemplaza a la barra de herramientas; entrar a la pestaña Temperatura activa ese modo.
+- 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.

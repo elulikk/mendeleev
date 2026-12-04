@@ -201,7 +201,20 @@ QToolButton#WinBtn:hover {{ background: {t.surface_alt}; }}
 QToolButton#WinClose:hover {{ background: {t.danger}; }}
 
 QWidget#ToolBar {{ background: {t.surface}; border-bottom: 1px solid {t.border}; }}
-QWidget#TempBar {{ background: {t.surface_alt}; border-bottom: 1px solid {t.border}; }}
+QWidget#TempBar {{ background: transparent; }}
+QWidget#Ribbon {{ background: {t.surface}; border-bottom: 1px solid {t.border}; }}
+QWidget#RibbonHead {{ background: {t.surface}; }}
+QWidget#RibbonBody {{ background: {t.surface_alt}; border-top: 1px solid {t.border}; }}
+QWidget#RibbonBody > QWidget {{ background: transparent; }}
+QTabBar#RibbonTabs::tab {{ padding: 6px 16px; margin-right: 2px; color: {t.text_muted}; font-weight: 600;
+    border: 1px solid transparent; border-bottom: none; border-top-left-radius: 7px; border-top-right-radius: 7px; }}
+QTabBar#RibbonTabs::tab:hover {{ color: {t.text}; }}
+QTabBar#RibbonTabs::tab:selected {{ color: {t.text}; background: {t.surface_alt}; border-color: {t.border}; }}
+QWidget#RibbonGroup {{ background: transparent; border-right: 1px solid {t.border}; }}
+QLabel#RibbonCaption {{ color: {t.text_faint}; font-size: 8pt; letter-spacing: 0.5px; }}
+QToolButton#RibbonBig, QToolButton#RibbonBigAccent {{ padding: 6px 10px; min-height: 52px; font-size: 9pt; }}
+QToolButton#RibbonBigAccent {{ background: {t.accent}; color: {t.accent_text}; border-color: {t.accent}; font-weight: 700; }}
+QToolButton#RibbonBigAccent:hover {{ border-color: {t.text}; }}
 QPushButton#TempPreset {{ padding: 3px 9px; font-size: 9pt; color: {t.text_muted}; }}
 QPushButton#TempPreset:hover {{ color: {t.text}; }}
 QSlider::groove:horizontal {{ height: 6px; border-radius: 3px; background: {t.border}; }}
