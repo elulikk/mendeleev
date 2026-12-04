@@ -176,22 +176,28 @@ class PropertySelector(QFrame):
 
     changed = Signal(list)
 
-    def __init__(self, keys: list[str], parent: QWidget | None = None) -> None:
+    def __init__(self, keys: list[str], parent: QWidget | None = None, *,
+                 title: str = "Propiedades de la tarjeta", presets: dict | None = None,
+                 hint: str = "Se guarda solo. Tildá un grupo para sumarlo entero.") -> None:
         super().__init__(parent, Qt.Popup)
+        presets = PRESETS if presets is None else presets
+        # claves que no son propiedades del árbol (p. ej. «auto» en la casilla): se conservan
+        known = {p.key for p in PROPERTIES}
+        self._extra = [k for k in keys if k not in known]
         self.setObjectName("PaletteFrame")
         self.setFixedSize(420, 540)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 12, 12, 12)
         lay.setSpacing(8)
-        title = QLabel("Propiedades de la tarjeta")
+        title = QLabel(title)
         title.setStyleSheet("font-weight: 700; font-size: 11pt;")
         lay.addWidget(title)
         row = QHBoxLayout()
         row.setSpacing(6)
-        for name in PRESETS:
+        for name in presets:
             b = QPushButton(name)
             b.setStyleSheet("padding: 5px 8px;")
-            b.clicked.connect(lambda _=False, n=name: self._apply(list(PRESETS[n])))
+            b.clicked.connect(lambda _=False, n=name: self._apply(list(presets[n])))
             row.addWidget(b)
         none = QPushButton("Ninguna")
         none.setStyleSheet("padding: 5px 8px;")
@@ -207,7 +213,7 @@ class PropertySelector(QFrame):
         self.tree.setRootIsDecorated(True)
         self.tree.setIndentation(16)
         lay.addWidget(self.tree, 1)
-        hint = QLabel("Se guarda solo. Tildá un grupo para sumarlo entero.")
+        hint = QLabel(hint)
         hint.setObjectName("Faint")
         lay.addWidget(hint)
 
@@ -233,7 +239,7 @@ class PropertySelector(QFrame):
         QTimer.singleShot(0, self.search.setFocus)
 
     def keys(self) -> list[str]:
-        out = []
+        out = list(self._extra)
         it = QTreeWidgetItemIterator(self.tree)
         while it.value():
             item = it.value()
@@ -245,6 +251,8 @@ class PropertySelector(QFrame):
 
     def _apply(self, keys: list[str]) -> None:
         self._building = True
+        known = {p.key for p in PROPERTIES}
+        self._extra = [k for k in keys if k not in known]
         sel = set(keys)
         it = QTreeWidgetItemIterator(self.tree)
         while it.value():
