@@ -283,9 +283,23 @@ def _cell_layout(d: TableDesign, w: float, h: float) -> dict:
         return t
 
     k = 1.0
-    need = total(1.0)
-    if need > inner_h and need > 0:
-        k = inner_h / need
+    if d.auto_size and lines:
+        # Lo fijo (esquinas, centro, nombre) conserva su tamaño mientras las líneas
+        # dejen un mínimo legible; el resto del alto se reparte entre las líneas
+        # según su tamaño relativo.
+        fixed = total(1.0) - sum(sz * lh for _, _, sz in lines)
+        min_lines = inner_h * min(0.6, 0.12 + 0.02 * len(lines))
+        kf = 1.0 if inner_h - fixed >= min_lines else max(0.05, (inner_h - min_lines) / fixed)
+        top_size *= kf
+        blocks = [(n, s_, sz * kf) for n, s_, sz in blocks]
+        avail = inner_h - fixed * kf
+        weight = sum(s_.scale for _, s_, _ in lines) or 1.0
+        cap = 0.16 * h
+        lines = [(n, s_, min(cap, avail * s_.scale / weight / lh)) for n, s_, _ in lines]
+    else:
+        need = total(1.0)
+        if need > inner_h and need > 0:
+            k = inner_h / need
     out: dict = {"pad_x": pad_x, "top": None, "items": []}
     y = pad_y
     if top_keys:
@@ -309,6 +323,22 @@ def _cell_layout(d: TableDesign, w: float, h: float) -> dict:
         yc += hh
     out["items"].extend(line_items)
     return out
+
+
+def _draw_labeled(ctx: _Ctx, row: QRectF, label: str, value: str, size: float, color: QColor,
+                  soft: QColor, bold: bool, ratio: float) -> float:
+    """Línea «etiqueta … valor»: la etiqueta a la izquierda, el valor a la derecha."""
+    gap = size * 0.5
+    f, v, _ = ctx.fit(value, size, row.width() * 0.75, bold, False, ratio)
+    vw = ctx.metrics(f).horizontalAdvance(v)
+    ctx.p.setFont(f)
+    ctx.p.setPen(color)
+    ctx.p.drawText(row, int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                   | int(Qt.TextFlag.TextDontClip), v)
+    lab = QRectF(row.left(), row.top(), max(0.0, row.width() - vw - gap), row.height())
+    lw = ctx.text(lab, label, size * 0.82, soft,
+                  Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, False, min_ratio=ratio)
+    return vw + lw + gap
 
 
 def draw_cell(ctx: _Ctx, el: dict, rect: QRectF, colors: _Colorizer,
@@ -359,10 +389,15 @@ def draw_cell(ctx: _Ctx, el: dict, rect: QRectF, colors: _Colorizer,
     for it in lay["items"]:
         row = QRectF(x0, rect.top() + it.y, inner_w, it.h)
         color = text if it.key in ("center", "under") or it.slot.bold else soft
-        ratio = 0.7 if it.key == "center" else 0.5
-        uw = ctx.text(row, slot_text(el, it.slot.prop, it.slot.unit), it.size, color,
-                      Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, it.slot.bold,
-                      min_ratio=ratio)
+        ratio = 0.7 if it.key == "center" else (0.2 if d.fit_text else 0.5)
+        value = slot_text(el, it.slot.prop, it.slot.unit)
+        if it.slot.label and it.key.startswith("line"):
+            uw = _draw_labeled(ctx, row, PROP_BY_KEY[it.slot.prop].short, value, it.size,
+                               color, soft, it.slot.bold, ratio)
+        else:
+            uw = ctx.text(row, value, it.size, color,
+                          Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, it.slot.bold,
+                          min_ratio=ratio)
         anchors[it.key] = QPointF(row.center().x(), row.center().y())
         anchors[it.key + "_w"] = QPointF(uw, 0)
     return anchors
@@ -610,14 +645,22 @@ def _draw_legend(ctx: _Ctx, g: _Grid, colors: _Colorizer, rect: QRectF) -> None:
             _draw_swatches(ctx, g, colors, swatch_rect)
 
 
+_SAMPLE_MAX_LINES = 7
+
+
 def _sample_slots(d: TableDesign) -> list[tuple[str, str]]:
     out = []
     for name, slot in (("tl", d.tl), ("center", d.center), ("tr", d.tr), ("under", d.under)):
         if slot.prop:
             out.append((name, slot_label(slot.prop, slot.unit)))
-    for i, s in enumerate(d.lines):
-        if s.prop:
-            out.append((f"line{i}", slot_label(s.prop, s.unit)))
+    shown = [(i, s) for i, s in enumerate(d.lines) if s.prop]
+    if len(shown) > _SAMPLE_MAX_LINES:   # con muchas líneas las llamadas no entran: se resume
+        first = shown[: _SAMPLE_MAX_LINES - 1]
+        rest = len(shown) - len(first)
+        out += [(f"line{i}", slot_label(s.prop, s.unit)) for i, s in first]
+        out.append((f"line{shown[len(first)][0]}", f"+ {rest} datos más"))
+        return out
+    out += [(f"line{i}", slot_label(s.prop, s.unit)) for i, s in shown]
     return out
 
 

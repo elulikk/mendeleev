@@ -9,17 +9,18 @@ from PySide6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPainte
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog,
     QFontComboBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QStackedWidget, QToolButton,
+    QListWidget, QListWidgetItem, QMenu, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QStackedWidget, QToolButton,
     QVBoxLayout, QWidget,
 )
 
 from .. import identity
 from ..core import repository as repo
-from ..core.schema import CATEGORIES, GROUPS, PROPERTIES, Kind
+from ..core.schema import CATEGORIES, GROUPS, PROP_BY_KEY, PROPERTIES, Kind
 from . import renderer
 from .design import (
     BLOCK_LABELS, CATEGORY_PALETTES, COLOR_MODES, FILL_STYLES, HEAT_GRADIENTS, LEGEND_POSITIONS,
-    PAGE_SIZES_MM, PRESETS, SLOT_NAMES, Slot, TableDesign, preset,
+    LINE_PRESETS, MAX_LINES, PAGE_SIZES_MM, PRESETS, SLOT_NAMES, Slot, TableDesign, line_preset,
+    preset,
 )
 
 SETTINGS_KEY = "export/ultimo_diseno"
@@ -494,16 +495,7 @@ class ExportDialog(QDialog):
         f.addRow(hint)
         for key, label in SLOT_NAMES.items():
             f.addRow(label, self._slot_row(key))
-        self.lines_spin = QSpinBox()
-        self.lines_spin.setRange(0, 4)
-        self.lines_spin.valueChanged.connect(self._set_line_count)
-        self._syncers.append(lambda: self.lines_spin.setValue(len(self.design.lines)))
-        f.addRow("Líneas inferiores", self.lines_spin)
-        self.line_rows = []
-        for i in range(4):
-            row = self._line_row(i)
-            f.addRow(f"Línea {i + 1}", row)
-            self.line_rows.append(row)
+        f.addRow(self._lines_editor())
         f.addRow("Estilo", self._bind_combo("fill_style", FILL_STYLES))
         f.addRow("Esquinas", self._bind_spin("corner_radius", 0, 30, 1, 0, " %", factor=100))
         border_mode = self._bind_combo("border_mode", {"auto": "Automático", "color": "Color fijo",
@@ -518,55 +510,205 @@ class ExportDialog(QDialog):
         f.addRow("Tipografía", font)
         return s
 
-    def _line_row(self, i: int) -> QWidget:
-        # Las filas de línea leen/escriben design.lines[i] solo si existe.
-        combo = _prop_combo()
-        unit = QToolButton(text="u")
-        unit.setCheckable(True)
-        unit.setToolTip("Mostrar la unidad")
-        bold = QToolButton(text="N")
-        bold.setCheckable(True)
-        bold.setToolTip("Negrita")
-        bold.setStyleSheet("font-weight: 800;")
-        scale = QSpinBox()
-        scale.setRange(40, 220)
-        scale.setSingleStep(5)
-        scale.setSuffix(" %")
-        scale.setFixedWidth(80)
-        combo.setMinimumWidth(110)
-        combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+    # -- líneas de la casilla: lista reordenable ----------------------------------
+    def _line_title(self, sl: Slot) -> str:
+        prop = PROP_BY_KEY.get(sl.prop)
+        return prop.label if prop else "— Nada —"
 
-        def write(attr, value):
-            if self._loading or i >= len(self.design.lines):
-                return
-            setattr(self.design.lines[i], attr, value)
+    def _lines_editor(self) -> QWidget:
+        box = QWidget()
+        v = QVBoxLayout(box)
+        v.setContentsMargins(0, 4, 0, 4)
+        v.setSpacing(6)
+        head = QLabel("Líneas de datos (arrastrá para reordenar)")
+        head.setObjectName("Muted")
+        v.addWidget(head)
+
+        self.lines_list = QListWidget()
+        self.lines_list.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        self.lines_list.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.lines_list.setMinimumHeight(170)
+        self.lines_list.setStyleSheet("QListWidget { background: #11151a; border: 1px solid #2f3843; "
+                                      "border-radius: 5px; } QListWidget::item { padding: 3px 6px; } "
+                                      "QListWidget::item:selected { background: #2f5fb3; }")
+        self.lines_list.model().rowsMoved.connect(self._lines_moved)
+        self.lines_list.currentRowChanged.connect(self._line_selected)
+        v.addWidget(self.lines_list)
+
+        btns = QHBoxLayout()
+        btns.setSpacing(4)
+        self.add_btn = QToolButton(text="＋ Agregar")
+        self.add_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(self.add_btn)
+        for gkey, glabel in GROUPS.items():
+            sub = menu.addMenu(glabel)
+            for p in PROPERTIES:
+                if p.group == gkey:
+                    sub.addAction(p.label + (f"  ({p.unit})" if p.unit else ""),
+                                  lambda k=p.key: self._add_line(k))
+        self.add_btn.setMenu(menu)
+        btns.addWidget(self.add_btn)
+        self.add_all_btn = QToolButton(text="＋ Todos…")
+        self.add_all_btn.setToolTip("Agrega de una vez todas las propiedades de un grupo")
+        self.add_all_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        m2 = QMenu(self.add_all_btn)
+        for gkey, glabel in GROUPS.items():
+            m2.addAction(glabel, lambda g=gkey: self._add_group(g))
+        self.add_all_btn.setMenu(m2)
+        btns.addWidget(self.add_all_btn)
+        for text, tip, fn in (("▲", "Subir", lambda: self._move_line(-1)),
+                              ("▼", "Bajar", lambda: self._move_line(1)),
+                              ("Quitar", "Quitar la línea elegida", self._remove_line),
+                              ("Vaciar", "Quitar todas las líneas", self._clear_lines)):
+            b = QToolButton(text=text)
+            b.setToolTip(tip)
+            b.clicked.connect(lambda _c=False, fn=fn: fn())
+            btns.addWidget(b)
+        btns.addStretch(1)
+        v.addLayout(btns)
+
+        # editor de la línea elegida
+        self.line_combo = _prop_combo(allow_empty=False)
+        self.line_combo.setMinimumWidth(110)
+        self.line_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.line_unit = QToolButton(text="u")
+        self.line_unit.setToolTip("Mostrar la unidad")
+        self.line_label = QToolButton(text="Etiq.")
+        self.line_label.setToolTip("Mostrar el nombre de la propiedad antes del valor")
+        self.line_bold = QToolButton(text="N")
+        self.line_bold.setToolTip("Negrita")
+        self.line_bold.setStyleSheet("font-weight: 800;")
+        for b in (self.line_unit, self.line_label, self.line_bold):
+            b.setCheckable(True)
+        self.line_scale = QSpinBox()
+        self.line_scale.setRange(30, 300)
+        self.line_scale.setSingleStep(5)
+        self.line_scale.setSuffix(" %")
+        self.line_scale.setFixedWidth(80)
+        self.line_scale.setToolTip("Tamaño de letra relativo (con tamaño automático, peso en el reparto del alto)")
+        self.line_editor = self._hbox(self.line_combo, self.line_unit, self.line_label, self.line_bold,
+                                      self.line_scale, stretch_last=True)
+        v.addWidget(self.line_editor)
+        self.line_combo.activated.connect(lambda _i: self._line_write("prop", self.line_combo.currentData()))
+        self.line_unit.toggled.connect(lambda x: self._line_write("unit", x))
+        self.line_label.toggled.connect(lambda x: self._line_write("label", x))
+        self.line_bold.toggled.connect(lambda x: self._line_write("bold", x))
+        self.line_scale.valueChanged.connect(lambda x: self._line_write("scale", x / 100))
+
+        pre = QHBoxLayout()
+        self.line_preset_combo = QComboBox()
+        self.line_preset_combo.addItem("Rellenar con…", None)
+        for name in LINE_PRESETS:
+            self.line_preset_combo.addItem(name, name)
+        self.line_preset_combo.activated.connect(self._apply_line_preset)
+        pre.addWidget(self.line_preset_combo, 1)
+        v.addLayout(pre)
+
+        v.addWidget(self._bind_check("auto_size", "Tamaño automático: las líneas se reparten el alto de la casilla"))
+        v.addWidget(self._bind_check("fit_text", "Ajustar texto a la casilla (achica en vez de recortar)"))
+        self.lines_count = QLabel("")
+        self.lines_count.setObjectName("Hint")
+        v.addWidget(self.lines_count)
+        self._syncers.append(self._refresh_lines_list)
+        return box
+
+    def _refresh_lines_list(self, select: int | None = None) -> None:
+        cur = self.lines_list.currentRow() if select is None else select
+        self.lines_list.blockSignals(True)
+        self.lines_list.clear()
+        for i, sl in enumerate(self.design.lines):
+            it = QListWidgetItem(self._line_title(sl))
+            it.setData(Qt.ItemDataRole.UserRole, i)   # índice original: sobrevive al arrastrar
+            self.lines_list.addItem(it)
+        self.lines_list.blockSignals(False)
+        n = len(self.design.lines)
+        if n:
+            self.lines_list.setCurrentRow(min(max(cur, 0), n - 1))
+        self._line_selected(self.lines_list.currentRow())
+        self.lines_count.setText(f"{n} líneas" + (f" (máximo {MAX_LINES})" if n >= MAX_LINES else ""))
+
+    def _line_selected(self, row: int) -> None:
+        ok = 0 <= row < len(self.design.lines)
+        self.line_editor.setEnabled(ok)
+        if not ok:
+            return
+        sl = self.design.lines[row]
+        was = self._loading
+        self._loading = True
+        _set_combo(self.line_combo, sl.prop)
+        self.line_unit.setChecked(sl.unit)
+        self.line_label.setChecked(sl.label)
+        self.line_bold.setChecked(sl.bold)
+        self.line_scale.setValue(round(sl.scale * 100))
+        self._loading = was
+
+    def _line_write(self, attr: str, value) -> None:
+        row = self.lines_list.currentRow()
+        if self._loading or not (0 <= row < len(self.design.lines)) or value is None:
+            return
+        setattr(self.design.lines[row], attr, value)
+        if attr == "prop":
+            self.lines_list.item(row).setText(self._line_title(self.design.lines[row]))
+        self._changed()
+
+    def _lines_moved(self, *_a) -> None:
+        # el modelo ya reordenó los ítems: reconstruimos design.lines con el mismo orden
+        QTimer.singleShot(0, self._sync_order_from_list)
+
+    def _sync_order_from_list(self) -> None:
+        order = [self.lines_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.lines_list.count())]
+        if sorted(order) == list(range(len(self.design.lines))):
+            self.design.lines = [self.design.lines[i] for i in order]
+        cur = self.lines_list.currentRow()
+        self._refresh_lines_list(select=cur)
+        self._changed()
+
+    def _add_line(self, key: str) -> None:
+        if len(self.design.lines) >= MAX_LINES:
+            return
+        self.design.lines.append(Slot(key, unit=False))
+        self._refresh_lines_list(select=len(self.design.lines) - 1)
+        self._changed()
+
+    def _add_group(self, gkey: str) -> None:
+        have = {s.prop for s in self.design.lines}
+        for p in PROPERTIES:
+            if p.group == gkey and p.key not in have and len(self.design.lines) < MAX_LINES:
+                self.design.lines.append(Slot(p.key, unit=False, label=True, scale=0.9))
+        self._refresh_lines_list(select=len(self.design.lines) - 1)
+        self._changed()
+
+    def _remove_line(self) -> None:
+        row = self.lines_list.currentRow()
+        if 0 <= row < len(self.design.lines):
+            del self.design.lines[row]
+            self._refresh_lines_list(select=row)
             self._changed()
 
-        combo.currentIndexChanged.connect(lambda _x: combo.currentData() is not None and write("prop", combo.currentData()))
-        unit.toggled.connect(lambda v: write("unit", v))
-        bold.toggled.connect(lambda v: write("bold", v))
-        scale.valueChanged.connect(lambda v: write("scale", v / 100))
+    def _clear_lines(self) -> None:
+        self.design.lines.clear()
+        self._refresh_lines_list()
+        self._changed()
 
-        def sync():
-            sl = self.design.lines[i] if i < len(self.design.lines) else Slot("")
-            _set_combo(combo, sl.prop)
-            unit.setChecked(sl.unit)
-            bold.setChecked(sl.bold)
-            scale.setValue(round(sl.scale * 100))
-        self._syncers.append(sync)
-        return self._hbox(combo, unit, bold, scale, stretch_last=True)
-
-    def _set_line_count(self, n: int) -> None:
-        if self._loading:
-            return
+    def _move_line(self, delta: int) -> None:
+        row = self.lines_list.currentRow()
+        new = row + delta
         lines = self.design.lines
-        defaults = ["atomic_weight", "electron_config", "oxidation_states", "density"]
-        while len(lines) < n:
-            used = {s.prop for s in lines}
-            lines.append(Slot(next((k for k in defaults if k not in used), ""), unit=False))
-        del lines[n:]
+        if 0 <= row < len(lines) and 0 <= new < len(lines):
+            lines[row], lines[new] = lines[new], lines[row]
+            self._refresh_lines_list(select=new)
+            self._changed()
+
+    def _apply_line_preset(self, _i: int) -> None:
+        name = self.line_preset_combo.currentData()
+        if not name:
+            return
+        self.design.lines = line_preset(name)
+        if name == "Ficha completa":
+            self.design.auto_size = self.design.fit_text = True
         self._sync_ui()
         self._changed()
+        self.line_preset_combo.setCurrentIndex(0)
 
     def _section_color(self) -> Section:
         s = Section("Color")
@@ -683,12 +825,6 @@ class ExportDialog(QDialog):
         self.color_stack.setCurrentIndex(order.index(d.color_mode) if d.color_mode in order else 0)
         self.heat_btns[1].setVisible(d.heat_three)
         self.text_color_btn.setEnabled(not d.text_auto)
-        for i, row in enumerate(self.line_rows):
-            row.setEnabled(i < len(d.lines))
-            row.setVisible(i < len(d.lines))
-            label = row.parentWidget().layout().labelForField(row) if row.parentWidget() else None
-            if label is not None:
-                label.setVisible(i < len(d.lines))
 
     # ------------------------------------------------------------------ barra inferior
     def _build_bottom(self) -> QWidget:

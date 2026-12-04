@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- 🧾 Casilla del exportador con hasta 60 líneas de datos (cualquier propiedad, con o sin unidad y con etiqueta «Dens.: 7,874 g/cm³»), tamaño de letra por línea, modo «tamaño automático» que reparte el alto de la casilla y modo «ajustar texto» que achica en vez de recortar. Lista reordenable (arrastrar, ▲▼, agregar por grupo o de a una, quitar) y rellenos rápidos «Solo lo esencial», «Básico» y «Ficha completa». Nuevo diseño incluido «Ficha completa · A3» con su ejemplo en `capturas/export/`. Los diseños `.json` viejos abren igual.
 - 🧪 Proyecto base en Python 3.13 + PySide6, con venv y estructura `core/`, `ui/` y `export/`.
 - 📐 Contrato de datos (`core/schema.py`): más de 60 propiedades agrupadas, con unidades y etiquetas en español.
 - 🗃️ Dataset inicial de los 118 elementos, generado con la librería `mendeleev` y los nombres en español de la planilla.

@@ -124,6 +124,10 @@ class Slot:
     unit: bool = True       # mostrar la unidad
     scale: float = 1.0      # tamaño relativo de letra (1 = normal)
     bold: bool = False
+    label: bool = False     # mostrar el nombre corto de la propiedad (solo en las líneas)
+
+
+MAX_LINES = 60              # tope práctico de líneas por casilla
 
 
 SLOT_NAMES = {
@@ -156,6 +160,8 @@ class TableDesign:
     center: Slot = field(default_factory=lambda: Slot("symbol", bold=True))
     under: Slot = field(default_factory=lambda: Slot("name"))
     lines: list[Slot] = field(default_factory=lambda: [Slot("atomic_weight", unit=False)])
+    auto_size: bool = False             # las líneas se reparten el alto que queda en la casilla
+    fit_text: bool = False              # nunca recorta: achica el texto hasta que entre
     corner_radius: float = 0.08         # fracción del ancho de la casilla
     border_width_mm: float = 0.25
     border_mode: str = "auto"           # "auto" | "color" | "none"
@@ -200,7 +206,7 @@ class TableDesign:
             if key in SLOT_NAMES:
                 value = _slot_from(value)
             elif key == "lines":
-                value = [_slot_from(v) for v in (value or [])][:4]
+                value = [_slot_from(v) for v in (value or [])][:MAX_LINES]
             elif key in ("category_colors", "block_colors", "phase_colors"):
                 merged = dict(getattr(d, key))
                 merged.update({k: v for k, v in (value or {}).items() if isinstance(v, str)})
@@ -242,6 +248,7 @@ def _slot_from(value) -> Slot:
         s.unit = bool(value.get("unit", True))
         s.scale = float(value.get("scale", 1.0) or 1.0)
         s.bold = bool(value.get("bold", False))
+        s.label = bool(value.get("label", False))
     return s
 
 
@@ -306,12 +313,60 @@ def _preset_estado() -> TableDesign:
     return d
 
 
+def _preset_ficha_completa() -> TableDesign:
+    d = TableDesign(name="Ficha completa · A3")
+    d.page_size = "A3"
+    d.title = "Tabla periódica — ficha completa"
+    d.subtitle = "Cada casilla trae los datos esenciales del elemento; pensada para imprimir en A3."
+    d.margin_mm = 6.0
+    d.spacing = 0.04
+    d.cell_aspect = 1.3
+    d.corner_radius = 0.05
+    d.fill_style = "soft"
+    d.tl = Slot("z", scale=0.8, bold=True)
+    d.tr = Slot("")
+    d.center = Slot("symbol", bold=True, scale=0.5)
+    d.under = Slot("name", scale=0.75)
+    d.lines = line_preset("Ficha completa")
+    d.auto_size = True
+    d.fit_text = True
+    return d
+
+
+# Listas de líneas para rellenar la casilla de un golpe (ver el diálogo de exportación).
+LINE_PRESETS: dict[str, list[tuple[str, bool, bool]]] = {   # (propiedad, unidad, etiqueta)
+    "Solo lo esencial": [
+        ("atomic_weight", False, False), ("electronegativity", False, False),
+    ],
+    "Básico": [
+        ("atomic_weight", False, False), ("electron_config", False, False),
+        ("oxidation_states", False, False),
+    ],
+    "Ficha completa": [
+        ("atomic_weight", False, False), ("electron_config", False, False),
+        ("oxidation_states", False, True), ("electronegativity", False, True),
+        ("atomic_radius", True, True), ("ionization_energy", True, True),
+        ("phase", False, True), ("density", True, True), ("melting_point", True, True),
+        ("boiling_point", True, True), ("electrical_conductivity", True, True),
+        ("magnetic_type", False, True), ("young_modulus", True, True),
+        ("crystal_structure", False, True),
+        ("discovery_year", False, True), ("abundance_crust", True, True),
+    ],
+}
+
+
+def line_preset(name: str) -> list[Slot]:
+    return [Slot(k, unit=u, scale=0.9 if lab else 1.0, label=lab)
+            for k, u, lab in LINE_PRESETS[name] if k in PROP_BY_KEY]
+
+
 PRESETS: dict[str, callable] = {
     "Clásica A4": _preset_clasica,
     "Electronegatividad": _preset_electronegatividad,
     "Impresión en blanco y negro": _preset_imprimir,
     "Bloques s/p/d/f · 32 columnas": _preset_bloques,
     "Estado y puntos de fusión": _preset_estado,
+    "Ficha completa · A3": _preset_ficha_completa,
 }
 
 
@@ -320,7 +375,7 @@ def preset(name: str) -> TableDesign:
 
 
 __all__ = [
-    "TableDesign", "Slot", "SLOT_NAMES", "PAGE_SIZES_MM", "COLOR_MODES", "FILL_STYLES",
+    "TableDesign", "Slot", "SLOT_NAMES", "MAX_LINES", "LINE_PRESETS", "line_preset", "PAGE_SIZES_MM", "COLOR_MODES", "FILL_STYLES",
     "LEGEND_POSITIONS", "CATEGORY_PALETTES", "HEAT_GRADIENTS", "BLOCK_LABELS", "PRESETS",
     "preset", "numeric_props", "CATEGORIES",
 ]

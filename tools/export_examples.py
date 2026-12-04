@@ -19,6 +19,7 @@ EXAMPLES = {
     "impresion-bn": "Impresión en blanco y negro",
     "bloques-32-columnas": "Bloques s/p/d/f · 32 columnas",
     "estado-25c": "Estado y puntos de fusión",
+    "ficha-completa-a3": "Ficha completa · A3",
 }
 
 
