@@ -171,6 +171,7 @@ class MainWindow(QWidget):
         # señales
         self.table.elementSelected.connect(self._on_select)
         self.table.compareToggled.connect(self._toggle_compare)
+        self.table.elementActivated.connect(self._open_3d)
         self.card.toast.connect(self.show_toast)
         self.card.keysChanged.connect(self._refresh_compare)
         self.compare.closed.connect(self.clear_compare)
@@ -394,6 +395,12 @@ class MainWindow(QWidget):
         self.temp_bar.set_element(z)
         if self._compare:
             self.clear_compare()
+
+    def _open_3d(self, z: int) -> None:
+        """Doble clic: vista 3D de la muestra (módulo cargado recién acá, no suma al arranque)."""
+        from .viewer3d import open_viewer
+        t_k = self.temp_bar.kelvin() if self.table.mode() == "temp" else None
+        open_viewer(self, z, t_k)
 
     def _jump_to(self, z: int) -> None:
         self.clear_compare()
