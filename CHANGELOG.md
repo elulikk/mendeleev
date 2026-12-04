@@ -33,6 +33,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 1️⃣ Instancia única: si ya está abierta, abrirla otra vez trae al frente la ventana existente.
 - 📦 `tools/build_exe.py`: arma `Mendeleev.exe` con PyInstaller (sin consola, ~60 MB, arranca en ~0,7 s) con ícono y datos de versión, para que el Administrador de tareas muestre «Mendeleev» y no «Python».
 - 💻 `tools/instalar.py` y `tools/desinstalar.py`: instalación por usuario en `%LOCALAPPDATA%\Programs\Mendeleev`, accesos directos en el Escritorio y el Menú Inicio (con el AUMID de la app) y entrada en «Aplicaciones instaladas».
+- 🌡️ Modo **Temperatura** (Ctrl+3): un slider de 0 a 6.500 K (o °C, con valor exacto editable) y la tabla se repinta en vivo con el estado de cada elemento —sólido, líquido, gas o sin dato— con el conteo de cada uno. Referencias rápidas (cero absoluto, nitrógeno líquido, ambiente, agua hierve, funde el hierro, superficie solar), clic en la leyenda para resaltar un estado y, a la derecha, qué le pasa al elemento elegido. Solo se redibuja la tabla cuando algún elemento cambia de estado. Lógica en `core/temperature.py`.
 
 ### 🔧 Cambiado
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.

@@ -18,6 +18,7 @@ from .element_card import ElementCard
 from .logo import paint_logo
 from .periodic_table import PeriodicTable
 from .search import SearchPalette
+from .temperature_bar import TemperatureBar
 
 GRIP = 6  # px del borde para redimensionar
 
@@ -128,6 +129,9 @@ class MainWindow(QWidget):
         self.titlebar = TitleBar(self)
         root.addWidget(self.titlebar)
         root.addWidget(self._build_toolbar())
+        self.temp_bar = TemperatureBar()
+        self.temp_bar.hide()
+        root.addWidget(self.temp_bar)
 
         self.table = PeriodicTable()
         self.card = ElementCard()
@@ -172,6 +176,7 @@ class MainWindow(QWidget):
         self.compare.closed.connect(self.clear_compare)
         self.compare.removeRequested.connect(self._toggle_compare)
         self.palette.chosen.connect(self._jump_to)
+        self.temp_bar.changed.connect(self._on_temperature)
         th.manager().changed.connect(self._on_theme)
 
         for seq in ("Ctrl+K", "Ctrl+F"):
@@ -181,6 +186,7 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("Ctrl+T"), self, activated=self.toggle_theme)
         QShortcut(QKeySequence("Ctrl+1"), self, activated=lambda: self.set_mode("category"))
         QShortcut(QKeySequence("Ctrl+2"), self, activated=lambda: self.set_mode("heat"))
+        QShortcut(QKeySequence("Ctrl+3"), self, activated=lambda: self.set_mode("temp"))
         QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
         QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
         copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
@@ -204,18 +210,22 @@ class MainWindow(QWidget):
         self.btn_cat = QPushButton("Categorías")
         self.btn_cat.setObjectName("SegLeft")
         self.btn_heat = QPushButton("Mapa de calor")
-        self.btn_heat.setObjectName("SegRight")
+        self.btn_heat.setObjectName("Segment")
+        self.btn_temp = QPushButton("Temperatura")
+        self.btn_temp.setObjectName("SegRight")
         self.btn_cat.setToolTip("Colorear por categoría química (Ctrl+1)")
         self.btn_heat.setToolTip("Colorear según una propiedad numérica (Ctrl+2)")
+        self.btn_temp.setToolTip("Ver el estado de cada elemento a una temperatura que elegís (Ctrl+3)")
         seg = QHBoxLayout()
         seg.setSpacing(0)
-        for b in (self.btn_cat, self.btn_heat):
+        for b in (self.btn_cat, self.btn_heat, self.btn_temp):
             b.setCheckable(True)
             self.mode_group.addButton(b)
             seg.addWidget(b)
         lay.addLayout(seg)
         self.btn_cat.clicked.connect(lambda: self.set_mode("category"))
         self.btn_heat.clicked.connect(lambda: self.set_mode("heat"))
+        self.btn_temp.clicked.connect(lambda: self.set_mode("temp"))
 
         self.heat_combo = QComboBox()
         self.heat_combo.setMinimumWidth(230)
@@ -284,6 +294,8 @@ class MainWindow(QWidget):
         self.value_combo.setCurrentIndex(vi)
         self.value_combo.blockSignals(False)
         self.table.set_value_key(self.value_combo.currentData())
+        self.temp_bar.set_unit(st.get_str("table/temp_unit", "C"))
+        self.temp_bar.set_kelvin(float(st.get_str("table/temp_k", "298.15") or 298.15))
         self.set_mode(st.get_str("table/mode", "category"), save=False)
 
         z = st.get_int("element/last", 26)
@@ -291,6 +303,7 @@ class MainWindow(QWidget):
             z = 26
         self.table.select(z, emit=False)
         self.card.set_element(repo.by_z(z))
+        self.temp_bar.set_element(z)
 
         geo = st.store().value("window/geometry")
         if isinstance(geo, QByteArray) and not geo.isEmpty():
@@ -313,16 +326,21 @@ class MainWindow(QWidget):
             s.setValue("window/geometry", self.saveGeometry())
         s.setValue("window/splitter", self.splitter.saveState())
         s.setValue("element/last", self.table.selected())
+        s.setValue("table/temp_k", str(self.temp_bar.kelvin()))
+        s.setValue("table/temp_unit", self.temp_bar.unit_code())
         super().closeEvent(ev)
 
     # ------------------------------------------------------------- modos
     def set_mode(self, mode: str, save: bool = True) -> None:
-        if mode not in ("category", "heat"):
+        if mode not in ("category", "heat", "temp"):
             mode = "category"
-        (self.btn_cat if mode == "category" else self.btn_heat).setChecked(True)
+        {"category": self.btn_cat, "heat": self.btn_heat, "temp": self.btn_temp}[mode].setChecked(True)
         heat = mode == "heat"
         self.heat_combo.setVisible(heat)
         self.log_check.setVisible(heat)
+        self.temp_bar.setVisible(mode == "temp")
+        if mode == "temp":
+            self.table.set_temperature(self.temp_bar.kelvin())
         self.table.set_mode(mode)
         if save:
             st.put("table/mode", mode)
@@ -337,6 +355,9 @@ class MainWindow(QWidget):
         self.table.set_heat_key(key, log)
         if self.table.mode() != "heat":
             self.set_mode("heat")
+
+    def _on_temperature(self, k: float) -> None:
+        self.table.set_temperature(k)
 
     def _on_log(self, on: bool) -> None:
         st.put(f"table/log/{self.heat_combo.currentData()}", on)
@@ -370,6 +391,7 @@ class MainWindow(QWidget):
     def _on_select(self, z: int) -> None:
         self.card.set_element(repo.by_z(z))
         st.put("element/last", z)
+        self.temp_bar.set_element(z)
         if self._compare:
             self.clear_compare()
 

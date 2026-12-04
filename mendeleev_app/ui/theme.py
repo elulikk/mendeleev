@@ -65,6 +65,10 @@ HEAT_STOPS: tuple[tuple[float, QColor], ...] = (
 )
 
 
+# Estados de la materia (modo Temperatura). Sólido gris azulado, líquido azul, gas naranja: sin amarillo.
+PHASE_COLORS = {"solid": "#7e8fa3", "liquid": "#2f80ed", "gas": "#e8742a"}
+
+
 def heat_color(t: float) -> QColor:
     t = 0.0 if t < 0 else 1.0 if t > 1 else t
     for (t0, c0), (t1, c1) in zip(HEAT_STOPS, HEAT_STOPS[1:]):
@@ -124,6 +128,23 @@ class ThemeManager(QObject):
             self._cat_cache[k] = c
         return c
 
+    def phase_color(self, key: str) -> QColor:
+        """Color puro del estado ('solid' | 'liquid' | 'gas'); 'unknown' = casilla sin dato."""
+        if key in PHASE_COLORS:
+            return QColor(PHASE_COLORS[key])
+        return QColor(self._theme.missing)
+
+    def phase_cell_color(self, key: str) -> QColor:
+        """Color de la casilla para un estado, mezclado con el fondo igual que las categorías."""
+        if key not in PHASE_COLORS:
+            return QColor(self._theme.missing)
+        k = "phase:" + key
+        c = self._cat_cache.get(k)
+        if c is None:
+            c = mix(QColor(self._theme.cell_base), self.phase_color(key), min(0.85, self._theme.cell_mix + 0.12))
+            self._cat_cache[k] = c
+        return c
+
 
 _manager: ThemeManager | None = None
 
@@ -180,6 +201,16 @@ QToolButton#WinBtn:hover {{ background: {t.surface_alt}; }}
 QToolButton#WinClose:hover {{ background: {t.danger}; }}
 
 QWidget#ToolBar {{ background: {t.surface}; border-bottom: 1px solid {t.border}; }}
+QWidget#TempBar {{ background: {t.surface_alt}; border-bottom: 1px solid {t.border}; }}
+QPushButton#TempPreset {{ padding: 3px 9px; font-size: 9pt; color: {t.text_muted}; }}
+QPushButton#TempPreset:hover {{ color: {t.text}; }}
+QSlider::groove:horizontal {{ height: 6px; border-radius: 3px; background: {t.border}; }}
+QSlider::sub-page:horizontal {{ border-radius: 3px; background: {t.accent}; }}
+QSlider::handle:horizontal {{ width: 18px; height: 18px; margin: -6px 0; border-radius: 9px;
+    background: {t.text}; border: 3px solid {t.accent}; }}
+QDoubleSpinBox {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: 7px; padding: 3px 8px;
+    font-weight: 600; }}
+QDoubleSpinBox:focus {{ border-color: {t.accent}; }}
 QWidget#CardPanel {{ background: {t.surface}; border-left: 1px solid {t.border}; }}
 QWidget#CardBody, QWidget#CompareBody {{ background: {t.surface}; }}
 QLabel#Muted {{ color: {t.text_muted}; }}

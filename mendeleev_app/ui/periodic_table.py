@@ -13,6 +13,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QLinearGradient, QPainte
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from ..core import repository as repo
+from ..core import temperature as temp
 from ..core.schema import CATEGORIES, PROP_BY_KEY
 from . import theme as th
 
@@ -44,7 +45,7 @@ class PeriodicTable(QWidget):
         self.setMinimumSize(560, 340)
 
         self._els = repo.load()
-        self._mode = "category"            # "category" | "heat"
+        self._mode = "category"            # "category" | "heat" | "temp"
         self._heat_key = "electronegativity"
         self._log = False
         self._range: tuple[float, float] | None = None
@@ -56,6 +57,8 @@ class PeriodicTable(QWidget):
         self._hl_set: frozenset[int] = frozenset()
         self._dim = 0.0
         self._cache: QPixmap | None = None
+        self._temp_k = 298.15
+        self._states: dict[int, str] = temp.states_at(self._temp_k)
 
         self._rects: dict[int, QRectF] = {}
         self._hit_extra: list[tuple[QRectF, tuple[str, object]]] = []  # cabeceras, leyenda, placeholders
@@ -76,7 +79,24 @@ class PeriodicTable(QWidget):
     def set_mode(self, mode: str) -> None:
         if mode != self._mode:
             self._mode = mode
+            if self._rects:
+                self._layout()  # los blancos de hover dependen del modo
             self.invalidate()
+
+    def set_temperature(self, t_k: float) -> None:
+        """Cambia la temperatura (K). Solo repinta la tabla si algún elemento cambió de estado."""
+        self._temp_k = t_k
+        new = temp.states_at(t_k)
+        if new == self._states:
+            return
+        self._states = new
+        if self._hl and self._hl[0] == "phase":
+            self._hl_set = frozenset(z for z, s in new.items() if s == self._hl[1])
+        if self._mode == "temp":
+            self.invalidate()
+
+    def states(self) -> dict[int, str]:
+        return self._states
 
     def mode(self) -> str:
         return self._mode
@@ -126,7 +146,7 @@ class PeriodicTable(QWidget):
             return
         self._hl = new
         if new:
-            self._hl_set = frozenset(e["z"] for e in self._els if self._matches(e, kind, value))
+            self._hl_set = frozenset(e["z"] for e in self._els if self._in_highlight(e, kind, value))
         self._anim.stop()
         self._anim.setStartValue(self._dim)
         self._anim.setEndValue(1.0 if new else 0.0)
@@ -147,6 +167,11 @@ class PeriodicTable(QWidget):
             return e.get("period") == value
         return False
 
+    def _in_highlight(self, e: dict, kind: str, value) -> bool:
+        if kind == "phase":
+            return self._states.get(e["z"]) == value
+        return self._matches(e, kind, value)
+
     def _on_dim(self, v) -> None:
         self._dim = float(v)
         self.update()
@@ -154,6 +179,8 @@ class PeriodicTable(QWidget):
     def _value_key_effective(self) -> str:
         if self._value_key != "auto":
             return self._value_key
+        if self._mode == "temp":
+            return "_state"
         return self._heat_key if self._mode == "heat" else "atomic_weight"
 
     def _norm(self, v) -> float | None:
@@ -165,6 +192,8 @@ class PeriodicTable(QWidget):
         return 0.5 if hi == lo else (v - lo) / (hi - lo)
 
     def _fill(self, e: dict) -> QColor:
+        if self._mode == "temp":
+            return th.manager().phase_cell_color(self._states[e["z"]])
         if self._mode == "heat":
             t = self._norm(e.get(self._heat_key))
             return QColor(th.current().missing) if t is None else th.heat_color(t)
@@ -243,6 +272,15 @@ class PeriodicTable(QWidget):
                 extra.append((rect, ("category", cat)))
         self._grad_rect = QRectF(lr.left() + s * 0.2, lr.top() + lr.height() * 0.42,
                                  lr.width() - s * 0.4, max(6.0, s * 0.30))
+        self._phase_chips: list[tuple[QRectF, str]] = []
+        pw = lr.width() / 4
+        ph = min(s * 0.5, lr.height() * 0.2)
+        py = lr.top() + lr.height() * 0.42
+        for i, key in enumerate((temp.SOLID, temp.LIQUID, temp.GAS, temp.UNKNOWN)):
+            rect = QRectF(lr.left() + i * pw, py, pw - s * 0.1, ph)
+            self._phase_chips.append((rect, key))
+            if self._mode == "temp" and key != temp.UNKNOWN:
+                extra.append((rect, ("phase", key)))
         self._hit_extra = extra
 
     # ------------------------------------------------------------- pintar
@@ -297,8 +335,11 @@ class PeriodicTable(QWidget):
             p.setPen(Qt.NoPen)
             p.setBrush(bg)
             p.drawRoundedRect(r, radius, radius)
-            missing = self._mode == "heat" and self._norm(e.get(self._heat_key)) is None
-            if self._mode == "heat":
+            if self._mode == "temp":
+                missing = self._states[e["z"]] == temp.UNKNOWN
+            else:
+                missing = self._mode == "heat" and self._norm(e.get(self._heat_key)) is None
+            if self._mode in ("heat", "temp"):
                 fg = QColor(t.text_faint) if missing else th.readable_text(bg)
             else:
                 fg = QColor(t.cell_text)
@@ -323,7 +364,11 @@ class PeriodicTable(QWidget):
                 nr = QRectF(inner.left(), r.top() + r.height() * 0.58, inner.width(), r.height() * 0.2)
                 p.drawText(nr, Qt.AlignHCenter | Qt.AlignVCenter, fm.elidedText(e["name"], Qt.ElideRight, nr.width()))
                 if vkey and vkey != "none":
-                    txt = repo.format_value(vkey, e.get(vkey), with_unit=False)
+                    if vkey == "_state":
+                        st_ = self._states[e["z"]]
+                        txt = temp.STATE_LABEL.get(st_, "sin dato").lower() if st_ != temp.UNKNOWN else "sin dato"
+                    else:
+                        txt = repo.format_value(vkey, e.get(vkey), with_unit=False)
                     c = QColor(fg)
                     c.setAlphaF(0.78)
                     p.setPen(c)
@@ -350,6 +395,8 @@ class PeriodicTable(QWidget):
         # leyenda
         if self._mode == "category":
             self._paint_category_legend(p, F)
+        elif self._mode == "temp":
+            self._paint_phase_legend(p, F)
         else:
             self._paint_heat_legend(p, F)
         p.end()
@@ -368,6 +415,29 @@ class PeriodicTable(QWidget):
             p.setPen(QColor(t.text_muted))
             tr = QRectF(sq.right() + sw * 0.5, rect.top(), rect.right() - sq.right() - sw * 0.5, rect.height())
             p.drawText(tr, Qt.AlignVCenter | Qt.AlignLeft, fm.elidedText(CATEGORIES[cat], Qt.ElideRight, tr.width()))
+
+    def _paint_phase_legend(self, p: QPainter, F: dict) -> None:
+        t = th.current()
+        counts = temp.counts(self._states)
+        lr = self._legend_rect
+        p.setFont(F["title"])
+        p.setPen(QColor(t.text))
+        k = self._temp_k
+        c = repo.format_value("melting_point", temp.to_celsius(k), with_unit=False)
+        title = f"Estado a {c} °C  ·  {f'{round(k):,}'.replace(',', '.')} K"
+        p.drawText(QRectF(lr.left(), lr.top() + self._s * 0.1, lr.width(), self._s * 0.5),
+                   Qt.AlignLeft | Qt.AlignVCenter, title)
+        p.setFont(F["legend"])
+        for rect, key in self._phase_chips:
+            sw = min(rect.height() * 0.5, self._s * 0.34)
+            sq = QRectF(rect.left(), rect.center().y() - sw / 2, sw, sw)
+            p.setPen(Qt.NoPen)
+            p.setBrush(th.manager().phase_cell_color(key))
+            p.drawRoundedRect(sq, sw * 0.28, sw * 0.28)
+            label = temp.STATE_LABEL_PL.get(key, "sin dato")
+            tr = QRectF(sq.right() + sw * 0.5, rect.top(), rect.right() - sq.right() - sw * 0.5, rect.height())
+            p.setPen(QColor(t.text))
+            p.drawText(tr, Qt.AlignVCenter | Qt.AlignLeft, f"{counts[key]} {label}")
 
     def _paint_heat_legend(self, p: QPainter, F: dict) -> None:
         t = th.current()
