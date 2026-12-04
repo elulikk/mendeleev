@@ -18,6 +18,7 @@ from .element_card import ElementCard
 from .logo import paint_logo
 from .periodic_table import PeriodicTable
 from .search import SearchPalette
+from .tile_options import TileOptions, load_tile
 
 GRIP = 6  # px del borde para redimensionar
 
@@ -127,9 +128,9 @@ class MainWindow(QWidget):
         self._root_layout = root
         self.titlebar = TitleBar(self)
         root.addWidget(self.titlebar)
+        self.table = PeriodicTable()
         root.addWidget(self._build_toolbar())
 
-        self.table = PeriodicTable()
         self.card = ElementCard()
         self.card.setObjectName("CardPanel")
         self.card.setAttribute(Qt.WA_StyledBackground, True)
@@ -230,21 +231,12 @@ class MainWindow(QWidget):
         lay.addWidget(self.log_check)
 
         lay.addSpacing(10)
-        lbl = QLabel("En la casilla:")
-        lbl.setObjectName("Muted")
-        lay.addWidget(lbl)
-        self.value_combo = QComboBox()
-        self.value_combo.setMinimumWidth(170)
-        self.value_combo.setMaxVisibleItems(20)
-        self.value_combo.addItem("Automático", "auto")
-        self.value_combo.addItem("Nada", "none")
-        for p in PROPERTIES:
-            if p.key in ("z", "symbol", "name") or p.kind is Kind.LIST:
-                continue
-            self.value_combo.addItem(p.label, p.key)
-        self.value_combo.setToolTip("Qué dato se ve abajo de cada casilla")
-        self.value_combo.currentIndexChanged.connect(self._on_value_key)
-        lay.addWidget(self.value_combo)
+        self.tile_btn = QPushButton("Datos en la casilla  ▾")
+        self.tile_btn.setToolTip("Elegí qué datos se ven en cada casilla: los mismos que en el exportador")
+        self.tile_opts = TileOptions(self)
+        self.tile_opts.changed.connect(self.table.set_tile)
+        self.tile_btn.clicked.connect(lambda: self.tile_opts.popup_under(self.tile_btn))
+        lay.addWidget(self.tile_btn)
 
         lay.addStretch(1)
         self.search_btn = QPushButton("⌕   Buscar elemento…        Ctrl+K")
@@ -278,12 +270,9 @@ class MainWindow(QWidget):
         self.log_check.setChecked(log)
         self.log_check.blockSignals(False)
         self.table.set_heat_key(key, log)
-        vk = st.get_str("table/cell_value", "auto")
-        vi = max(0, self.value_combo.findData(vk))
-        self.value_combo.blockSignals(True)
-        self.value_combo.setCurrentIndex(vi)
-        self.value_combo.blockSignals(False)
-        self.table.set_value_key(self.value_combo.currentData())
+        tr, lines = load_tile()
+        self.tile_opts.set_values(tr, lines)
+        self.table.set_tile(tr, lines)
         self.set_mode(st.get_str("table/mode", "category"), save=False)
 
         z = st.get_int("element/last", 26)
@@ -341,11 +330,6 @@ class MainWindow(QWidget):
     def _on_log(self, on: bool) -> None:
         st.put(f"table/log/{self.heat_combo.currentData()}", on)
         self.table.set_log(on)
-
-    def _on_value_key(self, _i: int) -> None:
-        key = self.value_combo.currentData()
-        st.put("table/cell_value", key)
-        self.table.set_value_key(key)
 
     # -------------------------------------------------------------- tema
     def toggle_theme(self) -> None:

@@ -24,6 +24,12 @@ TOP_MARGIN = 0.10
 CATEGORY_ORDER = tuple(CATEGORIES)
 
 
+# Datos por defecto en cada casilla: los clásicos, igual que en el exportador.
+DEFAULT_TILE_TR = "electronegativity"
+DEFAULT_TILE_LINES = ("atomic_weight", "melting_point", "boiling_point", "density")
+MAX_TILE_LINES = 4
+
+
 def _row_offset(ypos: int) -> float:
     """Fila visual (desde 0) para un ypos del dataset."""
     if ypos <= 7:
@@ -48,7 +54,8 @@ class PeriodicTable(QWidget):
         self._heat_key = "electronegativity"
         self._log = False
         self._range: tuple[float, float] | None = None
-        self._value_key = "auto"
+        self._tile_tr = DEFAULT_TILE_TR        # dato arriba a la derecha ("" = nada)
+        self._tile_lines: list[str] = list(DEFAULT_TILE_LINES)  # renglones bajo el nombre
         self._selected = 0
         self._compare: list[int] = []
         self._hover = 0
@@ -101,9 +108,14 @@ class PeriodicTable(QWidget):
         r = repo.numeric_range(key)
         return bool(r and r[0] > 0 and r[1] / r[0] > 1000)
 
-    def set_value_key(self, key: str) -> None:
-        self._value_key = key
+    def set_tile(self, tr: str, lines: list[str]) -> None:
+        """Qué datos se ven en cada casilla (como en el exportador)."""
+        self._tile_tr = tr
+        self._tile_lines = [k for k in lines if k][:MAX_TILE_LINES]
         self.invalidate()
+
+    def tile(self) -> tuple[str, list[str]]:
+        return self._tile_tr, list(self._tile_lines)
 
     def select(self, z: int, *, emit: bool = True) -> None:
         if not 1 <= z <= len(self._els):
@@ -151,10 +163,12 @@ class PeriodicTable(QWidget):
         self._dim = float(v)
         self.update()
 
-    def _value_key_effective(self) -> str:
-        if self._value_key != "auto":
-            return self._value_key
-        return self._heat_key if self._mode == "heat" else "atomic_weight"
+    def _lines_effective(self) -> list[str]:
+        """Renglones a pintar: en el mapa de calor, la propiedad coloreada va primero."""
+        lines = list(self._tile_lines)
+        if self._mode == "heat" and self._heat_key not in lines and self._heat_key != self._tile_tr:
+            lines.insert(0, self._heat_key)
+        return lines
 
     def _norm(self, v) -> float | None:
         if not isinstance(v, (int, float)) or isinstance(v, bool) or not self._range:
@@ -279,8 +293,24 @@ class PeriodicTable(QWidget):
         F = self._fonts(s)
         self._layout_fonts = F
         radius = s * 0.11
-        vkey = self._value_key_effective()
-        show_small = s >= 46
+        lines = self._lines_effective()
+        show_small = s >= 40
+        # cuántos renglones entran sin aplastar el símbolo
+        top_h, name_h = s * 0.19, s * 0.14
+        line_px = max(7.5, s * 0.1)
+        line_h = line_px * 1.12
+        free = s * 0.9 - top_h - name_h
+        n_lines = 0
+        if show_small:
+            n_lines = max(0, min(len(lines), int((free - s * 0.26) // line_h)))
+        sym_h = free - n_lines * line_h
+        F_sym = QFont(F["sym"])
+        F_sym.setPixelSize(max(6, round(min(s * 0.38, sym_h * 0.95))))
+        F_line = QFont(F["val"])
+        F_line.setPixelSize(round(line_px))
+        F_tr = QFont(F["val"])
+        F_tr.setPixelSize(round(max(7.0, s * 0.12)))
+        fm_line, fm_tr = QFontMetricsF(F_line), QFontMetricsF(F_tr)
 
         # cabeceras
         p.setFont(F["hdr"])
@@ -314,23 +344,37 @@ class PeriodicTable(QWidget):
             p.setPen(fg)
             p.setFont(F["z"])
             p.drawText(inner, Qt.AlignLeft | Qt.AlignTop, str(e["z"]))
-            p.setFont(F["sym"])
-            sym_rect = QRectF(r.left(), r.top() + r.height() * (0.14 if show_small else 0.18), r.width(), r.height() * 0.46)
-            p.drawText(sym_rect, Qt.AlignCenter, e["symbol"])
-            if show_small:
-                p.setFont(F["name"])
-                fm = QFontMetricsF(F["name"])
-                nr = QRectF(inner.left(), r.top() + r.height() * 0.58, inner.width(), r.height() * 0.2)
-                p.drawText(nr, Qt.AlignHCenter | Qt.AlignVCenter, fm.elidedText(e["name"], Qt.ElideRight, nr.width()))
-                if vkey and vkey != "none":
-                    txt = repo.format_value(vkey, e.get(vkey), with_unit=False)
-                    c = QColor(fg)
-                    c.setAlphaF(0.78)
-                    p.setPen(c)
-                    p.setFont(F["val"])
-                    fm = QFontMetricsF(F["val"])
-                    vr = QRectF(inner.left(), r.top() + r.height() * 0.76, inner.width(), r.height() * 0.19)
-                    p.drawText(vr, Qt.AlignHCenter | Qt.AlignVCenter, fm.elidedText(txt, Qt.ElideRight, vr.width()))
+            dim = QColor(fg)
+            dim.setAlphaF(0.78)
+            if show_small and self._tile_tr:
+                txt = repo.format_value(self._tile_tr, e.get(self._tile_tr), with_unit=False)
+                if txt != "—":
+                    p.setPen(dim)
+                    p.setFont(F_tr)
+                    tr = QRectF(inner.left() + inner.width() * 0.4, inner.top(), inner.width() * 0.6, top_h)
+                    p.drawText(tr, Qt.AlignRight | Qt.AlignTop, fm_tr.elidedText(txt, Qt.ElideRight, tr.width()))
+            p.setPen(fg)
+            y = r.top() + s * 0.05 + top_h
+            if not show_small:
+                p.setFont(F["sym"])
+                sym_rect = QRectF(r.left(), r.top() + r.height() * 0.18, r.width(), r.height() * 0.46)
+                p.drawText(sym_rect, Qt.AlignCenter, e["symbol"])
+                continue
+            p.setFont(F_sym)
+            p.drawText(QRectF(r.left(), y, r.width(), sym_h), Qt.AlignCenter, e["symbol"])
+            y += sym_h
+            p.setFont(F["name"])
+            fm = QFontMetricsF(F["name"])
+            nr = QRectF(inner.left(), y, inner.width(), name_h)
+            p.drawText(nr, Qt.AlignHCenter | Qt.AlignVCenter, fm.elidedText(e["name"], Qt.ElideRight, nr.width()))
+            y += name_h
+            p.setPen(dim)
+            p.setFont(F_line)
+            for k in lines[:n_lines]:
+                txt = repo.format_value(k, e.get(k), with_unit=False)
+                lr = QRectF(inner.left(), y, inner.width(), line_h)
+                p.drawText(lr, Qt.AlignHCenter | Qt.AlignVCenter, fm_line.elidedText(txt, Qt.ElideRight, lr.width()))
+                y += line_h
 
         # referencias La–Lu / Ac–Lr
         for r, cat, label in self._placeholders:

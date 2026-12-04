@@ -37,6 +37,7 @@ PRESETS: dict[str, tuple[str, ...]] = {
     "Completo": tuple(p.key for p in PROPERTIES),
 }
 CUSTOM = "Mi selección"
+DEFAULT_PRESET = "Completo"
 PRESET_NAMES = (*PRESETS, CUSTOM)
 
 
@@ -290,10 +291,13 @@ class ElementCard(QWidget):
         self._group_titles: dict[str, QLabel] = {}
         self._group_keys: dict[str, list[str]] = {}
 
-        preset = st.get_str("card/preset", "Básico")
-        if preset not in PRESET_NAMES:
-            preset = "Básico"
-        self._custom = st.get_list("card/custom") or list(PRESETS["Básico"])
+        # Por defecto se ve todo (lo mismo que ofrece el exportador). Una sola vez,
+        # quien venía con «Básico» pasa a «Completo».
+        preset = st.get_str("card/preset", DEFAULT_PRESET)
+        if preset not in PRESET_NAMES or (preset == "Básico" and not st.get_bool("card/full_default", False)):
+            preset = DEFAULT_PRESET
+        st.put("card/full_default", True)
+        self._custom = st.get_list("card/custom") or list(PRESETS[DEFAULT_PRESET])
         self._preset = preset
         self._keys = self._keys_for(preset)
         self._hide_empty = st.get_bool("card/hide_empty", False)
@@ -350,7 +354,7 @@ class ElementCard(QWidget):
     def _keys_for(self, preset: str) -> list[str]:
         if preset == CUSTOM:
             return ordered(self._custom)
-        return ordered(PRESETS.get(preset, PRESETS["Básico"]))
+        return ordered(PRESETS.get(preset, PRESETS[DEFAULT_PRESET]))
 
     def keys(self) -> list[str]:
         return list(self._keys)

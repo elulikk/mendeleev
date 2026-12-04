@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- 🧩 Las casillas de la tabla principal muestran varios datos, como en el exportador: electronegatividad arriba a la derecha y, abajo del nombre, masa, punto de fusión, punto de ebullición y densidad (los que entren según el tamaño). Se eligen en «Datos en la casilla ▾» y se vuelve a los clásicos con un botón.
+- 🃏 La tarjeta del elemento arranca con todas las propiedades («Completo») en vez del preset «Básico».
 - 🧪 Proyecto base en Python 3.13 + PySide6, con venv y estructura `core/`, `ui/` y `export/`.
 - 📐 Contrato de datos (`core/schema.py`): más de 60 propiedades agrupadas, con unidades y etiquetas en español.
 - 🗃️ Dataset inicial de los 118 elementos, generado con la librería `mendeleev` y los nombres en español de la planilla.
