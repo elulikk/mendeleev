@@ -501,10 +501,14 @@ class Rod(QWidget):
     def __init__(self, parent=None, image: str = "vara_arriba.png") -> None:
         super().__init__(parent)
         self._image = image
+        self.opacity = 1.0    # baja mientras se ve el pergamino enrollado (apertura y cierre)
 
     def paintEvent(self, ev) -> None:
+        if self.opacity <= 0.01:
+            return
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
+        p.setOpacity(self.opacity)
         W, H = self.width(), self.height()
         pm = th.asset(self._image)
         if not pm.isNull():   # la vara pintada (imagen del tema)
@@ -528,6 +532,33 @@ class Rod(QWidget):
             kg.setColorAt(1, QColor("#3a2414"))
             p.setBrush(kg)
             p.drawEllipse(QPointF(x, H / 2), knob / 2, knob / 2 * 0.92)
+        p.end()
+
+
+class Rolled(QWidget):
+    """El pergamino enrollado con cordeles: se ve al abrir y al cerrar, y se funde con las varas."""
+
+    FADE = 0.45    # fracción del recorrido de la animación en la que se desvanece
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.opacity = 0.0
+
+    def available(self) -> bool:
+        return not th.asset("enrollado.png").isNull()
+
+    def paintEvent(self, ev) -> None:
+        pm = th.asset("enrollado.png")
+        if self.opacity <= 0.01 or pm.isNull():
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        p.setOpacity(self.opacity)
+        W, H = self.width(), self.height()
+        k = min(W / pm.width(), H / pm.height())
+        w, h = pm.width() * k, pm.height() * k
+        p.drawPixmap(QRectF((W - w) / 2, (H - h) / 2, w, h), pm, QRectF(pm.rect()))
         p.end()
 
 
@@ -713,6 +744,8 @@ class ElementScroll(QWidget):
         self.close_btn.setCursor(Qt.PointingHandCursor)
         self.close_btn.setFocusPolicy(Qt.NoFocus)
         self.close_btn.clicked.connect(self.close_scroll)
+        self.rolled = Rolled(self)
+        self._from_h = 0    # alto al empezar la animación (para el fundido del enrollado)
 
         self._anim = QVariantAnimation(self, easingCurve=QEasingCurve.OutCubic)
         self._anim.valueChanged.connect(self._on_height)
@@ -739,7 +772,10 @@ class ElementScroll(QWidget):
             self.resize(self.width(), self._rolled_h())
             self.show()
             self.raise_()
-            self._animate_to(self._h_target, 230)
+            if self.rolled.available():   # arranca enrollado y se despliega: curva que empieza lenta
+                self._animate_to(self._h_target, 420, QEasingCurve.InOutCubic)
+            else:
+                self._animate_to(self._h_target, 230)
         else:
             self._animate_to(self._h_target, 140)
 
@@ -747,7 +783,10 @@ class ElementScroll(QWidget):
         if not self.isVisible() or self._closing:
             return
         self._closing = True
-        self._animate_to(self._rolled_h(), 150, QEasingCurve.InCubic)
+        if self.rolled.available():   # termina lento, para que se vea cómo queda enrollado
+            self._animate_to(self._rolled_h(), 300, QEasingCurve.OutCubic)
+        else:
+            self._animate_to(self._rolled_h(), 150, QEasingCurve.InCubic)
 
     def reposition(self) -> None:
         if self.isVisible():
@@ -812,6 +851,27 @@ class ElementScroll(QWidget):
         self.bottom_rod.raise_()
         self.top_rod.raise_()
         self.close_btn.raise_()
+        rolled_h = self._rolled_h()
+        self.rolled.setGeometry(SHADOW, SHADOW, rw, max(1, rolled_h - 2 * SHADOW))
+        self.rolled.raise_()
+        self._update_rolled()
+
+    def _update_rolled(self) -> None:
+        """Opacidad del enrollado según cuánto falta para estar enrollado del todo."""
+        o = 0.0
+        if self.rolled.available():
+            rolled_h = self._rolled_h()
+            span = max(1, max(self._h_target, self._from_h) - rolled_h)
+            o = max(0.0, min(1.0, 1 - (self.height() - rolled_h) / (span * Rolled.FADE)))
+        if abs(o - self.rolled.opacity) > 0.004:
+            self.rolled.opacity = o
+            for w in (self.top_rod, self.bottom_rod):
+                w.opacity = 1 - o
+                w.update()
+            self.close_btn.setVisible(o < 0.5)
+            self.area.setVisible(o < 0.35)    # el texto aparece cuando el papel ya se desplegó
+            self.rolled.update()
+            self.update()                     # el papel se funde junto con las varas
 
     # ------------------------------------------------------------ arrastre
     def eventFilter(self, obj, ev) -> bool:
@@ -844,6 +904,7 @@ class ElementScroll(QWidget):
     # ------------------------------------------------------------ animación
     def _animate_to(self, h: int, ms: int, curve=QEasingCurve.OutCubic) -> None:
         self._anim.stop()
+        self._from_h = self.height()
         self._anim.setDuration(ms)
         self._anim.setEasingCurve(curve)
         self._anim.setStartValue(self.height())
@@ -937,7 +998,11 @@ class ElementScroll(QWidget):
         return pm
 
     def paintEvent(self, ev) -> None:
+        o = 1 - self.rolled.opacity
+        if o <= 0.01:
+            return
         p = QPainter(self)
+        p.setOpacity(o)
         p.drawPixmap(0, 0, self._paper(self.size()))
         p.end()
 

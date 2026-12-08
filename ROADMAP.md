@@ -16,7 +16,7 @@
 - [x] 🐛 **La ventana parpadea al abrir el visor 3D la primera vez**: se cierra unos segundos y vuelve. Sospecha: es el primer `QOpenGLWidget`/`QQuickWidget` que se suma a una ventana ya visible, y Qt recrea la ventana nativa. Probar con un widget OpenGL invisible creado antes de `show()`, o con el visor en una ventana propia.
 - [ ] Ícono de la app pintado (pergamino con lacre): falta generar la imagen (prompt 10).
 - [x] **Marco ornamental** en la hoja exportada (opción del diseño + preset «Pergamino»). El diálogo de exportar sigue oscuro: es una herramienta y el marco ahí no suma.
-- [ ] Animar la apertura con el **pergamino enrollado** (`arte/pergamino/pergamino_enrollado.png`).
+- [x] Animar la apertura y el cierre con el **pergamino enrollado** (`assets/pergamino/enrollado.png`).
 - [x] Hover y apretado de los botones de papel con imágenes propias (hoy cambia el color del texto).
 - [x] Ícono a pluma en el botón Tema (sol, luna o rollo según el tema al que pasa).
 - [ ] Íconos a pluma para Copiar texto/imagen y Comparar: faltan dibujos que encajen (cámara o marco para «imagen», balanza para «comparar», hoja con texto para «copiar texto»).

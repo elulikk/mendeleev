@@ -108,6 +108,11 @@ def buttons() -> None:
     save(to_qimage(pr), "boton_apretado.png", 320)
 
 
+def enrollado() -> None:
+    """Pergamino enrollado con cordeles: el primer cuadro de la animación de apertura."""
+    save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "pergamino_enrollado.png"))))), "enrollado.png", 720)
+
+
 def main() -> int:
     if not SRC.exists():
         print(f"No encuentro los originales en {SRC}")
@@ -120,6 +125,7 @@ def main() -> int:
     buttons()
     save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "esquinero.png"))))), "esquinero.png", 160)
     save(QImage(str(SRC / "marco.png")), "marco.png", 512)
+    enrollado()
     save(QImage(str(SRC / "splash.png")).convertToFormat(QImage.Format_RGB32), "splash.jpg", 960, 86)
     return 0
 
