@@ -35,11 +35,27 @@ class RibbonGroup(QWidget):
             self.body.addLayout(item)
 
 
+# glifos que tienen ícono dibujado a pluma (imágenes del tema pergamino)
+GLYPH_ICONS = {"⌕": "icono_lupa.png", "🧊": "icono_atomo.png", "🖨": "icono_pluma.png", "▤": "icono_rollo.png"}
+
+
 def big_button(glyph: str, text: str, tip: str = "", *, accent: bool = False) -> QToolButton:
-    """Botón grande: glifo arriba y texto abajo."""
+    """Botón grande: glifo (o ícono a pluma) arriba y texto abajo."""
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QIcon
+
+    from . import theme as th
+
     b = QToolButton()
     b.setObjectName("RibbonBigAccent" if accent else "RibbonBig")
-    b.setText(f"{glyph}\n{text}")
+    pm = th.asset(GLYPH_ICONS[glyph]) if glyph in GLYPH_ICONS else None
+    if pm is not None and not pm.isNull():
+        b.setIcon(QIcon(pm))
+        b.setIconSize(QSize(28, 28))
+        b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+        b.setText(text)
+    else:
+        b.setText(f"{glyph}\n{text}")
     b.setToolTip(tip)
     b.setFocusPolicy(Qt.NoFocus)
     b.setMinimumWidth(78)

@@ -320,6 +320,15 @@ def stylesheet(t: Theme) -> str:
         paper_bg = f"background: {t.window};"
         paper_surface = f"background: {t.surface};"
     font = f"font-family: {t.font_family};" if t.font_family else ""
+    paper_btn = ""
+    if t.paper and not asset("boton.png").isNull():
+        # botones grandes de la cinta: un trozo de papel con bordes rasgados (estirado en 9 partes)
+        btn = asset_path("boton.png")
+        paper_btn = (f"QToolButton#RibbonBig {{ border-image: url({btn}) 22 22 22 22 stretch; border-width: 7px; "
+                     f"background: transparent; border-radius: 0; }}\n"
+                     f"QToolButton#RibbonBig:hover {{ color: {t.accent}; }}\n"
+                     f"QToolButton#RibbonBig:pressed, QToolButton#RibbonBig:checked {{ color: {t.accent}; "
+                     f"padding-top: 8px; padding-bottom: 4px; }}\n")
     return f"""
 * {{ outline: none; }}
 QWidget {{ color: {t.text}; font-size: 10pt; {font} }}
@@ -425,4 +434,4 @@ QFrame#PaletteFrame {{ background: {t.surface}; border: 1px solid {t.accent}; bo
 QLineEdit#PaletteInput {{ font-size: 13pt; padding: 9px 12px; border-radius: 9px; }}
 QListWidget#PaletteList {{ border: none; }}
 QLabel#Toast {{ background: {t.accent}; color: {t.accent_text}; border-radius: 8px; padding: 7px 14px; font-weight: 600; }}
-"""
+""" + paper_btn

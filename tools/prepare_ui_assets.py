@@ -75,6 +75,23 @@ def scroll() -> None:
     save(to_qimage(crop_alpha(mid)), "papel.png", 640)
 
 
+ICONS = ("lupa", "pluma", "engranaje", "atomo", "matraz", "rollo", "sol", "luna")
+
+
+def icons() -> None:
+    """Corta la hoja de 4×2 íconos en archivos sueltos, cuadrados."""
+    a = to_np(QImage(str(SRC / "iconos.png")))
+    h, w = a.shape[:2]
+    for i, name in enumerate(ICONS):
+        r, c = divmod(i, 4)
+        cell = crop_alpha(a[r * h // 2:(r + 1) * h // 2, c * w // 4:(c + 1) * w // 4])
+        ch, cw = cell.shape[:2]
+        s = max(ch, cw) + 8
+        sq = np.zeros((s, s, 4), np.float32)
+        sq[(s - ch) // 2:(s - ch) // 2 + ch, (s - cw) // 2:(s - cw) // 2 + cw] = cell
+        save(to_qimage(sq).scaled(96, 96, Qt.KeepAspectRatio, Qt.SmoothTransformation), f"icono_{name}.png")
+
+
 def main() -> int:
     if not SRC.exists():
         print(f"No encuentro los originales en {SRC}")
@@ -83,6 +100,9 @@ def main() -> int:
     texture()
     scroll()
     save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "lacre.png"))))), "lacre.png", 128)
+    icons()
+    save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "boton.png"))))), "boton.png", 320)
+    save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "esquinero.png"))))), "esquinero.png", 160)
     save(QImage(str(SRC / "splash.png")).convertToFormat(QImage.Format_RGB32), "splash.jpg", 960, 86)
     return 0
 

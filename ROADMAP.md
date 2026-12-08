@@ -2,6 +2,16 @@
 
 ## Pendiente
 
+### UI pergamino (ideas y pendientes)
+- [ ] **Cinta colapsada por defecto**: arrancar con la cinta cerrada (solo las pestañas) para ver la tabla casi a pantalla completa; clic en una pestaña la despliega encima. Guardar la preferencia.
+- [ ] 🐛 **La ventana parpadea al abrir el visor 3D la primera vez**: se cierra unos segundos y vuelve. Sospecha: es el primer `QOpenGLWidget`/`QQuickWidget` que se suma a una ventana ya visible, y Qt recrea la ventana nativa. Probar con un widget OpenGL invisible creado antes de `show()`, o con el visor en una ventana propia.
+- [ ] Ícono de la app pintado (pergamino con lacre): falta generar la imagen (prompt 10).
+- [ ] Usar el **marco ornamental** (9-slice) en «Acerca de», la búsqueda Ctrl+K y el exportador.
+- [ ] Animar la apertura con el **pergamino enrollado** (`arte/pergamino/pergamino_enrollado.png`).
+- [ ] Hover y apretado de los botones de papel con imágenes propias (hoy cambia el color del texto).
+- [ ] Íconos a pluma para Tema, Copiar texto/imagen y Comparar (generar sol/luna/pluma/matraz en tamaño ícono).
+- [ ] El ícono del átomo pierde contraste sobre el botón rojo «Ver en 3D»: versión clara.
+
 ### Actualizaciones automáticas estilo ERIK
 
 Que la app avise sola cuando hay versión nueva y se actualice sin cortar el uso, como ERIK. Si algo falla, queda como estaba.

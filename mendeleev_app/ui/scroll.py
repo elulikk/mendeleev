@@ -798,6 +798,17 @@ class ElementScroll(QWidget):
             if not sheet.isNull():   # el papel pintado ya trae bordes, manchas y curvatura
                 p.setRenderHint(QPainter.SmoothPixmapTransform)
                 p.drawPixmap(r.adjusted(-6, -ROD * 0.3, 6, ROD * 0.3), sheet, QRectF(sheet.rect()))
+                corner = th.asset("esquinero.png")
+                if not corner.isNull() and r.height() > 220:
+                    # filigranas a pluma en las esquinas de abajo, apenas marcadas
+                    from PySide6.QtGui import QTransform
+                    cs = 58.0
+                    p.setOpacity(0.55)
+                    for sx, x in ((1, r.left() + 14), (-1, r.right() - 14)):
+                        img = corner.transformed(QTransform().scale(sx, -1))
+                        tgt = QRectF(x if sx > 0 else x - cs, r.bottom() - ROD / 2 - 10 - cs, cs, cs)
+                        p.drawPixmap(tgt, img, QRectF(img.rect()))
+                    p.setOpacity(1)
                 p.end()
                 self._paper_cache = (QSize(size), pm)
                 return pm
