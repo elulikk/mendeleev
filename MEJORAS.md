@@ -39,3 +39,4 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 - 2026-12-08 — Acerca de + Novedades (F1 / ⓘ) con el marco ornamental. Por qué: regla de todas las apps (Tiniebla Studio, versión, changelog visible) y faltaba.
 - 2026-12-08 — Hover y apretado de los botones de papel (variantes generadas desde la imagen base) e ícono claro en botones rojos. Por qué: no se notaba el estado y el átomo no se veía.
 - 2026-12-08 — Búsqueda Ctrl+K movible, con lacre ✕ y marco ornamental. Por qué: pedido de poder mover todas las flotantes y que el cerrar se entienda.
+- 2026-12-08 — Splash: sombra en el texto y subtítulo más grande. Por qué: «Tabla periódica» se perdía sobre el libro.

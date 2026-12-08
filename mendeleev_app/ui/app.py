@@ -80,13 +80,23 @@ class Splash(QWidget):
             f.setWeight(QFont.Normal)
             p.setFont(f)
         p.setPen(QColor("#f6ecd8") if self._art is not None else QColor("#eef1f7"))
-        p.drawText(QRectF(r.left(), logo.bottom() + 16, r.width(), 34), Qt.AlignCenter, "Mendeleev")
-        f.setPixelSize(13)
+        self._text(p, QRectF(r.left(), logo.bottom() + 16, r.width(), 34), "Mendeleev")
+        f.setPixelSize(19 if self._art is not None else 13)
         f.setWeight(QFont.Normal)
         p.setFont(f)
         p.setPen(QColor("#e8dcc4") if self._art is not None else QColor("#9aa3b5"))
-        p.drawText(QRectF(r.left(), logo.bottom() + 50, r.width(), 22), Qt.AlignCenter, "Tabla periódica")
+        self._text(p, QRectF(r.left(), logo.bottom() + 52, r.width(), 26), "Tabla periódica")
         p.end()
+
+    def _text(self, p: QPainter, rect: QRectF, text: str) -> None:
+        """Texto centrado; sobre la ilustración lleva sombra para leerse encima del libro."""
+        if self._art is not None:
+            pen = p.pen()
+            p.setPen(QColor(20, 10, 4, 200))
+            for dx, dy in ((1.5, 1.5), (-1, 1), (1, -1), (0, 2)):
+                p.drawText(rect.translated(dx, dy), Qt.AlignCenter, text)
+            p.setPen(pen)
+        p.drawText(rect, Qt.AlignCenter, text)
 
     def finish(self) -> None:
         self._timer.stop()
