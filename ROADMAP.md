@@ -5,6 +5,8 @@
 ### UI pergamino (ideas y pendientes)
 > Ideas sueltas y detalles vistos al usarla: ver `MEJORAS.md`.
 
+- [ ] **Ventanas flotantes movibles** (pergamino, búsqueda, comparación): arrastrar desde la vara o el borde y recordar la posición.
+- [ ] **Cerrar con ✕ visible** sobre el sello de lacre, con resalte al pasar el mouse, igual en todas las flotantes.
 - [ ] Pergamino del elemento más angosto en pantallas chicas, o correr la tabla al abrirlo para no tapar columnas.
 - [ ] Leyenda y casilla explicativa ocultables (más lugar para la tabla).
 - [ ] Revisar íconos a pluma y botones de papel en los temas Oscuro y Claro.

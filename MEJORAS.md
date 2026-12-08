@@ -3,6 +3,8 @@
 Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md`.
 
 ## Interfaz (pergamino)
+- **Ventanas flotantes movibles**: el pergamino del elemento, la búsqueda Ctrl+K, la comparación y cualquier panel flotante se tienen que poder arrastrar (desde las varas o el borde) y recordar dónde quedaron. Doble clic en la vara podría volverlo a su lugar automático.
+- **Botón de cerrar que se entienda**: el sello de lacre solo no se lee como «cerrar». Ponerle una ✕ bien visible encima del lacre (tinta clara, con un poco de sombra) y que se agrande o brille al pasar el mouse. Aplicarlo igual en todas las ventanas flotantes.
 - **Cinta colapsada por defecto**: arrancar solo con las pestañas, así la tabla se ve casi a pantalla completa; clic en una pestaña la despliega encima y se vuelve a cerrar al elegir. Recordar la preferencia.
 - **Leyenda de categorías** superpuesta a la tabla (arriba, entre el grupo 2 y el 13): con la cinta colapsada hay más lugar; evaluar moverla a una franja propia o achicarla.
 - **Casilla explicativa (la de Fe arriba)** tapa parte del espacio libre: que se pueda ocultar o que aparezca solo en «Ayuda».
