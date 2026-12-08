@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 
 from ..core import repository as repo
 from ..core.schema import CATEGORIES
+from . import settings as st
 from . import theme as th
 
 # --- colores fijos del pergamino (es papel siempre, aunque la app esté en tema oscuro)
@@ -704,6 +705,9 @@ class ScrollContent(QWidget):
                 tile.hide()
 
 
+POS_KEY = "scroll/pos"   # dónde dejó el usuario el pergamino (relativo al panel de la tabla)
+
+
 class ElementScroll(QWidget):
     """El pergamino flotante. Vive sobre el panel de la tabla; no es modal: podés seguir
     haciendo clic en otras casillas (se actualiza) o doble clic para el 3D."""
@@ -734,7 +738,7 @@ class ElementScroll(QWidget):
         self.close_btn = SealButton(self)
         self.close_btn.setObjectName("ScrollClose")
         # las varas sirven de manija: arrastrar mueve el pergamino, doble clic lo vuelve a su lugar
-        self._manual: tuple[int, int] | None = None
+        self._manual: tuple[int, int] | None = st.get_point(POS_KEY)   # se recuerda entre sesiones
         self._drag_from = None
         for rod in (self.top_rod, self.bottom_rod):
             rod.setCursor(Qt.OpenHandCursor)
@@ -894,9 +898,11 @@ class ElementScroll(QWidget):
             if t == QEvent.MouseButtonRelease and self._drag_from is not None:
                 self._drag_from = None
                 obj.setCursor(Qt.OpenHandCursor)
+                st.put_point(POS_KEY, self._manual)
                 return True
             if t == QEvent.MouseButtonDblClick:
                 self._manual = None
+                st.put_point(POS_KEY, None)
                 self._place(None, keep_side=True)
                 return True
         return super().eventFilter(obj, ev)

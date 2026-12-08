@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- 📌 El pergamino del elemento y la búsqueda Ctrl+K **recuerdan dónde los dejaste** aunque cierres la app; doble clic en la vara (o en la barra de la búsqueda) los vuelve a su lugar automático y olvida la posición.
 - ⟳ **Actualizaciones solas, estilo ERIK**: Mendeleev mira en GitHub al abrir y cada 3 h; si hay algo nuevo aparece el botón **«Actualizar Mendeleev»** con las novedades. Prepara la versión nueva aparte, la prueba y recién ahí la instala; si algo falla, queda como estaba. Nunca pisa cambios sin guardar. También: «Buscar actualizaciones» en Acerca de y `ACTUALIZAR_MENDELEEV.bat` por si la app no abre.
 - 🖼️ Exportar: opción **«Marco ornamental»** (la filigrana a pluma, teñida del color de los títulos) y preset nuevo **«Pergamino»** con papel crema, letra Georgia y colores pastel.
 - 👁️ En Vista → «Sobre la tabla» podés **ocultar la leyenda** de colores y la **casilla explicada** de la lámina; se recuerda tu elección.

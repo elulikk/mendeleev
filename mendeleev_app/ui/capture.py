@@ -20,6 +20,8 @@ def run(win, out_dir: str) -> None:
     app = QApplication.instance()
     from . import settings as st
     last = st.store().value("element/last")
+    win.scroll._manual = None    # capturas con el pergamino y la búsqueda en su lugar automático
+    win.palette._manual = None
 
     def settle():
         for _ in range(5):

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 
 from ..core import repository as repo
 from ..core.schema import CATEGORIES
+from . import settings as st
 from . import theme as th
 from .element_card import fold
 
@@ -59,6 +60,9 @@ def _swatch(cat: str) -> QIcon:
     return QIcon(pm)
 
 
+POS_KEY = "search/pos"
+
+
 class SearchPalette(QWidget):
     """Capa sobre la ventana principal (no es una ventana aparte: no roba el foco del SO)."""
 
@@ -66,7 +70,8 @@ class SearchPalette(QWidget):
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
-        self._manual: QPoint | None = None
+        pos = st.get_point(POS_KEY)   # dónde la dejó el usuario la última vez
+        self._manual: QPoint | None = QPoint(*pos) if pos else None
         self._drag_from: QPoint | None = None
         self.head = None
         self.hide()
@@ -184,10 +189,12 @@ class SearchPalette(QWidget):
             if t == QEvent.MouseButtonRelease and self._drag_from is not None:
                 self._drag_from = None
                 self.head.setCursor(Qt.OpenHandCursor)
+                st.put_point(POS_KEY, (self._manual.x(), self._manual.y()) if self._manual else None)
                 self.input.setFocus()
                 return True
             if t == QEvent.MouseButtonDblClick:
                 self._manual = None
+                st.put_point(POS_KEY, None)
                 self.resizeEvent(None)
                 return True
         if obj is getattr(self, "input", None) and ev.type() == QEvent.KeyPress:

@@ -42,3 +42,23 @@ def put_list(key: str, values) -> None:
 
 def put(key: str, value) -> None:
     store().setValue(key, value)
+
+
+def get_point(key: str) -> tuple[int, int] | None:
+    """Posición guardada como «x,y» (None si no hay o está rota)."""
+    v = store().value(key)
+    if not isinstance(v, str):
+        return None
+    try:
+        x, y = (int(n) for n in v.split(","))
+    except ValueError:
+        return None
+    return x, y
+
+
+def put_point(key: str, pos: tuple[int, int] | None) -> None:
+    """Guarda la posición; con None la borra (vuelve al lugar automático)."""
+    if pos is None:
+        store().remove(key)
+    else:
+        store().setValue(key, f"{int(pos[0])},{int(pos[1])}")

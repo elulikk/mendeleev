@@ -3,7 +3,7 @@
 Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md`.
 
 ## Interfaz (pergamino)
-- **Ventanas flotantes movibles**: el pergamino del elemento, la búsqueda Ctrl+K, la comparación y cualquier panel flotante se tienen que poder arrastrar (desde las varas o el borde) y recordar dónde quedaron. Doble clic en la vara podría volverlo a su lugar automático.
+- ✅ *(hecho: pergamino y Ctrl+K se mueven y recuerdan dónde quedaron)* **Ventanas flotantes movibles**: el pergamino del elemento, la búsqueda Ctrl+K, la comparación y cualquier panel flotante se tienen que poder arrastrar (desde las varas o el borde) y recordar dónde quedaron. Doble clic en la vara podría volverlo a su lugar automático.
 - **Botón de cerrar que se entienda**: el sello de lacre solo no se lee como «cerrar». Ponerle una ✕ bien visible encima del lacre (tinta clara, con un poco de sombra) y que se agrande o brille al pasar el mouse. Aplicarlo igual en todas las ventanas flotantes.
 - **Pergamino desparejo** (captura de Cobalto, lado derecho):
   - La vara de arriba sobresale del papel y la perilla queda pegada (o encima) del borde del panel lateral; el papel termina antes que la vara.
@@ -58,3 +58,4 @@ Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_ass
 - 2026-12-08 — Actualizaciones estilo ERIK para la copia de git (regla de todas las apps). Diferencia con ERIK: este repo es también donde se desarrolla, así que solo hace fast-forward y nunca `stash`/`reset`. Probado en un clon atrasado: actualiza, y se niega con cambios sin commitear o con commits propios. Falta la variante `.exe` (necesita releases).
 - 2026-12-08 — Pergamino enrollado al abrir y cerrar: fundido cruzado entre la imagen con cordeles y las varas + papel (el texto aparece recién cuando el papel ya se desplegó). Apertura 420 ms con curva que arranca lenta; cierre 300 ms que termina lento.
 - 2026-12-08 — Botón Tema con ícono a pluma (sol / luna / rollo). Copiar y Comparar siguen con glifos hasta tener dibujos que encajen.
+- 2026-12-08 — El pergamino y la búsqueda Ctrl+K recuerdan dónde los dejaste también al cerrar y volver a abrir la app (doble clic en la vara/barra borra la posición guardada). Por qué: la idea pedía «recordar dónde quedaron» y solo se recordaba mientras la app estaba abierta. Las capturas automáticas ignoran la posición guardada.
