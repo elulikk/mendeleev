@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   - Las mezclas que no están en el catálogo se **estiman** (y se marcan así): compuesto por estados de oxidación y electronegatividad, aleaciones si son dos metales (hay que fundirlos), metales con agua o ácido según la serie de reactividad, gases nobles que no reaccionan.
   - **Cuaderno** con tus experimentos, guardado entre sesiones: un clic los vuelve a cargar. «Ideas para probar» sugiere mezclas con lo que tenés en el recipiente y «Proporciones justas» ajusta las cantidades a la ecuación.
   - Con el laboratorio abierto podés **arrastrar casillas de la tabla** al recipiente.
+- 📸 Capturas nuevas para la landing (`capturas/lab/`, `capturas/pergamino_hierro.png`, `capturas/temperatura.png`): el laboratorio en acción, el pergamino del Hierro y la tabla a 927 °C. La landing de Tiniebla Studio suma las secciones Laboratorio, Muestras en 3D y Descargar.
 - 🔠 **Tamaño de letra** en Vista → Apariencia: Normal, Grande y Muy grande (también con Ctrl+más / Ctrl+menos). Se aplica al instante en toda la app (cinta, ficha lateral, pergamino, comparar, 3D, exportar, Acerca de) y se recuerda.
 
 ### 🔧 Cambiado
