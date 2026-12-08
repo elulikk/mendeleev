@@ -347,17 +347,24 @@ TOP_LABEL = ("dot", "Carácter ácido-base del óxido")
 def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QColor, fg: QColor,
                      label_color: QColor, family: str, radius_k: float = 0.11) -> None:
     """Casilla grande con flechas que explican cada dato (como la del Berilio en la lámina)."""
-    label_px = max(9.0, min(area.height() * 0.062, area.width() * 0.024))
-    lf = QFont(family)
-    lf.setPixelSize(round(label_px))
-    fm = QFontMetricsF(lf)
-    left_w = max(fm.horizontalAdvance(t) for _, t in LEFT_LABELS) + label_px * 2.2
-    right_w = max(fm.horizontalAdvance(t) for _, t in VALUE_ROWS + (("", "Estructura cristalina"),)) + label_px * 2.6
-    top_h = label_px * 2.4
-    ch = area.height() - top_h - label_px * 0.4
-    cw = ch / ASPECT
-    cw = min(cw, area.width() - left_w - right_w)
-    ch = cw * ASPECT
+    n_right = len(VALUE_ROWS) + 3          # isótopos + 7 datos + estructura + referencia de colores
+    label_px = max(8.0, min(area.height() * 0.062, area.width() * 0.024))
+    for _ in range(2):    # la letra no puede ser más alta que el lugar de cada rótulo de la derecha
+        lf = QFont(family)
+        lf.setPixelSize(round(label_px))
+        fm = QFontMetricsF(lf)
+        left_w = max(fm.horizontalAdvance(t) for _, t in LEFT_LABELS) + label_px * 2.2
+        right_w = (max(fm.horizontalAdvance(t) for _, t in VALUE_ROWS + (("", "Estructura cristalina"),))
+                   + label_px * 2.6)
+        top_h = label_px * 2.4
+        ch = area.height() - top_h - label_px * 0.4
+        cw = ch / ASPECT
+        cw = min(cw, area.width() - left_w - right_w)
+        ch = cw * ASPECT
+        slot = ch / n_right
+        if label_px <= slot * 0.9 or label_px <= 7.5:
+            break
+        label_px = max(7.5, slot * 0.9)
     cell = QRectF(area.left() + left_w, area.top() + top_h, cw, ch)
     # la casilla
     rad = cw * radius_k
@@ -394,13 +401,15 @@ def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QC
     rows = ([(g.iso, "Número de isótopos")] + list(zip(g.rows, (t for _, t in VALUE_ROWS)))
             + [(g.icon, "Estructura cristalina")])
     x_txt = cell.right() + label_px * 2.2
-    for tr, text in rows:
-        y = tr.center().y()
+    # los rótulos van parejos a lo alto de la casilla (las filas son más bajas que la letra)
+    # y la flecha baja o sube en diagonal hasta su dato
+    for i, (tr, text) in enumerate(rows):
+        y = cell.top() + slot * (i + 0.5)
         p.setPen(label_color)
         p.drawText(QRectF(x_txt, y - label_px, right_w, label_px * 2), Qt.AlignLeft | Qt.AlignVCenter, text)
         inside = tr is g.icon or tr is g.iso
         arrow(QPointF(x_txt - label_px * 0.3, y), QPointF(tr.right() + label_px * 0.2 if inside
-                                                          else cell.right() + label_px * 0.2, y))
+                                                          else cell.right() + label_px * 0.2, tr.center().y()))
     # arriba: carácter del óxido, con la flecha bajando al circulito
     key, text = TOP_LABEL
     tr = getattr(g, key)
@@ -410,8 +419,8 @@ def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QC
     p.drawText(QRectF(x, area.top(), tx + 2, label_px * 1.4), Qt.AlignLeft | Qt.AlignVCenter, text)
     arrow(QPointF(tr.center().x(), area.top() + label_px * 1.5), QPointF(tr.center().x(), tr.top() - label_px * 0.1))
 
-    # referencia de colores del óxido, a la altura de la configuración
-    y = g.conf.center().y()
+    # referencia de colores del óxido, en el último lugar de la derecha
+    y = cell.top() + slot * (len(rows) + 0.5)
     items = (("Ácido", "ácido"), ("Básico", "básico"), ("Anfótero", "anfótero"))
     room = area.right() - x_txt - 2
     sf = QFont(lf)

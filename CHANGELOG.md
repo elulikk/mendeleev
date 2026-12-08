@@ -68,6 +68,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🔧 Las preferencias pasan a `HKCU\Software\Tiniebla\Mendeleev` (se migran solas desde la ubicación anterior) y todo el código usa la misma identidad de QSettings.
 
 ### 🐛 Corregido
+- 📜 Los rótulos de la casilla explicada de la lámina ya no se pisan: van parejos a lo alto de la casilla y cada flecha baja o sube hasta su dato.
 - 🐛 Abrir el visor 3D por primera vez ya no hace desaparecer la ventana principal unos segundos: Qt la recreaba porque era padre de una ventana con OpenGL; ahora el 3D es una ventana aparte que igual queda delante de la principal.
 - 🧊 El exe incluye Qt OpenGL: antes lo dejaba afuera y la vista 3D no abría en la versión instalada.
 - 🧹 Se descartan valores incoherentes de la planilla: columnas corridas del Og, Curie en elementos no magnéticos, susceptibilidades en unidades desconocidas, durezas Brinell erróneas (Au, Ag, Pd), conductividad metálica del fósforo y superconductividad del Gd.
