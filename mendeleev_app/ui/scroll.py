@@ -16,7 +16,7 @@ import re
 
 from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, Signal
 from PySide6.QtGui import (
-    QBrush, QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient,
+    QBrush, QColor, QFont, QFontMetrics, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient,
 )
 from PySide6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout,
@@ -51,6 +51,7 @@ BOT_H = 0.139         # alto de la imagen de la vara de abajo
 BOT_PAPER = 0.027     # papel que asoma arriba de la vara de abajo
 SHADOW = 10    # margen para la sombra
 WIDTH = 560    # ancho de la vara: el papel ocupa ~81 % (ver PAPER_W)
+MIN_WIDTH = 352   # en pantallas chicas el pergamino se angosta hasta acá para no tapar columnas
 
 # Asociaciones de la alquimia: símbolo, y la frase para contarlo.
 ALCHEMY: dict[str, tuple[str, str]] = {
@@ -639,6 +640,7 @@ class ScrollContent(QWidget):
         col.setSpacing(2)
         self.name = QLabel()
         self.name.setObjectName("ScrollName")
+        self.name.setMinimumWidth(1)   # el ancho lo maneja _fit_name achicando la letra
         self.sub = QLabel()
         self.sub.setObjectName("ScrollSub")
         self.sub.setTextFormat(Qt.RichText)
@@ -674,6 +676,9 @@ class ScrollContent(QWidget):
         self.grid.setColumnStretch(0, 1)
         self.grid.setColumnStretch(1, 1)
         self.tiles = [FactTile() for _ in range(12)]
+        self._cols = 2
+        self._n_facts = 0
+        self._name_pt = 30.0
         lay.addLayout(self.grid)
 
         lay.addSpacing(4)
@@ -693,6 +698,7 @@ class ScrollContent(QWidget):
         hint = QLabel("← → para recorrer · Esc cierra")
         hint.setObjectName("ScrollFoot")
         foot.addWidget(hint)
+        self.foot_hint = hint
         lay.addLayout(foot)
         self.btn3d.clicked.connect(lambda: owner.open3d.emit(owner.z()))
         self.btn_card.clicked.connect(owner.fullCard.emit)
@@ -722,14 +728,59 @@ class ScrollContent(QWidget):
                 lab.show()
             else:
                 lab.hide()
-        # fichas: se reacomodan solo las que tienen dato
-        while self.grid.count():
-            self.grid.takeAt(0)
         data = facts(e)
         for i, tile in enumerate(self.tiles):
             if i < len(data):
                 tile.set(*data[i])
-                self.grid.addWidget(tile, i // 2, i % 2)
+        self._n_facts = len(data)
+        self._fill_grid()
+
+    def fit(self, inner_w: int) -> None:
+        """Acomoda el contenido al ancho útil del papel: nombre que entre y, si hace falta,
+        la versión angosta (fichas de a una)."""
+        self.set_narrow(False)
+        self._fit_name(inner_w)
+        self.layout().activate()
+        if self.minimumSizeHint().width() > inner_w - 10:   # 10: la barra de desplazamiento
+            self.set_narrow(True)
+            self._fit_name(inner_w)
+
+    def _fit_name(self, inner_w: int) -> None:
+        """Achica la letra del nombre (de 30 a 14 pt) si no entra al lado del sello."""
+        m = self.layout().contentsMargins()
+        avail = inner_w - 10 - m.left() - m.right() - self.seal.width() - 14 - 4
+        f = QFont(self.name.font())
+        pt = 30.0
+        while pt > 14:
+            f.setPointSizeF(pt)
+            if QFontMetrics(f).horizontalAdvance(self.name.text()) <= avail:
+                break
+            pt -= 1
+        if pt != self._name_pt:
+            self._name_pt = pt
+            self.name.setStyleSheet(f"font-size: {pt:g}pt;")
+
+    def set_narrow(self, narrow: bool) -> None:
+        """Papel angosto: fichas en una columna, sello más chico y sin la ayuda del pie."""
+        cols = 1 if narrow else 2
+        self.seal.setFixedSize(*((108, 108) if narrow else (136, 136)))
+        self.foot_hint.setVisible(not narrow)
+        # angosto: el contenido arranca debajo del lacre ✕ para que el nombre no quede tapado
+        side, top = (14, 36) if narrow else (24, 14)
+        self.layout().setContentsMargins(side, top, side, 12)
+        if cols != self._cols:
+            self._cols = cols
+            self.grid.setColumnStretch(1, 0 if narrow else 1)
+            self._fill_grid()
+
+    def _fill_grid(self) -> None:
+        # fichas: se reacomodan solo las que tienen dato
+        while self.grid.count():
+            self.grid.takeAt(0)
+        c = self._cols
+        for i, tile in enumerate(self.tiles):
+            if i < self._n_facts:
+                self.grid.addWidget(tile, i // c, i % c)
                 tile.show()
             else:
                 tile.hide()
@@ -845,9 +896,10 @@ class ElementScroll(QWidget):
     def _place(self, anchor: QRectF | None, keep_side: bool) -> None:
         par = self.parentWidget()
         pw, ph = par.width(), par.height()
-        w = min(WIDTH + 2 * SHADOW, max(400, int(pw * 0.52)))
+        w = min(WIDTH + 2 * SHADOW, max(MIN_WIDTH, int(pw * 0.52)))
         _rw, top_h, bot_h, paper = self._geo(w, 1000)
         inner_w = int(paper.width()) - 12
+        self.content.fit(inner_w)
         # alto según el contenido (con texto que se ajusta al ancho)
         lay = self.content.layout()
         lay.activate()

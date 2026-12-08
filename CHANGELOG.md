@@ -76,6 +76,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🔧 Las preferencias pasan a `HKCU\Software\Tiniebla\Mendeleev` (se migran solas desde la ubicación anterior) y todo el código usa la misma identidad de QSettings.
 
 ### 🐛 Corregido
+- Pergamino del elemento en ventanas chicas: se angosta (hasta 352 px), pasa las fichas a una columna, achica el nombre y arranca debajo del lacre, así nada queda cortado a la derecha. En pantallas grandes se ve igual que antes.
 - Pergamino del elemento: desaparece el **corte recto** debajo de la vara de arriba; la franja de papel de la vara ahora se funde con el papel.
 - 📜 Con la tabla chica (por ejemplo, comparando) la casilla explicada de la lámina ya no se amontona ilegible: se oculta y vuelve la leyenda completa.
 - 🧊 En el visor 3D la temperatura tiene botones **−** y **+** claros (de a 5 °C; mantené apretado para seguir) en lugar de las flechitas vacías.
