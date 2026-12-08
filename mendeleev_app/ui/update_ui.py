@@ -44,6 +44,12 @@ class UpdateController(QObject):
     def check(self, manual: bool = False) -> None:
         if self._busy:
             return
+        if updater.pending_version():   # ya está preparada: se instala al cerrar, no se vuelve a bajar
+            if manual:
+                QMessageBox.information(self.win, "Buscar actualizaciones",
+                                        f"La versión {updater.pending_version()} ya está lista: "
+                                        f"se instala cuando cierres {APP_NAME}.")
+            return
         self._busy = True
         self._manual = manual
 
@@ -136,8 +142,10 @@ class UpdateDialog(QDialog):
             news.setMarkdown("\n".join(f"- {c}" for c in st.commits) or "_Sin detalle de novedades._")
         lay.addWidget(news, 1)
 
-        self.note = QLabel(st.blocked or "Se prepara en una copia aparte y se prueba antes de instalar: "
-                                         "si algo falla, queda como estaba.")
+        how = ("Se baja, se verifica y se prueba aparte; se instala al cerrar o reiniciar "
+               f"{APP_NAME}. Si algo falla, queda como estaba." if updater.is_frozen() else
+               "Se prepara en una copia aparte y se prueba antes de instalar: si algo falla, queda como estaba.")
+        self.note = QLabel(st.blocked or how)
         self.note.setObjectName("UpdateNote")
         self.note.setWordWrap(True)
         lay.addWidget(self.note)
@@ -195,8 +203,12 @@ QProgressBar::chunk {{ background: {t.accent}; border-radius: 4px; }}
             return
         self.ctrl.button.hide()
         self.ctrl.status = None
-        self.note.setText(f"Listo: {APP_NAME} quedó actualizado (versión {result}). "
-                          "Reiniciá para usar la versión nueva.")
+        if updater.is_frozen():
+            self.note.setText(f"Lista la versión {result}: se instala cuando cierres {APP_NAME}, "
+                              "o reiniciá ahora para usarla ya. La versión anterior queda guardada.")
+        else:
+            self.note.setText(f"Listo: {APP_NAME} quedó actualizado (versión {result}). "
+                              "Reiniciá para usar la versión nueva.")
         self.later.setText("Después")
         self.go.setText(f"Reiniciar {APP_NAME}")
         self.go.setEnabled(True)
@@ -214,7 +226,11 @@ QProgressBar::chunk {{ background: {t.accent}; border-radius: 4px; }}
 
 def install(win) -> UpdateController:
     """Suma el botón (oculto hasta que haya versión nueva) a la cinta y arranca el chequeo cada 3 h."""
+    from PySide6.QtWidgets import QApplication
+
     ctrl = UpdateController(win)
     win.ribbon.add_head_widget(ctrl.button)
+    # .exe: si quedó una versión preparada y elegiste «Después», se instala al cerrar (sin reabrir)
+    QApplication.instance().aboutToQuit.connect(lambda: updater.apply_pending(relaunch=False))
     win.updates = ctrl
     return ctrl

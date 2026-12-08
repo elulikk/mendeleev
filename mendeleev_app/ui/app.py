@@ -135,12 +135,34 @@ def _pick_font(app: QApplication) -> None:
             return
 
 
+def _smoke() -> int:
+    """Código 0 si la app arranca: datos completos y ventana armada (sin mostrarla ni guardar nada)."""
+    import os
+
+    try:
+        from ..core import repository as repo
+
+        if len(repo.load()) != 118:
+            os._exit(2)
+        th.manager().set_theme(st.get_str("ui/theme", "pergamino"))
+        from .window import MainWindow
+
+        win = MainWindow()
+        win.closeEvent = lambda ev: ev.accept()
+        win.deleteLater()
+    except Exception:  # noqa: BLE001
+        os._exit(1)
+    os._exit(0)
+
+
 def run(argv: list[str]) -> int:
     # Identidad ante Windows antes de crear cualquier ventana: barra de tareas propia.
     identity.set_app_user_model_id()
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication.instance() or QApplication(argv)
     identity.apply(app)
+    if "--smoke" in argv:   # prueba de arranque del actualizador: arma todo sin mostrar nada y sale
+        return _smoke()
 
     from .single_instance import SingleInstance, bring_to_front
 
