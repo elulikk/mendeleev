@@ -331,6 +331,12 @@ def stylesheet(t: Theme) -> str:
                      f"QToolButton#RibbonBig:pressed, QToolButton#RibbonBig:checked {{ color: {t.accent}; "
                      f"border-image: url({asset_path('boton_apretado.png')}) 22 22 22 22 stretch; "
                      f"padding-top: 8px; padding-bottom: 4px; }}\n")
+    if t.paper and not asset("marco.png").isNull():
+        # la búsqueda Ctrl+K va enmarcada con la filigrana a pluma
+        paper_btn += (f"QFrame#PaletteFrame {{ border-image: url({asset_path('marco.png')}) 64 64 64 64 stretch; "
+                      f"border-width: 24px; border-radius: 0; background: {t.surface}; }}\n")
+    paper_btn += (f"QLabel#PaletteTitle {{ color: {t.text_muted}; font-size: 9pt; letter-spacing: 0.5px; }}\n"
+                  f"QWidget#PaletteHead {{ background: transparent; }}\n")
     return f"""
 * {{ outline: none; }}
 QWidget {{ color: {t.text}; font-size: 10pt; {font} }}

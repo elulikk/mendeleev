@@ -1,9 +1,11 @@
 """Buscador Ctrl+K: paleta flotante por nombre, símbolo o Z (sin importar tildes)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import QFrame, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget,
+)
 
 from ..core import repository as repo
 from ..core.schema import CATEGORIES
@@ -64,12 +66,37 @@ class SearchPalette(QWidget):
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
+        self._manual: QPoint | None = None
+        self._drag_from: QPoint | None = None
+        self.head = None
         self.hide()
         self.frame = QFrame(self)
         self.frame.setObjectName("PaletteFrame")
         lay = QVBoxLayout(self.frame)
         lay.setContentsMargins(10, 10, 10, 10)
         lay.setSpacing(6)
+        # barra de arriba: se arrastra para mover la búsqueda; el lacre con ✕ la cierra
+        from .scroll import SealButton
+
+        self.head = QWidget()
+        self.head.setObjectName("PaletteHead")
+        self.head.setCursor(Qt.OpenHandCursor)
+        self.head.setToolTip("Arrastrá para mover · doble clic para volver al centro")
+        self.head.installEventFilter(self)
+        hl = QHBoxLayout(self.head)
+        hl.setContentsMargins(4, 0, 0, 0)
+        title = QLabel("Buscar elemento")
+        title.setObjectName("PaletteTitle")
+        hl.addWidget(title)
+        hl.addStretch(1)
+        self.close_btn = SealButton()
+        self.close_btn.setFixedSize(30, 30)
+        self.close_btn.setToolTip("Cerrar (Esc)")
+        self.close_btn.setCursor(Qt.PointingHandCursor)
+        self.close_btn.setFocusPolicy(Qt.NoFocus)
+        self.close_btn.clicked.connect(self.close_palette)
+        hl.addWidget(self.close_btn)
+        lay.addWidget(self.head)
         self.input = QLineEdit(placeholderText="Buscá por nombre, símbolo o número atómico…")
         self.input.setObjectName("PaletteInput")
         self.input.textChanged.connect(self._refresh)
@@ -111,7 +138,12 @@ class SearchPalette(QWidget):
         w = min(560, self.width() - 40)
         self.frame.setFixedWidth(w)
         self.frame.adjustSize()
-        self.frame.move((self.width() - w) // 2, max(40, self.height() // 7))
+        if self._manual is not None:   # la movió el usuario: queda ahí (dentro de la ventana)
+            x = max(0, min(self._manual.x(), self.width() - w))
+            y = max(0, min(self._manual.y(), self.height() - self.frame.height()))
+            self.frame.move(x, y)
+        else:
+            self.frame.move((self.width() - w) // 2, max(40, self.height() // 7))
 
     def mousePressEvent(self, ev) -> None:
         if not self.frame.geometry().contains(ev.position().toPoint()):
@@ -139,7 +171,26 @@ class SearchPalette(QWidget):
         self.chosen.emit(int(z))
 
     def eventFilter(self, obj, ev) -> bool:
-        if obj is self.input and ev.type() == QEvent.KeyPress:
+        if self.head is not None and obj is self.head:
+            t = ev.type()
+            if t == QEvent.MouseButtonPress and ev.button() == Qt.LeftButton:
+                self._drag_from = ev.globalPosition().toPoint() - self.frame.pos()
+                self.head.setCursor(Qt.ClosedHandCursor)
+                return True
+            if t == QEvent.MouseMove and self._drag_from is not None:
+                self._manual = ev.globalPosition().toPoint() - self._drag_from
+                self.resizeEvent(None)
+                return True
+            if t == QEvent.MouseButtonRelease and self._drag_from is not None:
+                self._drag_from = None
+                self.head.setCursor(Qt.OpenHandCursor)
+                self.input.setFocus()
+                return True
+            if t == QEvent.MouseButtonDblClick:
+                self._manual = None
+                self.resizeEvent(None)
+                return True
+        if obj is getattr(self, "input", None) and ev.type() == QEvent.KeyPress:
             k = ev.key()
             if k == Qt.Key_Escape:
                 self.close_palette()
