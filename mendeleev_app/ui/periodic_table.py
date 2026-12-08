@@ -331,9 +331,11 @@ class PeriodicTable(QWidget):
         lr = QRectF(ox + 2 * s + s * 0.15, oy + s * 0.05, 10 * s - s * 0.3, 2.62 * sy)
         self._explain_rect = QRectF()
         cols, rows = 3, 4
-        if self.is_lamina() and self._show_explain and not self._show_legend:
+        # con la tabla chica (p. ej. comparando) los rótulos de la casilla explicada no se leen: no va
+        explain = self.is_lamina() and self._show_explain and s >= 44
+        if explain and not self._show_legend:
             self._explain_rect = QRectF(lr)    # sola, ocupa toda la zona
-        elif self.is_lamina() and self._show_explain:
+        elif explain:
             # a la izquierda, la casilla explicada; la leyenda se corre a la derecha
             ew = lr.width() * 0.60
             self._explain_rect = QRectF(lr.left(), lr.top(), ew, lr.height())
@@ -352,7 +354,7 @@ class PeriodicTable(QWidget):
         self._grad_rect = QRectF(lr.left() + s * 0.2, lr.top() + lr.height() * 0.42,
                                  lr.width() - s * 0.4, max(6.0, s * 0.30))
         self._phase_chips: list[tuple[QRectF, str]] = []
-        n_pc = 2 if self.is_lamina() else 4
+        n_pc = 2 if cols == 2 else 4     # leyenda angosta al lado de la casilla explicada
         pw = lr.width() / n_pc
         ph = min(s * 0.5, lr.height() * 0.2)
         py = lr.top() + lr.height() * 0.42
@@ -518,7 +520,7 @@ class PeriodicTable(QWidget):
     def _paint_category_legend(self, p: QPainter, F: dict) -> None:
         t = th.current()
         font = F["legend"]
-        if self.is_lamina() and self._chips:
+        if not self._explain_rect.isEmpty() and self._chips:
             # leyenda angosta (al lado de la casilla explicada): una sola letra para todas, que entre entera
             fm = QFontMetricsF(font)
             rect0 = self._chips[0][0]
