@@ -51,6 +51,9 @@ Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_ass
 - 2026-12-08 — Lámina: los rótulos de la casilla explicada iban a la altura exacta de cada dato y se pisaban (las filas son más bajas que la letra). Ahora van parejos a lo alto y la flecha va en diagonal al dato.
 - 2026-12-08 — Leyenda y casilla explicada ocultables desde Vista → «Sobre la tabla» (se recuerda). Si solo queda la casilla explicada, ocupa toda la zona libre.
 - 2026-12-08 — Marco ornamental en la hoja exportada (opción + preset «Pergamino»), con las esquinas de la filigrana enteras (corte de 120 px) y la tabla corrida para no pisarlas.
+- 2026-12-08 — Cajas de temperatura: en la cinta sin flechitas (tiene deslizador); en el visor 3D con botones − / + propios (las flechas de Qt con estilo salían como cajas vacías).
+- 2026-12-08 — Lámina: con casillas chicas (s < 44 px, p. ej. comparando) no hay casilla explicada y vuelve la leyenda completa.
+- 2026-12-08 — La tabla sube cuando sobra alto (comparando) en vez de quedar centrada con un hueco grande arriba.
 - 2026-12-08 — Presets de temperatura con el papel de los botones, en chico (borde de 4 px).
 - 2026-12-08 — Actualizaciones estilo ERIK para la copia de git (regla de todas las apps). Diferencia con ERIK: este repo es también donde se desarrolla, así que solo hace fast-forward y nunca `stash`/`reset`. Probado en un clon atrasado: actualiza, y se niega con cambios sin commitear o con commits propios. Falta la variante `.exe` (necesita releases).
 - 2026-12-08 — Pergamino enrollado al abrir y cerrar: fundido cruzado entre la imagen con cordeles y las varas + papel (el texto aparece recién cuando el papel ya se desplegó). Apertura 420 ms con curva que arranca lenta; cierre 300 ms que termina lento.
