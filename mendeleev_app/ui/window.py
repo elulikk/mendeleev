@@ -17,6 +17,7 @@ from .compare import MAX_COMPARE, CompareView
 from .element_card import ElementCard, PropertySelector
 from .logo import paint_logo
 from .periodic_table import PeriodicTable
+from .ribbon import Ribbon, RibbonGroup, big_button
 from .search import SearchPalette
 from .temperature_bar import TemperatureBar
 
@@ -28,6 +29,8 @@ CELL_PRESETS: dict[str, tuple[str, ...]] = {
 }
 
 GRIP = 6  # px del borde para redimensionar
+
+TAB_VISTA, TAB_TEMP, TAB_ELEMENTO, TAB_EXPORTAR = range(4)
 
 NUMERIC_PROPS = [p for p in PROPERTIES if p.kind is Kind.NUM and p.key != "z"]
 
@@ -135,10 +138,8 @@ class MainWindow(QWidget):
         self._root_layout = root
         self.titlebar = TitleBar(self)
         root.addWidget(self.titlebar)
-        root.addWidget(self._build_toolbar())
         self.temp_bar = TemperatureBar()
-        self.temp_bar.hide()
-        root.addWidget(self.temp_bar)
+        root.addWidget(self._build_toolbar())
 
         self.table = PeriodicTable()
         self.card = ElementCard()
@@ -178,6 +179,7 @@ class MainWindow(QWidget):
         # señales
         self.table.elementSelected.connect(self._on_select)
         self.table.compareToggled.connect(self._toggle_compare)
+        self.table.elementActivated.connect(self._open_3d)
         self.card.toast.connect(self.show_toast)
         self.card.keysChanged.connect(self._refresh_compare)
         self.compare.closed.connect(self.clear_compare)
@@ -194,6 +196,7 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("Ctrl+1"), self, activated=lambda: self.set_mode("category"))
         QShortcut(QKeySequence("Ctrl+2"), self, activated=lambda: self.set_mode("heat"))
         QShortcut(QKeySequence("Ctrl+3"), self, activated=lambda: self.set_mode("temp"))
+        QShortcut(QKeySequence("F3"), self, activated=self._open_3d_selected)
         QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
         QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
         copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
@@ -206,13 +209,11 @@ class MainWindow(QWidget):
 
     # ----------------------------------------------------------- toolbar
     def _build_toolbar(self) -> QWidget:
-        bar = QWidget()
-        bar.setObjectName("ToolBar")
-        bar.setAttribute(Qt.WA_StyledBackground, True)
-        lay = QHBoxLayout(bar)
-        lay.setContentsMargins(14, 8, 14, 8)
-        lay.setSpacing(8)
+        """Ribbon: Vista · Temperatura · Elemento · Exportar. Los controles conservan sus nombres de siempre."""
+        rb = Ribbon()
+        self.ribbon = rb
 
+        # --- Vista
         self.mode_group = QButtonGroup(self)
         self.btn_cat = QPushButton("Categorías")
         self.btn_cat.setObjectName("SegLeft")
@@ -229,7 +230,6 @@ class MainWindow(QWidget):
             b.setCheckable(True)
             self.mode_group.addButton(b)
             seg.addWidget(b)
-        lay.addLayout(seg)
         self.btn_cat.clicked.connect(lambda: self.set_mode("category"))
         self.btn_heat.clicked.connect(lambda: self.set_mode("heat"))
         self.btn_temp.clicked.connect(lambda: self.set_mode("temp"))
@@ -240,37 +240,66 @@ class MainWindow(QWidget):
         for p in NUMERIC_PROPS:
             self.heat_combo.addItem(p.label, p.key)
         self.heat_combo.currentIndexChanged.connect(self._on_heat_prop)
-        lay.addWidget(self.heat_combo)
         self.log_check = QCheckBox("Escala log")
         self.log_check.setToolTip("Escala logarítmica: útil cuando los valores abarcan varios órdenes de magnitud")
         self.log_check.toggled.connect(self._on_log)
-        lay.addWidget(self.log_check)
+        hv = QVBoxLayout()
+        hv.setSpacing(6)
+        hv.addWidget(self.heat_combo)
+        hv.addWidget(self.log_check)
+        self.heat_group = RibbonGroup("Propiedad del mapa de calor", hv)
 
-        lay.addSpacing(10)
-        lbl = QLabel("En la casilla:")
-        lbl.setObjectName("Muted")
-        lay.addWidget(lbl)
         self.cell_btn = QPushButton()
         self.cell_btn.setMinimumWidth(190)
         self.cell_btn.setToolTip("Qué datos se ven en cada casilla: elegí los que quieras, la casilla se agranda sola")
         self.cell_btn.clicked.connect(self._open_cell_selector)
-        lay.addWidget(self.cell_btn)
+        self.cell_group = RibbonGroup("En la casilla", self.cell_btn)
 
-        lay.addStretch(1)
-        self.search_btn = QPushButton("⌕   Buscar elemento…        Ctrl+K")
-        self.search_btn.setObjectName("SearchBtn")
-        self.search_btn.clicked.connect(lambda: self.palette.open())
-        lay.addWidget(self.search_btn)
-        self.export_btn = QPushButton("Exportar tabla…")
-        self.export_btn.setObjectName("Primary")
-        self.export_btn.setToolTip("Exportar la tabla a PDF o PNG (Ctrl+E)")
-        self.export_btn.clicked.connect(self._export)
-        lay.addWidget(self.export_btn)
-        self.theme_btn = QPushButton()
-        self.theme_btn.setFixedWidth(40)
+        self.theme_btn = big_button("◐", "Tema", "Cambiar entre tema claro y oscuro (Ctrl+T)")
         self.theme_btn.clicked.connect(self.toggle_theme)
-        lay.addWidget(self.theme_btn)
-        return bar
+        rb.add_tab("Vista", RibbonGroup("Colorear por", seg), self.heat_group, self.cell_group,
+                   RibbonGroup("Apariencia", self.theme_btn))
+
+        # --- Temperatura (slider)
+        rb.add_tab("Temperatura", RibbonGroup("Ver cómo se derriten y evaporan los elementos", self.temp_bar))
+
+        # --- Elemento
+        self.view3d_btn = big_button("🧊", "Ver en 3D", "Muestra 3D del elemento elegido (F3, o doble clic en la tabla)",
+                                     accent=True)
+        self.view3d_btn.clicked.connect(self._open_3d_selected)
+        self.copy_text_btn = big_button("⧉", "Copiar texto", "Copiar los datos de la tarjeta como texto (Ctrl+C)")
+        self.copy_img_btn = big_button("▣", "Copiar imagen", "Copiar la tarjeta como imagen (Ctrl+Shift+C)")
+        self.copy_text_btn.clicked.connect(lambda: self.card.copy_text())
+        self.copy_img_btn.clicked.connect(lambda: self.card.copy_image())
+        self.clear_cmp_btn = big_button("⇄", "Salir de comparar", "Volver a la tarjeta (Esc)")
+        self.clear_cmp_btn.clicked.connect(self.clear_compare)
+        hint = QLabel("Ctrl+clic en 2 a 4 elementos\npara compararlos lado a lado")
+        hint.setObjectName("Muted")
+        self.search_btn = big_button("⌕", "Buscar", "Buscar por nombre, símbolo o número (Ctrl+K)")
+        self.search_btn.clicked.connect(lambda: self.palette.open())
+        rb.add_tab("Elemento",
+                   RibbonGroup("Muestra", self.view3d_btn),
+                   RibbonGroup("Tarjeta", self.copy_text_btn, self.copy_img_btn),
+                   RibbonGroup("Comparar", hint, self.clear_cmp_btn),
+                   RibbonGroup("Ir a", self.search_btn))
+
+        # --- Exportar
+        self.export_btn = big_button("🖨", "Exportar tabla…", "Exportar la tabla a PDF o PNG (Ctrl+E)", accent=True)
+        self.export_btn.clicked.connect(self._export)
+        rb.add_tab("Exportar", RibbonGroup("Tabla periódica a medida", self.export_btn))
+
+        # --- siempre visibles, a la derecha de las pestañas
+        self.view3d_head = QPushButton("🧊  Ver en 3D")
+        self.view3d_head.setObjectName("Primary")
+        self.view3d_head.setToolTip("Muestra 3D del elemento elegido (F3, o doble clic en la tabla)")
+        self.view3d_head.clicked.connect(self._open_3d_selected)
+        rb.add_head_widget(self.view3d_head)
+        self.head_search = QPushButton("⌕   Buscar elemento…        Ctrl+K")
+        self.head_search.setObjectName("SearchBtn")
+        self.head_search.clicked.connect(lambda: self.palette.open())
+        rb.add_head_widget(self.head_search)
+        rb.currentChanged.connect(self._on_ribbon_tab)
+        return rb
 
     # ------------------------------------------------------------- estado
     def _restore(self) -> None:
@@ -334,11 +363,12 @@ class MainWindow(QWidget):
             mode = "category"
         {"category": self.btn_cat, "heat": self.btn_heat, "temp": self.btn_temp}[mode].setChecked(True)
         heat = mode == "heat"
-        self.heat_combo.setVisible(heat)
-        self.log_check.setVisible(heat)
-        self.temp_bar.setVisible(mode == "temp")
+        self.heat_group.setVisible(heat)
         if mode == "temp":
             self.table.set_temperature(self.temp_bar.kelvin())
+            self.ribbon.set_current(TAB_TEMP, silent=True)
+        elif self.ribbon.current() == TAB_TEMP:
+            self.ribbon.set_current(TAB_VISTA, silent=True)
         self.table.set_mode(mode)
         if save:
             st.put("table/mode", mode)
@@ -353,6 +383,16 @@ class MainWindow(QWidget):
         self.table.set_heat_key(key, log)
         if self.table.mode() != "heat":
             self.set_mode("heat")
+
+    def _on_ribbon_tab(self, i: int) -> None:
+        """Entrar a la pestaña Temperatura activa el modo; las demás no tocan el modo."""
+        if i == TAB_TEMP and self.table.mode() != "temp":
+            self.set_mode("temp")
+
+    def _open_3d_selected(self) -> None:
+        z = self.table.selected()
+        if z:
+            self._open_3d(z)
 
     def _on_temperature(self, k: float) -> None:
         self.table.set_temperature(k)
@@ -396,7 +436,7 @@ class MainWindow(QWidget):
 
     def _apply_theme_button(self, name: str) -> None:
         dark = name != "claro"
-        self.theme_btn.setText("☀" if dark else "☾")
+        self.theme_btn.setText(("☀\nTema claro" if dark else "☾\nTema oscuro"))
         self.theme_btn.setToolTip(("Pasar a tema claro" if dark else "Pasar a tema oscuro") + " (Ctrl+T)")
 
     def _on_theme(self, t: th.Theme) -> None:
@@ -414,6 +454,12 @@ class MainWindow(QWidget):
         self.temp_bar.set_element(z)
         if self._compare:
             self.clear_compare()
+
+    def _open_3d(self, z: int) -> None:
+        """Doble clic: vista 3D de la muestra (módulo cargado recién acá, no suma al arranque)."""
+        from .viewer3d import open_viewer
+        t_k = self.temp_bar.kelvin() if self.table.mode() == "temp" else None
+        open_viewer(self, z, t_k)
 
     def _jump_to(self, z: int) -> None:
         self.clear_compare()

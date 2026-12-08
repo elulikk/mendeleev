@@ -38,6 +38,7 @@ class PeriodicTable(QWidget):
     elementSelected = Signal(int)       # clic / teclado
     compareToggled = Signal(int)        # Ctrl+clic / espacio
     hoverChanged = Signal(int)          # 0 = ninguno
+    elementActivated = Signal(int)      # doble clic (abre la vista 3D)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -683,6 +684,15 @@ class PeriodicTable(QWidget):
             self.compareToggled.emit(z)
         else:
             self.select(z)
+
+    def mouseDoubleClickEvent(self, ev) -> None:
+        # El primer clic del doble ya seleccionó el elemento; acá sólo se avisa la activación.
+        if ev.button() != Qt.LeftButton or ev.modifiers() & Qt.ControlModifier:
+            self.mousePressEvent(ev)    # Ctrl+clic rápido sigue alternando la comparación, como antes
+            return
+        z = self._hit(ev.position())
+        if z:
+            self.elementActivated.emit(z)
 
     def keyPressEvent(self, ev) -> None:
         dirs = {Qt.Key_Left: (-1, 0), Qt.Key_Right: (1, 0), Qt.Key_Up: (0, -1), Qt.Key_Down: (0, 1)}

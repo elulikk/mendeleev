@@ -6,7 +6,7 @@ cambian de estado el hidrógeno, el nitrógeno o el oxígeno) y emite en kelvin.
 from __future__ import annotations
 
 from PySide6.QtCore import QLocale, Qt, Signal
-from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
+from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
 
 from ..core import repository as repo
 from ..core import temperature as temp
@@ -42,16 +42,22 @@ class TemperatureBar(QWidget):
         self._k = 298.15
         self._unit = "C"
 
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(14, 7, 14, 7)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(10, 6, 10, 6)
+        outer.setSpacing(6)
+        lay = QHBoxLayout()
         lay.setSpacing(10)
+        outer.addLayout(lay)
+        pre = QHBoxLayout()
+        pre.setSpacing(6)
+        outer.addLayout(pre)
         lbl = QLabel("Temperatura")
         lbl.setObjectName("Muted")
         lay.addWidget(lbl)
 
         self.slider = QSlider(Qt.Horizontal)
         self.slider.setRange(0, STEPS)
-        self.slider.setMinimumWidth(260)
+        self.slider.setMinimumWidth(320)
         self.slider.setFocusPolicy(Qt.NoFocus)
         self.slider.setToolTip("Arrastrá para ver cómo cambia el estado de cada elemento")
         self.slider.valueChanged.connect(self._on_slider)
@@ -79,11 +85,12 @@ class TemperatureBar(QWidget):
             b.setToolTip(tip)
             b.setFocusPolicy(Qt.NoFocus)
             b.clicked.connect(lambda _=False, k=k: self.set_kelvin(k))
-            lay.addWidget(b)
+            pre.addWidget(b)
+        pre.addStretch(1)
 
         self.info = QLabel()
         self.info.setObjectName("Muted")
-        self.info.setMinimumWidth(240)
+        self.info.setMinimumWidth(260)
         lay.addWidget(self.info)
         self._configure_spin()
         self._sync(self._k, source=None)
