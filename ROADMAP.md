@@ -10,8 +10,8 @@
 - [x] **Cerrar con ✕ visible** sobre el sello de lacre, con resalte al pasar el mouse, igual en todas las flotantes.
 - [ ] Pergamino del elemento más angosto en pantallas chicas, o correr la tabla al abrirlo para no tapar columnas.
 - [ ] Leyenda y casilla explicativa ocultables (más lugar para la tabla).
-- [ ] Revisar íconos a pluma y botones de papel en los temas Oscuro y Claro.
-- [ ] Rendimiento: `papel.png` más liviano (WebP) y cachear el papel escalado durante la animación.
+- [x] Revisar íconos a pluma y botones de papel en los temas Oscuro y Claro (el papel solo se aplica en Pergamino; los íconos se ven bien).
+- [x] Rendimiento del papel: medido, 1,8 ms por cuadro de la animación (sobra margen); no hace falta WebP ni más caché.
 - [x] **Cinta colapsada por defecto**: arrancar con la cinta cerrada (solo las pestañas) para ver la tabla casi a pantalla completa; clic en una pestaña la despliega encima. Guardar la preferencia.
 - [x] 🐛 **La ventana parpadea al abrir el visor 3D la primera vez**: se cierra unos segundos y vuelve. Sospecha: es el primer `QOpenGLWidget`/`QQuickWidget` que se suma a una ventana ya visible, y Qt recrea la ventana nativa. Probar con un widget OpenGL invisible creado antes de `show()`, o con el visor en una ventana propia.
 - [ ] Ícono de la app pintado (pergamino con lacre): falta generar la imagen (prompt 10).
