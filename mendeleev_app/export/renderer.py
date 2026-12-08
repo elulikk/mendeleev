@@ -468,6 +468,50 @@ def _fit_grid(d: TableDesign, area: QRectF) -> _Grid:
     return _Grid(ncols, w, h, s * w, left + pn_k * w, top + gn_k * h, f_gap_k * h, inline)
 
 
+# =========================================================================== marco ornamental
+ORNAMENT_SLICE = 120        # px de la imagen (512) que ocupa cada esquina con su filigrana
+_ornament_cache: dict[str, QImage] = {}
+
+
+def _ornament_image(color: QColor) -> QImage | None:
+    """`marco.png` (el de «Acerca de») teñido del color pedido; None si falta la imagen."""
+    key = color.name()
+    if key not in _ornament_cache:
+        import sys
+        from pathlib import Path
+
+        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+        img = QImage(str(base / "mendeleev_app" / "ui" / "assets" / "pergamino" / "marco.png"))
+        if img.isNull():
+            return None
+        img = img.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+        p = QPainter(img)
+        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+        p.fillRect(img.rect(), color)
+        p.end()
+        _ornament_cache[key] = img
+    return _ornament_cache[key]
+
+
+def _paint_ornament(p: QPainter, rect: QRectF, color: QColor, corner: float) -> bool:
+    """Marco en 9 partes: esquinas enteras, bordes estirados. Devuelve False si no hay imagen."""
+    img = _ornament_image(color)
+    if img is None:
+        return False
+    sw, sh, c = img.width(), img.height(), ORNAMENT_SLICE
+    xs_src = (0, c, sw - c, sw)
+    ys_src = (0, c, sh - c, sh)
+    xs = (rect.left(), rect.left() + corner, rect.right() - corner, rect.right())
+    ys = (rect.top(), rect.top() + corner, rect.bottom() - corner, rect.bottom())
+    for i in range(3):
+        for j in range(3):
+            if i == 1 and j == 1:
+                continue    # el centro es papel en blanco
+            p.drawImage(QRectF(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]), img,
+                        QRectF(xs_src[i], ys_src[j], xs_src[i + 1] - xs_src[i], ys_src[j + 1] - ys_src[j]))
+    return True
+
+
 # =========================================================================== render
 def render(design: TableDesign, painter: QPainter, target: QRectF) -> None:
     """Dibuja la hoja completa de `design` dentro de `target` (coords del dispositivo)."""
@@ -489,8 +533,15 @@ def render(design: TableDesign, painter: QPainter, target: QRectF) -> None:
     title_c = QColor(d.title_color)
     muted = mix(title_c, QColor(d.page_color), 0.45)
 
-    # Encabezado
     base = min(pw, ph)
+    if d.ornament:
+        corner = base * 0.075
+        if _paint_ornament(painter, QRectF(area), title_c, corner):
+            # la tabla no pisa las esquinas con filigrana
+            k = corner * 0.62
+            area.adjust(k, k, -k, -k)
+
+    # Encabezado
     if d.title:
         ts = base * 0.034
         r = QRectF(area.left(), area.top(), area.width(), ts * 1.3)

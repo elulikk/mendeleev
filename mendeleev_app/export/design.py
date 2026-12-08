@@ -154,6 +154,7 @@ class TableDesign:
     show_placeholders: bool = True
     page_color: str = "#ffffff"
     title_color: str = "#1d232b"
+    ornament: bool = False              # marco ornamental a pluma alrededor de la hoja
     # Casilla
     tl: Slot = field(default_factory=lambda: Slot("z", scale=1.0, bold=True))
     tr: Slot = field(default_factory=lambda: Slot("electronegativity"))
@@ -333,6 +334,21 @@ def _preset_ficha_completa() -> TableDesign:
     return d
 
 
+def _preset_pergamino() -> TableDesign:
+    d = TableDesign(name="Pergamino")
+    d.subtitle = "Con el marco a pluma del tema pergamino."
+    d.margin_mm = 7.0
+    d.page_color = "#f4ead5"
+    d.title_color = "#4a2f1d"
+    d.ornament = True
+    d.palette_name = "Pastel"
+    d.category_colors = dict(CATEGORY_PALETTES["Pastel"])
+    d.fill_style = "soft"
+    d.font_family = "Georgia"
+    d.lines = [Slot("atomic_weight", unit=False), Slot("electron_config", scale=0.95)]
+    return d
+
+
 # Listas de líneas para rellenar la casilla de un golpe (ver el diálogo de exportación).
 LINE_PRESETS: dict[str, list[tuple[str, bool, bool]]] = {   # (propiedad, unidad, etiqueta)
     "Solo lo esencial": [
@@ -367,6 +383,7 @@ PRESETS: dict[str, callable] = {
     "Bloques s/p/d/f · 32 columnas": _preset_bloques,
     "Estado y puntos de fusión": _preset_estado,
     "Ficha completa · A3": _preset_ficha_completa,
+    "Pergamino": _preset_pergamino,
 }
 
 

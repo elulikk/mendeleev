@@ -464,6 +464,7 @@ class ExportDialog(QDialog):
         f.addRow("", self._bind_check("show_period_numbers", "Números de período"))
         f.addRow("", self._bind_check("show_placeholders", "Casillas de referencia 57–71 y 89–103"))
         f.addRow("Fondo y títulos", self._hbox(self._bind_color("page_color"), self._bind_color("title_color")))
+        f.addRow("", self._bind_check("ornament", "Marco ornamental (filigrana a pluma, del color de los títulos)"))
         return s
 
     def _slot_row(self, path: str) -> QWidget:

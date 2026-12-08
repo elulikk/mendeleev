@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- 🖼️ Exportar: opción **«Marco ornamental»** (la filigrana a pluma, teñida del color de los títulos) y preset nuevo **«Pergamino»** con papel crema, letra Georgia y colores pastel.
 - 👁️ En Vista → «Sobre la tabla» podés **ocultar la leyenda** de colores y la **casilla explicada** de la lámina; se recuerda tu elección.
 - 📜 Casilla **«Lámina»** (ahora la de entrada): cada elemento se dibuja como en los afiches escolares, y arriba al centro una casilla grande explica con flechas qué es cada dato (el elemento bajo el mouse o el elegido). Propiedades nuevas: **nombre en latín** y **carácter ácido-base del óxido**.
 - 🔍 La búsqueda Ctrl+K se puede **mover** desde su barra de arriba (doble clic la vuelve al centro), se cierra con el lacre ✕ y en el tema pergamino va enmarcada con la filigrana a pluma.

@@ -42,4 +42,5 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 - 2026-12-08 — Splash: sombra en el texto y subtítulo más grande. Por qué: «Tabla periódica» se perdía sobre el libro.
 - 2026-12-08 — Lámina: los rótulos de la casilla explicada iban a la altura exacta de cada dato y se pisaban (las filas son más bajas que la letra). Ahora van parejos a lo alto y la flecha va en diagonal al dato.
 - 2026-12-08 — Leyenda y casilla explicada ocultables desde Vista → «Sobre la tabla» (se recuerda). Si solo queda la casilla explicada, ocupa toda la zona libre.
+- 2026-12-08 — Marco ornamental en la hoja exportada (opción + preset «Pergamino»), con las esquinas de la filigrana enteras (corte de 120 px) y la tabla corrida para no pisarlas.
 - 2026-12-08 — Botón Tema con ícono a pluma (sol / luna / rollo). Copiar y Comparar siguen con glifos hasta tener dibujos que encajen.
