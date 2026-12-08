@@ -61,6 +61,11 @@ def format_value(key: str, value, *, with_unit: bool = True) -> str:
     return text
 
 
+def format_number(v: float, decimals: int | None = None) -> str:
+    """Número suelto (no de una propiedad) con formato argentino."""
+    return _fmt_num(v, decimals)
+
+
 def _fmt_num(v: float, decimals: int | None) -> str:
     if isinstance(v, int) or decimals == 0:
         s = f"{round(v):,}".replace(",", ".")

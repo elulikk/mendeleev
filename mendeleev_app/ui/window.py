@@ -18,6 +18,7 @@ from .element_card import ElementCard, PropertySelector
 from .logo import paint_logo
 from .periodic_table import PeriodicTable
 from .ribbon import Ribbon, RibbonGroup, big_button
+from .scroll import ElementScroll
 from .search import SearchPalette
 from .temperature_bar import TemperatureBar
 
@@ -159,6 +160,10 @@ class MainWindow(QWidget):
         tl = QVBoxLayout(table_pane)
         tl.setContentsMargins(10, 8, 6, 6)
         tl.addWidget(self.table)
+        self.table_pane = table_pane
+        # pergamino flotante del elemento (encima de la tabla, no modal)
+        self.scroll = ElementScroll(table_pane)
+        table_pane.installEventFilter(self)
 
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.setHandleWidth(1)
@@ -180,6 +185,10 @@ class MainWindow(QWidget):
         self.table.elementSelected.connect(self._on_select)
         self.table.compareToggled.connect(self._toggle_compare)
         self.table.elementActivated.connect(self._open_3d)
+        self.table.elementClicked.connect(self._open_scroll)
+        self.table.backgroundClicked.connect(self.scroll.close_scroll)
+        self.scroll.open3d.connect(self._open_3d)
+        self.scroll.fullCard.connect(lambda: self.set_side_panel(True))
         self.card.toast.connect(self.show_toast)
         self.card.keysChanged.connect(self._refresh_compare)
         self.compare.closed.connect(self.clear_compare)
@@ -199,6 +208,7 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("F3"), self, activated=self._open_3d_selected)
         QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
         QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
+        QShortcut(QKeySequence("Ctrl+I"), self, activated=lambda: self.set_side_panel(not self.stack.isVisible()))
         copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
         copy.setContext(Qt.WidgetShortcut)
 
@@ -255,10 +265,13 @@ class MainWindow(QWidget):
         self.cell_btn.clicked.connect(self._open_cell_selector)
         self.cell_group = RibbonGroup("En la casilla", self.cell_btn)
 
-        self.theme_btn = big_button("◐", "Tema", "Cambiar entre tema claro y oscuro (Ctrl+T)")
+        self.theme_btn = big_button("◐", "Tema", "Cambiar de tema: pergamino, oscuro y claro (Ctrl+T)")
         self.theme_btn.clicked.connect(self.toggle_theme)
+        self.panel_btn = big_button("▤", "Ficha lateral", "Mostrar u ocultar el panel con todas las propiedades (Ctrl+I)")
+        self.panel_btn.setCheckable(True)
+        self.panel_btn.clicked.connect(lambda on: self.set_side_panel(on))
         rb.add_tab("Vista", RibbonGroup("Colorear por", seg), self.heat_group, self.cell_group,
-                   RibbonGroup("Apariencia", self.theme_btn))
+                   RibbonGroup("Apariencia", self.theme_btn, self.panel_btn))
 
         # --- Temperatura (slider)
         rb.add_tab("Temperatura", RibbonGroup("Ver cómo se derriten y evaporan los elementos", self.temp_bar))
@@ -303,7 +316,7 @@ class MainWindow(QWidget):
 
     # ------------------------------------------------------------- estado
     def _restore(self) -> None:
-        t = st.get_str("ui/theme", "oscuro")
+        t = st.get_str("ui/theme", "pergamino")
         self._apply_theme_button(t)
         heat = st.get_str("table/heat_prop", "electronegativity")
         i = max(0, self.heat_combo.findData(heat))
@@ -342,6 +355,9 @@ class MainWindow(QWidget):
             self.splitter.restoreState(split)
         else:
             self.splitter.setSizes([1060, 400])
+        # el panel lateral arranca oculto: la info se ve en el pergamino al hacer clic
+        self._panel_before_compare: bool | None = None
+        self.set_side_panel(st.get_bool("ui/side_panel", False), save=False)
 
     def start_maximized(self) -> bool:
         return st.get_bool("window/maximized", False)
@@ -428,16 +444,44 @@ class MainWindow(QWidget):
         pop.move(pos)
         pop.show()
 
+    # -------------------------------------------------------- panel lateral
+    def set_side_panel(self, on: bool, save: bool = True) -> None:
+        """Muestra u oculta la ficha lateral (tarjeta / comparación)."""
+        if on and not self.stack.isVisible():
+            sizes = self.splitter.sizes()
+            self.stack.setVisible(True)
+            if len(sizes) == 2 and sizes[1] < 300:
+                total = sum(sizes)
+                self.splitter.setSizes([total - 400, 400])
+            self.card.set_element(repo.by_z(self.table.selected()))
+        elif not on:
+            self.stack.setVisible(False)
+        self.panel_btn.setChecked(on)
+        if save:
+            st.put("ui/side_panel", on)
+        QTimer.singleShot(0, self.scroll.reposition)
+
+    # ------------------------------------------------------------ pergamino
+    def _open_scroll(self, z: int) -> None:
+        r = self.table.cell_rect(z)
+        anchor = QRectF(self.table.mapTo(self.table_pane, r.topLeft().toPoint()), r.size())
+        self.scroll.show_element(repo.by_z(z), anchor)
+
     # -------------------------------------------------------------- tema
     def toggle_theme(self) -> None:
-        name = "claro" if th.current().dark else "oscuro"
+        order = th.THEME_ORDER
+        cur = th.current().name
+        name = order[(order.index(cur) + 1) % len(order)] if cur in order else order[0]
         st.put("ui/theme", name)
         th.manager().set_theme(name)
 
     def _apply_theme_button(self, name: str) -> None:
-        dark = name != "claro"
-        self.theme_btn.setText(("☀\nTema claro" if dark else "☾\nTema oscuro"))
-        self.theme_btn.setToolTip(("Pasar a tema claro" if dark else "Pasar a tema oscuro") + " (Ctrl+T)")
+        order = th.THEME_ORDER
+        nxt = order[(order.index(name) + 1) % len(order)] if name in order else order[0]
+        glyph = {"pergamino": "📜", "oscuro": "☾", "claro": "☀"}[nxt]
+        label = th.THEME_LABELS[nxt]
+        self.theme_btn.setText(f"{glyph}\nTema {label.lower()}")
+        self.theme_btn.setToolTip(f"Pasar al tema {label.lower()} (Ctrl+T)")
 
     def _on_theme(self, t: th.Theme) -> None:
         from PySide6.QtWidgets import QApplication
@@ -451,6 +495,8 @@ class MainWindow(QWidget):
     def _on_select(self, z: int) -> None:
         self.card.set_element(repo.by_z(z))
         st.put("element/last", z)
+        if self.scroll.is_open() and self.scroll.z() != z:
+            self.scroll.show_element(repo.by_z(z))   # con las flechas el pergamino sigue al elemento
         self.temp_bar.set_element(z)
         if self._compare:
             self.clear_compare()
@@ -485,6 +531,9 @@ class MainWindow(QWidget):
         if len(self._compare) >= 2:
             self.compare.set_data(self._compare, self.card.keys())
             if self.stack.currentWidget() is not self.compare:
+                self._panel_before_compare = self.stack.isVisible()
+                self.scroll.close_scroll()
+                self.set_side_panel(True, save=False)
                 self._sizes_before_compare = self.splitter.sizes()
             self.stack.setCurrentWidget(self.compare)
             self._fit_compare()
@@ -510,10 +559,15 @@ class MainWindow(QWidget):
         if self._sizes_before_compare:
             self.splitter.setSizes(self._sizes_before_compare)
             self._sizes_before_compare = None
+        if self._panel_before_compare is False:
+            self.set_side_panel(False, save=False)
+        self._panel_before_compare = None
 
     def _escape(self) -> None:
         if self.palette.isVisible():
             self.palette.close_palette()
+        elif self.scroll.is_open():
+            self.scroll.close_scroll()
         elif self._compare:
             self.clear_compare()
         else:
@@ -582,6 +636,9 @@ class MainWindow(QWidget):
     def eventFilter(self, obj, ev) -> bool:
         """Filtro a nivel aplicación: detecta los bordes aunque el mouse esté sobre un hijo."""
         et = ev.type()
+        if obj is getattr(self, "table_pane", None) and et == QEvent.Resize:
+            self.scroll.reposition()
+            return False
         if et not in (QEvent.MouseMove, QEvent.MouseButtonPress) or not isinstance(obj, QWidget):
             return False
         if obj.window() is not self:

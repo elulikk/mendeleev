@@ -32,6 +32,9 @@ class Theme:
     cell_text: str
     missing: str       # casilla sin dato en mapa de calor
     danger: str
+    paper: bool = False        # fondo con textura de pergamino (ver paper_texture)
+    font_family: str = ""      # familias para QSS ("" = la fuente de la app)
+    display_family: str = ""   # letra caligráfica para títulos (pergamino)
 
 
 DARK = Theme(
@@ -52,7 +55,23 @@ LIGHT = Theme(
     missing="#dde1e8", danger="#d13438",
 )
 
-THEMES = {"oscuro": DARK, "claro": LIGHT}
+# Pergamino de alquimista: papel envejecido, tinta ferrogálica y lacre. Beige apagado,
+# nada de amarillo; el acento es rojo lacre y los tonos cálidos van a sepia / ámbar oscuro.
+PARCHMENT = Theme(
+    name="pergamino", dark=False,
+    window="#e3d5b8", surface="#ece0c6", surface_alt="#ddcca9", titlebar="#cdb68c",
+    border="#b29a72", text="#2e2117", text_muted="#6b5540", text_faint="#98805f",
+    accent="#8c2f23", accent_text="#f6ecd8",
+    cell_mix=0.5, cell_base="#efe3c8", cell_text="#2b1f15",
+    missing="#d6c7a5", danger="#a8322a",
+    paper=True,
+    font_family='"Palatino Linotype", "Book Antiqua", "Constantia", serif',
+    display_family="Monotype Corsiva",
+)
+
+THEMES = {"pergamino": PARCHMENT, "oscuro": DARK, "claro": LIGHT}
+THEME_ORDER = ("pergamino", "oscuro", "claro")
+THEME_LABELS = {"pergamino": "Pergamino", "oscuro": "Oscuro", "claro": "Claro"}
 
 # Gradiente del mapa de calor: índigo → violeta → magenta → coral → naranja.
 # Sin amarillo a propósito (regla del proyecto).
@@ -100,7 +119,7 @@ class ThemeManager(QObject):
 
     def __init__(self) -> None:
         super().__init__()
-        self._theme = DARK
+        self._theme = PARCHMENT
         self._cat_cache: dict[str, QColor] = {}
 
     @property
@@ -108,7 +127,7 @@ class ThemeManager(QObject):
         return self._theme
 
     def set_theme(self, name: str) -> None:
-        theme = THEMES.get(name, DARK)
+        theme = THEMES.get(name, PARCHMENT)
         if theme is self._theme and self._cat_cache:
             return
         self._theme = theme
@@ -116,8 +135,17 @@ class ThemeManager(QObject):
         self.changed.emit(theme)
 
     def category_color(self, key: str | None) -> QColor:
-        """Color puro de la categoría (para acentos, chips, cabeceras)."""
-        return QColor(CATEGORY_COLORS.get(key or "unknown", CATEGORY_COLORS["unknown"]))
+        """Color puro de la categoría (para acentos, chips, cabeceras).
+        En pergamino se apaga hacia la sepia, como tinta vieja sobre papel."""
+        base = QColor(CATEGORY_COLORS.get(key or "unknown", CATEGORY_COLORS["unknown"]))
+        if not self._theme.paper:
+            return base
+        k = "ink:" + (key or "unknown")
+        c = self._cat_cache.get(k)
+        if c is None:
+            c = mix(base, QColor("#6e4f33"), 0.3)
+            self._cat_cache[k] = c
+        return QColor(c)
 
     def cell_color(self, key: str | None) -> QColor:
         """Color de la casilla, ya mezclado con el fondo del tema."""
@@ -186,14 +214,88 @@ def _icons() -> tuple[str, str]:
     return f"{_ICON_DIR}/check.svg", f"{_ICON_DIR}/dash.svg"
 
 
+_PAPER: dict[str, object] = {}
+
+
+def paper_texture(base: str = "#e3d5b8", size: int = 256):
+    """Textura de pergamino que se repite sin costuras (manchas suaves + grano + fibras).
+
+    Se genera una sola vez por color y se guarda en el temporal (QSS necesita archivo).
+    Devuelve (QPixmap, ruta_png).
+    """
+    key = f"{base}-{size}"
+    if key in _PAPER:
+        return _PAPER[key]
+    import random
+    import tempfile
+    from pathlib import Path
+
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QImage, QPainter, QPen, QPixmap
+
+    path = Path(tempfile.gettempdir()) / "mendeleev-ui-icons" / f"pergamino-{base.lstrip('#')}-{size}-v1.png"
+    path.parent.mkdir(exist_ok=True)
+    img = QImage()
+    if not (path.exists() and img.load(str(path))):
+        rnd = random.Random(1869)   # el año de la tabla de Mendeléiev: siempre la misma textura
+        b = QColor(base)
+        # manchas: grilla chica aleatoria, repetida 3×3 y agrandada suave → periódica
+        n = 9
+        small = QImage(n * 3, n * 3, QImage.Format_RGB32)
+        cells = [[rnd.uniform(-1, 1) for _ in range(n)] for _ in range(n)]
+        for y in range(n * 3):
+            for x in range(n * 3):
+                v = cells[y % n][x % n]
+                small.setPixelColor(x, y, QColor(128 + round(v * 60), 0, 0))
+        big = small.scaled(size * 3, size * 3, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+        big = big.copy(size, size, size, size)
+        img = QImage(size, size, QImage.Format_RGB32)
+        br, bg_, bb = b.red(), b.green(), b.blue()
+        for y in range(size):
+            for x in range(size):
+                m = (QColor(big.pixel(x, y)).red() - 128) / 60.0          # -1..1, manchas
+                g = rnd.uniform(-1, 1)                                     # grano
+                d = m * 9 + g * 4
+                # las manchas tiran a sepia (más rojo que azul), nunca a amarillo
+                img.setPixelColor(x, y, QColor(max(0, min(255, round(br + d))),
+                                               max(0, min(255, round(bg_ + d * 0.95))),
+                                               max(0, min(255, round(bb + d * 0.85)))))
+        p = QPainter(img)
+        p.setRenderHint(QPainter.Antialiasing)
+        for _ in range(70):   # fibras del papel, con vuelta para que la textura empalme
+            x0, y0 = rnd.uniform(0, size), rnd.uniform(0, size)
+            ln, ang = rnd.uniform(6, 22), rnd.uniform(0, 3.1416)
+            import math
+            dx, dy = math.cos(ang) * ln, math.sin(ang) * ln
+            col = QColor(90, 62, 36, rnd.randint(10, 26)) if rnd.random() < 0.7 else QColor(255, 250, 238, 30)
+            p.setPen(QPen(col, rnd.uniform(0.6, 1.2)))
+            for ox in (-size, 0, size):
+                for oy in (-size, 0, size):
+                    p.drawLine(QPointF(x0 + ox, y0 + oy), QPointF(x0 + dx + ox, y0 + dy + oy))
+        p.end()
+        img.save(str(path))
+    pm = QPixmap.fromImage(img)
+    _PAPER[key] = (pm, path.as_posix())
+    return _PAPER[key]
+
+
 def stylesheet(t: Theme) -> str:
     """QSS global. Se recalcula solo al cambiar de tema."""
     check, dash = _icons()
+    if t.paper:
+        _pm, tex = paper_texture(t.window)
+        _pm2, tex2 = paper_texture(t.surface)
+        paper_bg = f"background-color: {t.window}; background-image: url({tex});"
+        paper_surface = f"background-color: {t.surface}; background-image: url({tex2});"
+    else:
+        paper_bg = f"background: {t.window};"
+        paper_surface = f"background: {t.surface};"
+    font = f"font-family: {t.font_family};" if t.font_family else ""
     return f"""
 * {{ outline: none; }}
-QWidget {{ color: {t.text}; font-size: 10pt; }}
-QWidget#Root {{ background: {t.window}; border: 1px solid {t.border}; }}
-QWidget#Central, QWidget#TablePane {{ background: {t.window}; }}
+QWidget {{ color: {t.text}; font-size: 10pt; {font} }}
+QWidget#Root {{ {paper_bg} border: 1px solid {t.border}; }}
+QWidget#Central, QWidget#TablePane {{ {paper_bg} }}
 QWidget#TitleBar {{ background: {t.titlebar}; }}
 QLabel#TitleText {{ color: {t.text_muted}; font-weight: 600; letter-spacing: 0.5px; }}
 QToolButton#WinBtn {{ background: transparent; border: none; border-radius: 0; padding: 0; }}
@@ -202,8 +304,8 @@ QToolButton#WinClose:hover {{ background: {t.danger}; }}
 
 QWidget#ToolBar {{ background: {t.surface}; border-bottom: 1px solid {t.border}; }}
 QWidget#TempBar {{ background: transparent; }}
-QWidget#Ribbon {{ background: {t.surface}; border-bottom: 1px solid {t.border}; }}
-QWidget#RibbonHead {{ background: {t.surface}; }}
+QWidget#Ribbon {{ {paper_surface} border-bottom: 1px solid {t.border}; }}
+QWidget#RibbonHead {{ background: transparent; }}
 QWidget#RibbonBody {{ background: {t.surface_alt}; border-top: 1px solid {t.border}; }}
 QWidget#RibbonBody > QWidget {{ background: transparent; }}
 QTabBar#RibbonTabs::tab {{ padding: 6px 16px; margin-right: 2px; color: {t.text_muted}; font-weight: 600;
@@ -224,8 +326,8 @@ QSlider::handle:horizontal {{ width: 18px; height: 18px; margin: -6px 0; border-
 QDoubleSpinBox {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: 7px; padding: 3px 8px;
     font-weight: 600; }}
 QDoubleSpinBox:focus {{ border-color: {t.accent}; }}
-QWidget#CardPanel {{ background: {t.surface}; border-left: 1px solid {t.border}; }}
-QWidget#CardBody, QWidget#CompareBody {{ background: {t.surface}; }}
+QWidget#CardPanel {{ {paper_surface} border-left: 1px solid {t.border}; }}
+QWidget#CardBody, QWidget#CompareBody {{ background: transparent; }}
 QLabel#Muted {{ color: {t.text_muted}; }}
 QLabel#Faint {{ color: {t.text_faint}; }}
 QLabel#GroupTitle {{ color: {t.accent}; font-weight: 700; font-size: 9pt;

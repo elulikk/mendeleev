@@ -33,7 +33,23 @@ def run(win, out_dir: str) -> None:
     def step1():
         win.table.set_mode("category")
         win.table.select(26)
+        win._open_scroll(26)
+        QTimer.singleShot(1000, step1b)
+
+    def step1b():
+        shot("pergamino.png")
+        win._open_scroll(80)
+        QTimer.singleShot(1000, step1c)
+
+    def step1c():
+        shot("pergamino_mercurio.png")
+        win.scroll.close_scroll()
+        win.set_side_panel(True, save=False)
+        QTimer.singleShot(400, step1d)
+
+    def step1d():
         shot("tabla_tarjeta.png")
+        win.set_side_panel(False, save=False)
         QTimer.singleShot(150, step2)
 
     def step2():

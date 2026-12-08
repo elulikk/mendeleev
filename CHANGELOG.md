@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- 📜 **Estética pergamino de alquimista** (tema nuevo y por defecto): papel envejecido con textura generada (manchas, grano y fibras, sin costuras), tinta sepia, acento rojo lacre, letra Palatino y títulos caligráficos. Las casillas pasan a tonos de tinta vieja con trazo a pluma. Ctrl+T recorre Pergamino → Oscuro → Claro.
+- 🪶 **Pergamino del elemento**: un clic en una casilla despliega en ~0,2 s un pergamino con varas de madera, del lado opuesto al elemento para no taparlo. Trae un sello de alquimista con el átomo de Bohr dibujado (los electrones giran hasta su lugar), la historia del elemento, curiosidades («¿Sabías que…?», asociaciones alquímicas como Fe ♂ Marte o Au ☉ Sol) y lo esencial para cualquiera, con íconos y colores: estado, masa, densidad («se hunde en el agua»), a qué temperatura se derrite y hierve («más caliente que la lava»), color, electricidad, magnetismo, radiactividad, abundancia y año de descubrimiento. No es modal: clic en otra casilla lo actualiza, ← → lo recorren, doble clic sigue abriendo el 3D; Esc, ✕ o clic en un lugar vacío lo enrollan.
 - 🃏 La tarjeta del elemento arranca con todas las propiedades («Completo») en vez del preset «Básico».
 - 🧮 Casilla de la tabla con varios datos: en la barra, «En la casilla» abre un selector con checkboxes (mismo estilo que el de la tarjeta, con presets «Automático», «Esencial» y «Ficha»). La casilla se agranda en alto según la cantidad de datos, sin achicar la tabla más de un 20 %; si no entran, las líneas se achican. La capa estática sigue cacheada (hover sin recalcular). La elección se guarda en las preferencias y la anterior de un solo dato se migra sola.
 - 🧾 Casilla del exportador con hasta 60 líneas de datos (cualquier propiedad, con o sin unidad y con etiqueta «Dens.: 7,874 g/cm³»), tamaño de letra por línea, modo «tamaño automático» que reparte el alto de la casilla y modo «ajustar texto» que achica en vez de recortar. Lista reordenable (arrastrar, ▲▼, agregar por grupo o de a una, quitar) y rellenos rápidos «Solo lo esencial», «Básico» y «Ficha completa». Nuevo diseño incluido «Ficha completa · A3» con su ejemplo en `capturas/export/`. Los diseños `.json` viejos abren igual.
@@ -46,6 +48,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- 🗂️ El panel lateral (ficha completa) arranca oculto: se abre con «Ficha lateral» en la pestaña Vista, Ctrl+I o «Ficha completa» del pergamino, y se recuerda. Al comparar se abre solo y al salir vuelve a como estaba.
 - 🖥️ `tools/instalar.py --dev`: accesos directos del Escritorio y del Menú Inicio al código del clon (sin compilar), para ver cada cambio al abrir.
 - 🔀 Ramas integradas en `main`: Temperatura, vista 3D y ribbon conviven con las casillas de varios datos («En la casilla ▾» ahora vive en la pestaña Vista del ribbon). Se quedó la versión de casillas con selector multi y casilla que se adapta.
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.

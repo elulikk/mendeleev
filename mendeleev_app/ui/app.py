@@ -122,7 +122,11 @@ def run(argv: list[str]) -> int:
     app.processEvents()
     marks["splash"] = time.perf_counter()
 
-    theme_name = st.get_str("ui/theme", "oscuro")
+    if not st.get_bool("ui/pergamino_v1", False):
+        # la estética pergamino pasa a ser la de siempre: se aplica una vez, después manda la elección
+        st.put("ui/theme", "pergamino")
+        st.put("ui/pergamino_v1", True)
+    theme_name = st.get_str("ui/theme", "pergamino")
     th.manager().set_theme(theme_name)
     app.setStyleSheet(th.stylesheet(th.current()))
 

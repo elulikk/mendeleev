@@ -39,6 +39,8 @@ class PeriodicTable(QWidget):
     compareToggled = Signal(int)        # Ctrl+clic / espacio
     hoverChanged = Signal(int)          # 0 = ninguno
     elementActivated = Signal(int)      # doble clic (abre la vista 3D)
+    elementClicked = Signal(int)        # clic simple sobre una casilla (aunque ya estuviera elegida)
+    backgroundClicked = Signal()        # clic en una zona sin casilla
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -157,6 +159,12 @@ class PeriodicTable(QWidget):
 
     def selected(self) -> int:
         return self._selected
+
+    def cell_rect(self, z: int) -> QRectF:
+        """Rectángulo de la casilla en coordenadas de la tabla (vacío si todavía no se dispuso)."""
+        if not self._rects:
+            self._layout()
+        return QRectF(self._rects.get(z, QRectF()))
 
     def set_compare(self, zs: list[int]) -> None:
         self._compare = list(zs)
@@ -364,7 +372,8 @@ class PeriodicTable(QWidget):
         pm = QPixmap(round(self.width() * dpr), round(self.height() * dpr))
         pm.setDevicePixelRatio(dpr)
         t = th.current()
-        pm.fill(QColor(t.window))
+        # con pergamino el fondo lo pinta el panel (textura), la tabla va encima transparente
+        pm.fill(Qt.transparent if t.paper else QColor(t.window))
         p = QPainter(pm)
         p.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
         s = self._s
@@ -403,6 +412,12 @@ class PeriodicTable(QWidget):
                 hi.setColorAt(0.5, QColor(255, 255, 255, 0))
                 p.setBrush(hi)
                 p.drawRoundedRect(r, radius, radius)
+            if t.paper:   # trazo a pluma alrededor de la casilla
+                ink = QColor(bg.darker(165))
+                ink.setAlpha(170)
+                p.setPen(QPen(ink, max(0.8, s * 0.018)))
+                p.setBrush(Qt.NoBrush)
+                p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
             pad = s * 0.07
             inner = r.adjusted(pad, pad * 0.6, -pad, -pad * 0.6)
             p.setPen(fg)
@@ -537,7 +552,8 @@ class PeriodicTable(QWidget):
     def paintEvent(self, ev) -> None:
         if self._resizing and self._cache is not None:
             p = QPainter(self)
-            p.fillRect(self.rect(), QColor(th.current().window))
+            if not th.current().paper:
+                p.fillRect(self.rect(), QColor(th.current().window))
             p.setRenderHint(QPainter.SmoothPixmapTransform)
             dpr = self._cache.devicePixelRatio()
             src = QSizeF(self._cache.width() / dpr, self._cache.height() / dpr)
@@ -679,11 +695,14 @@ class PeriodicTable(QWidget):
             return
         z = self._hit(ev.position())
         if not z:
+            if not self._hit_extra_at(ev.position()):
+                self.backgroundClicked.emit()
             return
         if ev.modifiers() & Qt.ControlModifier:
             self.compareToggled.emit(z)
         else:
             self.select(z)
+            self.elementClicked.emit(z)
 
     def mouseDoubleClickEvent(self, ev) -> None:
         # El primer clic del doble ya seleccionó el elemento; acá sólo se avisa la activación.
