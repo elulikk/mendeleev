@@ -75,6 +75,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### 🐛 Corregido
 - 📜 Con la tabla chica (por ejemplo, comparando) la casilla explicada de la lámina ya no se amontona ilegible: se oculta y vuelve la leyenda completa.
+- 🧊 En el visor 3D la temperatura tiene botones **−** y **+** claros (de a 5 °C; mantené apretado para seguir) en lugar de las flechitas vacías.
 - 🌡️ La caja de temperatura ya no muestra dos rectángulos vacíos donde iban las flechitas (se ajusta con el deslizador, la rueda o ↑ ↓).
 - 📜 Los rótulos de la casilla explicada de la lámina ya no se pisan: van parejos a lo alto de la casilla y cada flecha baja o sube hasta su dato.
 - 🐛 Abrir el visor 3D por primera vez ya no hace desaparecer la ventana principal unos segundos: Qt la recreaba porque era padre de una ventana con OpenGL; ahora el 3D es una ventana aparte que igual queda delante de la principal.

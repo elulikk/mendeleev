@@ -113,9 +113,25 @@ class Viewer3DDialog(QDialog):
         self.t_room = QPushButton("Ambiente")
         self.t_room.setToolTip("Volver a 25 °C")
         self.t_room.clicked.connect(lambda: self.t_spin.setValue(ROOM_C))
+        # flechitas propias («−» / «+»): las de Qt, con estilo, quedaban como cajas vacías
+        self.t_spin.setButtonSymbols(QDoubleSpinBox.NoButtons)
         trow = QHBoxLayout()
-        trow.setSpacing(8)
+        trow.setSpacing(4)
+        for text, tip, step in (("−", "Bajar 5 °C", -1), ("+", "Subir 5 °C", 1)):
+            b = QPushButton(text)
+            b.setObjectName("V3Step")
+            b.setToolTip(tip)
+            b.setAutoRepeat(True)          # mantener apretado sigue subiendo o bajando
+            b.setAutoRepeatInterval(70)
+            b.clicked.connect(lambda _=False, s=step: self.t_spin.stepBy(s))
+            if step < 0:
+                minus = b
+            else:
+                plus = b
+        trow.addWidget(minus)
         trow.addWidget(self.t_spin, 1)
+        trow.addWidget(plus)
+        trow.addSpacing(4)
         trow.addWidget(self.t_room)
         self.t_note = QLabel()
         self.t_note.setObjectName("Hint")
@@ -278,6 +294,7 @@ class Viewer3DDialog(QDialog):
             QPushButton {{ background:{t.surface_alt}; color:{t.text}; border:1px solid {t.border};
                 border-radius:8px; padding:7px 12px; }}
             QPushButton:hover {{ border-color:{t.accent}; }}
+            QPushButton#V3Step {{ padding:4px 0; min-width:30px; max-width:30px; font-size:13pt; font-weight:700; }}
             QToolButton {{ background:{t.surface_alt}; color:{t.text}; border:1px solid {t.border};
                 border-radius:8px; padding:6px 16px; font-weight:600; }}
             QToolButton:checked {{ background:{t.accent}; color:{t.accent_text}; border-color:{t.accent}; }}
