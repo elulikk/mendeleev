@@ -50,6 +50,8 @@ class PeriodicTable(QWidget):
         self.setFocusPolicy(Qt.StrongFocus)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setMinimumSize(560, 340)
+        self.drag_enabled = False      # con el laboratorio abierto, las casillas se arrastran hacia él
+        self._press: tuple[QPointF, int] | None = None
 
         self._els = repo.load()
         self._mode = "category"            # "category" | "heat" | "temp"
@@ -800,6 +802,14 @@ class PeriodicTable(QWidget):
 
     def mouseMoveEvent(self, ev) -> None:
         pos = ev.position()
+        if self._press is not None and ev.buttons() & Qt.LeftButton and self.drag_enabled:
+            from PySide6.QtWidgets import QApplication
+
+            if (pos - self._press[0]).manhattanLength() >= QApplication.startDragDistance():
+                z = self._press[1]
+                self._press = None
+                self._start_drag(z)
+                return
         z = self._hit(pos)
         if z != self._hover:
             self._hover = z
@@ -824,11 +834,34 @@ class PeriodicTable(QWidget):
             if not self._hit_extra_at(ev.position()):
                 self.backgroundClicked.emit()
             return
+        self._press = (ev.position(), z)
         if ev.modifiers() & Qt.ControlModifier:
             self.compareToggled.emit(z)
         else:
             self.select(z)
             self.elementClicked.emit(z)
+
+    def mouseReleaseEvent(self, ev) -> None:
+        self._press = None
+        super().mouseReleaseEvent(ev)
+
+    def _start_drag(self, z: int) -> None:
+        """Arrastra la casilla (al laboratorio): lleva el número atómico y una imagen de la casilla."""
+        from PySide6.QtCore import QMimeData
+        from PySide6.QtGui import QDrag
+
+        r = self._rects.get(z)
+        if r is None:
+            return
+        mime = QMimeData()
+        mime.setData("application/x-mendeleev-z", str(z).encode())
+        mime.setText(repo.by_z(z)["symbol"])
+        drag = QDrag(self)
+        drag.setMimeData(mime)
+        pm = self.grab(r.toAlignedRect())
+        drag.setPixmap(pm)
+        drag.setHotSpot(pm.rect().center())
+        drag.exec(Qt.CopyAction)
 
     def mouseDoubleClickEvent(self, ev) -> None:
         # El primer clic del doble ya seleccionó el elemento; acá sólo se avisa la activación.

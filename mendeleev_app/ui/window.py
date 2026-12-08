@@ -32,7 +32,7 @@ CELL_PRESETS: dict[str, tuple[str, ...]] = {
 
 GRIP = 6  # px del borde para redimensionar
 
-TAB_VISTA, TAB_TEMP, TAB_ELEMENTO, TAB_EXPORTAR = range(4)
+TAB_VISTA, TAB_TEMP, TAB_ELEMENTO, TAB_LAB, TAB_EXPORTAR = range(5)
 
 NUMERIC_PROPS = [p for p in PROPERTIES if p.kind is Kind.NUM and p.key != "z"]
 
@@ -211,6 +211,7 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("F3"), self, activated=self._open_3d_selected)
         QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
         QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
+        QShortcut(QKeySequence("Ctrl+L"), self, activated=self.open_lab)
         QShortcut(QKeySequence("Ctrl+I"), self, activated=lambda: self.set_side_panel(not self.stack.isVisible()))
         copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
         copy.setContext(Qt.WidgetShortcut)
@@ -326,6 +327,15 @@ class MainWindow(QWidget):
                    RibbonGroup("Tarjeta", self.copy_text_btn, self.copy_img_btn),
                    RibbonGroup("Comparar", hint, self.clear_cmp_btn),
                    RibbonGroup("Ir a", self.search_btn))
+
+        # --- Laboratorio
+        self.lab_btn = big_button("⚗", "Abrir laboratorio", "Mezclar elementos y ver qué reacción pasa (Ctrl+L)",
+                                  accent=True)
+        self.lab_btn.clicked.connect(self.open_lab)
+        lab_hint = QLabel("Elegí reactivos, calentá, agregá un catalizador\no una chispa y mirá la reacción. "
+                          "Con el\nlaboratorio abierto, arrastrá casillas de la tabla.")
+        lab_hint.setObjectName("Muted")
+        rb.add_tab("Laboratorio", RibbonGroup("Mesa de mezcla", self.lab_btn), RibbonGroup("Cómo se usa", lab_hint))
 
         # --- Exportar
         self.export_btn = big_button("🖨", "Exportar tabla…", "Exportar la tabla a PDF o PNG (Ctrl+E)", accent=True)
@@ -655,6 +665,12 @@ class MainWindow(QWidget):
             self.table.set_highlight(None)
 
     # ------------------------------------------------------------ varios
+    def open_lab(self) -> None:
+        """Laboratorio (módulo cargado recién acá, no suma al arranque)."""
+        from .lab import open_lab
+
+        open_lab(self)
+
     def _export(self) -> None:
         try:
             from mendeleev_app.export import open_export_dialog

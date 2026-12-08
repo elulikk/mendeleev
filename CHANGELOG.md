@@ -6,6 +6,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- ⚗️ **Laboratorio** (pestaña nueva de la cinta o Ctrl+L): una mesa donde mezclás elementos y compuestos comunes (agua, vinagre, bicarbonato, ácido clorhídrico, sulfato de cobre, nitrato de plata…) y ves qué pasa. Elegís la cantidad de cada uno, la temperatura, la presión, si hay catalizador o una chispa, y apretás **Mezclar**:
+  - Un **matraz animado** muestra la reacción: llama (naranja, violeta, carmín o azul según el elemento), explosión con destello y sacudón, burbujas, espuma que desborda, humo, chispas, precipitado que se asienta, cambio de color o luz enceguecedora.
+  - La **ficha del resultado** trae el producto, la ecuación balanceada, el tipo de reacción, cuánta energía libera o absorbe, el **reactivo limitante** y cuánto producto sale (en mol y gramos), su estado a la temperatura elegida, para qué sirve, una curiosidad y el **aviso de peligro** (nunca una receta).
+  - **56 reacciones reales del catálogo** (sal de mesa, agua, amoníaco de Haber-Bosch, el volcán de bicarbonato, el árbol de plata, el clavo cobreado, la pasta de dientes de elefante, los metales alcalinos en agua…), cada una con sus condiciones: si falta calor, presión o catalizador, te dice qué falta.
+  - Las mezclas que no están en el catálogo se **estiman** (y se marcan así): compuesto por estados de oxidación y electronegatividad, aleaciones si son dos metales (hay que fundirlos), metales con agua o ácido según la serie de reactividad, gases nobles que no reaccionan.
+  - **Cuaderno** con tus experimentos, guardado entre sesiones: un clic los vuelve a cargar. «Ideas para probar» sugiere mezclas con lo que tenés en el recipiente y «Proporciones justas» ajusta las cantidades a la ecuación.
+  - Con el laboratorio abierto podés **arrastrar casillas de la tabla** al recipiente.
 - 🔠 **Tamaño de letra** en Vista → Apariencia: Normal, Grande y Muy grande (también con Ctrl+más / Ctrl+menos). Se aplica al instante en toda la app (cinta, ficha lateral, pergamino, comparar, 3D, exportar, Acerca de) y se recuerda.
 
 ### 🔧 Cambiado

@@ -1,0 +1,2298 @@
+{
+ "species": {
+  "H": "H2",
+  "N": "N2",
+  "O": "O2",
+  "F": "F2",
+  "Cl": "Cl2",
+  "Br": "Br2",
+  "I": "I2",
+  "P": "P4"
+ },
+ "compuestos": {
+  "H2O": {
+   "nombre": "Agua",
+   "color": "#6fa8d6",
+   "estado": "Líquido",
+   "nota": "El solvente de casi todo."
+  },
+  "HCl": {
+   "nombre": "Ácido clorhídrico (diluido)",
+   "color": "#9fc4d4",
+   "estado": "Solución",
+   "nota": "El ácido del estómago, pero más concentrado."
+  },
+  "NaOH": {
+   "nombre": "Soda cáustica (solución)",
+   "color": "#c9d6dc",
+   "estado": "Solución",
+   "nota": "Base fuerte: destapa cañerías."
+  },
+  "NaHCO3": {
+   "nombre": "Bicarbonato de sodio",
+   "color": "#f1ede4",
+   "estado": "Sólido",
+   "nota": "El de la cocina."
+  },
+  "CH3COOH": {
+   "nombre": "Vinagre (ácido acético)",
+   "color": "#d8c9b0",
+   "estado": "Líquido",
+   "nota": "Ácido débil."
+  },
+  "H2O2": {
+   "nombre": "Agua oxigenada",
+   "color": "#b7d3e2",
+   "estado": "Líquido",
+   "nota": "Se descompone sola, despacio; un catalizador la apura."
+  },
+  "CaCO3": {
+   "nombre": "Tiza o mármol (carbonato de calcio)",
+   "color": "#ece6da",
+   "estado": "Sólido",
+   "nota": "También cáscaras de huevo y conchillas."
+  },
+  "AgNO3": {
+   "nombre": "Nitrato de plata (solución)",
+   "color": "#d4dbe0",
+   "estado": "Solución",
+   "nota": "Mancha la piel de negro con la luz."
+  },
+  "CuSO4": {
+   "nombre": "Sulfato de cobre (solución)",
+   "color": "#2f7fc0",
+   "estado": "Solución",
+   "nota": "Azul intenso: se usa en piletas y viñedos."
+  },
+  "NaCl": {
+   "nombre": "Sal de mesa (cloruro de sodio)",
+   "color": "#f3f1ec",
+   "estado": "Sólido",
+   "nota": "La de la cocina."
+  },
+  "CO2": {
+   "nombre": "Dióxido de carbono",
+   "color": "#cfd6da",
+   "estado": "Gas",
+   "nota": "El gas de las burbujas de la soda."
+  }
+ },
+ "reacciones": [
+  {
+   "ecuacion": "2 Na + Cl2 -> 2 NaCl",
+   "texto": "2 Na + Cl₂ → 2 NaCl",
+   "reactivos": [
+    "Na",
+    "Cl"
+   ],
+   "producto": "Cloruro de sodio",
+   "formula": "NaCl",
+   "tipo": "Síntesis (redox)",
+   "dh": -822,
+   "anim": "llama",
+   "color": "#e8742a",
+   "final": "#f3f1ec",
+   "estado": "Sólido",
+   "fus": 801,
+   "eb": 1465,
+   "usos": "Es la sal de mesa: conserva alimentos, da sabor, derrite el hielo de las rutas.",
+   "peligro": 3,
+   "aviso": "El sodio arde y el cloro es un gas tóxico: juntos dan una llama violenta.",
+   "nota": "Dos sustancias peligrosas forman algo que comemos todos los días.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Na"
+    ],
+    [
+     1,
+     "Cl2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "NaCl"
+    ]
+   ],
+   "id": "Cl+Na"
+  },
+  {
+   "ecuacion": "2 K + Cl2 -> 2 KCl",
+   "texto": "2 K + Cl₂ → 2 KCl",
+   "reactivos": [
+    "K",
+    "Cl"
+   ],
+   "producto": "Cloruro de potasio",
+   "formula": "KCl",
+   "tipo": "Síntesis (redox)",
+   "dh": -873,
+   "anim": "llama",
+   "color": "#9b59d0",
+   "final": "#f1eef2",
+   "estado": "Sólido",
+   "fus": 770,
+   "eb": 1420,
+   "usos": "Fertilizante, sustituto de la sal para dietas con poco sodio.",
+   "peligro": 3,
+   "aviso": "Reacción violenta con llama violeta; el cloro es tóxico.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "K"
+    ],
+    [
+     1,
+     "Cl2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "KCl"
+    ]
+   ],
+   "id": "Cl+K"
+  },
+  {
+   "ecuacion": "H2 + Cl2 -> 2 HCl",
+   "texto": "H₂ + Cl₂ → 2 HCl",
+   "reactivos": [
+    "H",
+    "Cl"
+   ],
+   "producto": "Cloruro de hidrógeno",
+   "formula": "HCl",
+   "tipo": "Síntesis (redox)",
+   "dh": -184.6,
+   "anim": "explosion",
+   "color": "#e8742a",
+   "t_min": 250,
+   "chispa": true,
+   "estado": "Gas",
+   "fus": -114,
+   "eb": -85,
+   "usos": "Disuelto en agua es el ácido clorhídrico (o muriático).",
+   "peligro": 3,
+   "aviso": "La mezcla explota con una chispa o con luz fuerte; el gas que sale es corrosivo.",
+   "nota": "Con luz solar directa la mezcla puede explotar sola.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "H2"
+    ],
+    [
+     1,
+     "Cl2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "HCl"
+    ]
+   ],
+   "id": "Cl+H"
+  },
+  {
+   "ecuacion": "H2 + F2 -> 2 HF",
+   "texto": "H₂ + F₂ → 2 HF",
+   "reactivos": [
+    "H",
+    "F"
+   ],
+   "producto": "Fluoruro de hidrógeno",
+   "formula": "HF",
+   "tipo": "Síntesis (redox)",
+   "dh": -546.6,
+   "anim": "explosion",
+   "color": "#c0392b",
+   "estado": "Gas",
+   "fus": -83.6,
+   "eb": 19.5,
+   "usos": "Grabar vidrio, fabricar teflón y refrigerantes.",
+   "peligro": 3,
+   "aviso": "Explota incluso en la oscuridad y a −200 °C; el producto ataca hueso y vidrio.",
+   "nota": "El flúor es el elemento más reactivo que hay.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "H2"
+    ],
+    [
+     1,
+     "F2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "HF"
+    ]
+   ],
+   "id": "F+H"
+  },
+  {
+   "ecuacion": "2 Al + 3 Br2 -> 2 AlBr3",
+   "texto": "2 Al + 3 Br₂ → 2 AlBr₃",
+   "reactivos": [
+    "Al",
+    "Br"
+   ],
+   "producto": "Bromuro de aluminio",
+   "formula": "AlBr3",
+   "tipo": "Síntesis (redox)",
+   "dh": -1054,
+   "anim": "chispas",
+   "color": "#b8611c",
+   "final": "#e9e2d6",
+   "estado": "Sólido",
+   "fus": 97.5,
+   "eb": 255,
+   "usos": "Catalizador en química orgánica.",
+   "peligro": 3,
+   "aviso": "Chispas y humo marrón de bromo: tóxico y corrosivo.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Al"
+    ],
+    [
+     3,
+     "Br2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "AlBr3"
+    ]
+   ],
+   "id": "Al+Br"
+  },
+  {
+   "ecuacion": "2 Al + 3 I2 -> 2 AlI3",
+   "texto": "2 Al + 3 I₂ → 2 AlI₃",
+   "reactivos": [
+    "Al",
+    "I"
+   ],
+   "producto": "Yoduro de aluminio",
+   "formula": "AlI3",
+   "tipo": "Síntesis (redox)",
+   "dh": -627.6,
+   "anim": "humo",
+   "color": "#7a3f9a",
+   "final": "#d9cfc4",
+   "catalizador": "unas gotas de agua",
+   "estado": "Sólido",
+   "fus": 188,
+   "eb": 382,
+   "usos": "Química orgánica (romper éteres).",
+   "peligro": 2,
+   "aviso": "Sale una nube violeta de vapor de yodo, irritante.",
+   "nota": "El agua no participa: solo la arranca. Por eso es un catalizador.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Al"
+    ],
+    [
+     3,
+     "I2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "AlI3"
+    ]
+   ],
+   "id": "Al+I"
+  },
+  {
+   "ecuacion": "Cu + Cl2 -> CuCl2",
+   "texto": "Cu + Cl₂ → CuCl₂",
+   "reactivos": [
+    "Cu",
+    "Cl"
+   ],
+   "producto": "Cloruro de cobre (II)",
+   "formula": "CuCl2",
+   "tipo": "Síntesis (redox)",
+   "dh": -220.1,
+   "anim": "humo",
+   "color": "#3f9f6f",
+   "final": "#5b8f6a",
+   "t_min": 300,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 498,
+   "eb": 993,
+   "usos": "Pirotecnia (llamas verde-azuladas), tintes.",
+   "peligro": 2,
+   "aviso": "El cloro es tóxico.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Cu"
+    ],
+    [
+     1,
+     "Cl2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CuCl2"
+    ]
+   ],
+   "id": "Cl+Cu"
+  },
+  {
+   "ecuacion": "2 Fe + 3 Cl2 -> 2 FeCl3",
+   "texto": "2 Fe + 3 Cl₂ → 2 FeCl₃",
+   "reactivos": [
+    "Fe",
+    "Cl"
+   ],
+   "producto": "Cloruro de hierro (III)",
+   "formula": "FeCl3",
+   "tipo": "Síntesis (redox)",
+   "dh": -799,
+   "anim": "humo",
+   "color": "#7a4a2a",
+   "final": "#6e3b22",
+   "t_min": 250,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 307.6,
+   "eb": 316,
+   "usos": "Grabar plaquetas de circuitos, potabilizar agua.",
+   "peligro": 2,
+   "aviso": "Humo marrón; el cloro es tóxico.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Fe"
+    ],
+    [
+     3,
+     "Cl2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "FeCl3"
+    ]
+   ],
+   "id": "Cl+Fe"
+  },
+  {
+   "ecuacion": "Xe + F2 -> XeF2",
+   "texto": "Xe + F₂ → XeF₂",
+   "reactivos": [
+    "Xe",
+    "F"
+   ],
+   "producto": "Difluoruro de xenón",
+   "formula": "XeF2",
+   "tipo": "Síntesis (redox)",
+   "dh": -108,
+   "anim": "brillo",
+   "color": "#8fa6d9",
+   "final": "#f2f2f4",
+   "t_min": 400,
+   "estado": "Sólido",
+   "fus": 128.6,
+   "usos": "Grabado de chips de silicio.",
+   "peligro": 3,
+   "aviso": "El flúor es extremadamente corrosivo y tóxico.",
+   "nota": "Hasta 1962 se creía que los gases nobles no formaban compuestos.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Xe"
+    ],
+    [
+     1,
+     "F2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "XeF2"
+    ]
+   ],
+   "id": "F+Xe"
+  },
+  {
+   "ecuacion": "2 H2 + O2 -> 2 H2O",
+   "texto": "2 H₂ + O₂ → 2 H₂O",
+   "reactivos": [
+    "H",
+    "O"
+   ],
+   "producto": "Agua",
+   "formula": "H2O",
+   "tipo": "Combustión (síntesis)",
+   "dh": -571.6,
+   "anim": "explosion",
+   "color": "#e8742a",
+   "final": "#6fa8d6",
+   "t_min": 500,
+   "chispa": true,
+   "estado": "Líquido",
+   "eb": 100,
+   "usos": "Combustible de cohetes y de autos a hidrógeno: el escape es solo vapor de agua.",
+   "peligro": 3,
+   "aviso": "La mezcla explota con cualquier chispa (fue lo que pasó con el dirigible Hindenburg).",
+   "nota": "Un estallido con un «¡pop!»: la prueba escolar de que había hidrógeno.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "H2"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "id": "H+O"
+  },
+  {
+   "ecuacion": "C + O2 -> CO2",
+   "texto": "C + O₂ → CO₂",
+   "reactivos": [
+    "C",
+    "O"
+   ],
+   "producto": "Dióxido de carbono",
+   "formula": "CO2",
+   "tipo": "Combustión",
+   "dh": -393.5,
+   "anim": "llama",
+   "color": "#b8611c",
+   "t_min": 700,
+   "chispa": true,
+   "estado": "Gas",
+   "fus": -78.5,
+   "eb": -78.5,
+   "usos": "Las burbujas de la soda, extintores, hielo seco.",
+   "peligro": 1,
+   "aviso": "En lugares cerrados la combustión incompleta da monóxido de carbono, que mata sin olor.",
+   "nota": "Es lo que pasa en una parrilla con carbón.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "C"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CO2"
+    ]
+   ],
+   "id": "C+O"
+  },
+  {
+   "ecuacion": "S + O2 -> SO2",
+   "texto": "S + O₂ → SO₂",
+   "reactivos": [
+    "S",
+    "O"
+   ],
+   "producto": "Dióxido de azufre",
+   "formula": "SO2",
+   "tipo": "Combustión",
+   "dh": -296.8,
+   "anim": "llama",
+   "color": "#4a63d0",
+   "t_min": 250,
+   "chispa": true,
+   "estado": "Gas",
+   "fus": -72,
+   "eb": -10,
+   "usos": "Conservante del vino y de frutas secas.",
+   "peligro": 2,
+   "aviso": "Gas sofocante e irritante; causa lluvia ácida.",
+   "nota": "El azufre arde con una llama azul.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "S"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "SO2"
+    ]
+   ],
+   "id": "O+S"
+  },
+  {
+   "ecuacion": "2 Mg + O2 -> 2 MgO",
+   "texto": "2 Mg + O₂ → 2 MgO",
+   "reactivos": [
+    "Mg",
+    "O"
+   ],
+   "producto": "Óxido de magnesio",
+   "formula": "MgO",
+   "tipo": "Combustión",
+   "dh": -1203.2,
+   "anim": "brillo",
+   "color": "#f4f1ff",
+   "final": "#f2f0ec",
+   "t_min": 650,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 2852,
+   "eb": 3600,
+   "usos": "Bengalas, flashes antiguos de fotografía, ladrillos refractarios.",
+   "peligro": 2,
+   "aviso": "La luz es tan intensa que daña la vista; no se apaga con agua.",
+   "nota": "Arde a unos 3.000 °C con luz blanca enceguecedora.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Mg"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "MgO"
+    ]
+   ],
+   "id": "Mg+O"
+  },
+  {
+   "ecuacion": "4 Al + 3 O2 -> 2 Al2O3",
+   "texto": "4 Al + 3 O₂ → 2 Al₂O₃",
+   "reactivos": [
+    "Al",
+    "O"
+   ],
+   "producto": "Óxido de aluminio",
+   "formula": "Al2O3",
+   "tipo": "Combustión",
+   "dh": -3351.4,
+   "anim": "brillo",
+   "color": "#f6efe6",
+   "final": "#efece6",
+   "t_min": 1000,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 2072,
+   "eb": 2977,
+   "usos": "Abrasivos (corindón), el rubí y el zafiro son esto con impurezas.",
+   "peligro": 2,
+   "aviso": "El aluminio en polvo puede explotar; en bloque solo se cubre de una capa protectora.",
+   "nota": "Por esa capa de óxido una olla de aluminio no se oxida más.",
+   "reacciona": true,
+   "izq": [
+    [
+     4,
+     "Al"
+    ],
+    [
+     3,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "Al2O3"
+    ]
+   ],
+   "id": "Al+O"
+  },
+  {
+   "ecuacion": "4 Fe + 3 O2 -> 2 Fe2O3",
+   "texto": "4 Fe + 3 O₂ → 2 Fe₂O₃",
+   "reactivos": [
+    "Fe",
+    "O"
+   ],
+   "producto": "Óxido de hierro (III)",
+   "formula": "Fe2O3",
+   "tipo": "Oxidación lenta",
+   "dh": -1648.4,
+   "anim": "lento",
+   "color": "#8a3b1e",
+   "final": "#8a3b1e",
+   "estado": "Sólido",
+   "fus": 1565,
+   "usos": "Pigmento rojo (ocre), pulido de vidrios; es el óxido de la herrumbre.",
+   "nota": "Con humedad tarda días o años: la animación va acelerada. En lana de acero sí arde.",
+   "reacciona": true,
+   "izq": [
+    [
+     4,
+     "Fe"
+    ],
+    [
+     3,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "Fe2O3"
+    ]
+   ],
+   "id": "Fe+O"
+  },
+  {
+   "ecuacion": "2 Cu + O2 -> 2 CuO",
+   "texto": "2 Cu + O₂ → 2 CuO",
+   "reactivos": [
+    "Cu",
+    "O"
+   ],
+   "producto": "Óxido de cobre (II)",
+   "formula": "CuO",
+   "tipo": "Oxidación",
+   "dh": -314.6,
+   "anim": "color",
+   "color": "#2b2420",
+   "final": "#2b2420",
+   "t_min": 300,
+   "estado": "Sólido",
+   "fus": 1326,
+   "usos": "Pigmento negro y verde en cerámica, baterías.",
+   "nota": "Al calentarlo, el cobre rojizo se pone negro.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Cu"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "CuO"
+    ]
+   ],
+   "id": "Cu+O"
+  },
+  {
+   "ecuacion": "2 Ca + O2 -> 2 CaO",
+   "texto": "2 Ca + O₂ → 2 CaO",
+   "reactivos": [
+    "Ca",
+    "O"
+   ],
+   "producto": "Óxido de calcio (cal viva)",
+   "formula": "CaO",
+   "tipo": "Combustión",
+   "dh": -1270.2,
+   "anim": "llama",
+   "color": "#c0392b",
+   "final": "#f0ede6",
+   "t_min": 500,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 2613,
+   "eb": 2850,
+   "usos": "Cal para construcción, fabricar acero y cemento.",
+   "peligro": 2,
+   "aviso": "La cal viva quema la piel y se calienta mucho con agua.",
+   "nota": "El calcio arde con llama rojo anaranjada.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Ca"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "CaO"
+    ]
+   ],
+   "id": "Ca+O"
+  },
+  {
+   "ecuacion": "4 Li + O2 -> 2 Li2O",
+   "texto": "4 Li + O₂ → 2 Li₂O",
+   "reactivos": [
+    "Li",
+    "O"
+   ],
+   "producto": "Óxido de litio",
+   "formula": "Li2O",
+   "tipo": "Combustión",
+   "dh": -1195.8,
+   "anim": "llama",
+   "color": "#c0304a",
+   "final": "#f2eeee",
+   "t_min": 180,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 1438,
+   "usos": "Vidrios y cerámicas especiales, baterías.",
+   "peligro": 2,
+   "aviso": "El litio encendido no se apaga con agua.",
+   "nota": "Llama rojo carmín, típica del litio.",
+   "reacciona": true,
+   "izq": [
+    [
+     4,
+     "Li"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "Li2O"
+    ]
+   ],
+   "id": "Li+O"
+  },
+  {
+   "ecuacion": "4 Na + O2 -> 2 Na2O",
+   "texto": "4 Na + O₂ → 2 Na₂O",
+   "reactivos": [
+    "Na",
+    "O"
+   ],
+   "producto": "Óxido de sodio",
+   "formula": "Na2O",
+   "tipo": "Oxidación",
+   "dh": -828.4,
+   "anim": "lento",
+   "color": "#9a958e",
+   "final": "#e6e3de",
+   "estado": "Sólido",
+   "fus": 1132,
+   "usos": "Vidrio común (se agrega como carbonato).",
+   "peligro": 2,
+   "aviso": "El sodio se guarda bajo aceite: al aire se empaña en segundos y con agua reacciona violento.",
+   "nota": "Un corte fresco de sodio brilla como plata y en segundos se pone gris.",
+   "reacciona": true,
+   "izq": [
+    [
+     4,
+     "Na"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "Na2O"
+    ]
+   ],
+   "id": "Na+O"
+  },
+  {
+   "ecuacion": "2 Hg + O2 -> 2 HgO",
+   "texto": "2 Hg + O₂ → 2 HgO",
+   "reactivos": [
+    "Hg",
+    "O"
+   ],
+   "producto": "Óxido de mercurio (II)",
+   "formula": "HgO",
+   "tipo": "Oxidación",
+   "dh": -181.6,
+   "anim": "color",
+   "color": "#b8401f",
+   "final": "#b8401f",
+   "t_min": 350,
+   "estado": "Sólido",
+   "fus": 500,
+   "usos": "Históricamente, pilas de botón.",
+   "peligro": 3,
+   "aviso": "Los vapores de mercurio son muy tóxicos.",
+   "nota": "Al revés (calentándolo más) Lavoisier y Priestley descubrieron el oxígeno.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Hg"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "HgO"
+    ]
+   ],
+   "id": "Hg+O"
+  },
+  {
+   "ecuacion": "2 Pb + O2 -> 2 PbO",
+   "texto": "2 Pb + O₂ → 2 PbO",
+   "reactivos": [
+    "Pb",
+    "O"
+   ],
+   "producto": "Óxido de plomo (II)",
+   "formula": "PbO",
+   "tipo": "Oxidación",
+   "dh": -438,
+   "anim": "color",
+   "color": "#b5651d",
+   "final": "#b5651d",
+   "t_min": 600,
+   "estado": "Sólido",
+   "fus": 888,
+   "eb": 1470,
+   "usos": "Vidrio «cristal», baterías de auto.",
+   "peligro": 3,
+   "aviso": "El plomo y sus vapores son tóxicos y se acumulan en el cuerpo.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Pb"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "PbO"
+    ]
+   ],
+   "id": "O+Pb"
+  },
+  {
+   "ecuacion": "P4 + 5 O2 -> P4O10",
+   "texto": "P₄ + 5 O₂ → P₄O₁₀",
+   "reactivos": [
+    "P",
+    "O"
+   ],
+   "producto": "Decaóxido de fósforo",
+   "formula": "P4O10",
+   "tipo": "Combustión",
+   "dh": -2984,
+   "anim": "llama",
+   "color": "#e9e4f2",
+   "final": "#f4f2f0",
+   "t_min": 30,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 340,
+   "usos": "Secante muy potente, fabricar ácido fosfórico (gaseosas cola).",
+   "peligro": 3,
+   "aviso": "El fósforo blanco se enciende solo al aire y sus quemaduras son gravísimas.",
+   "nota": "Brilla en la oscuridad mientras se oxida: de ahí su nombre, «portador de luz».",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "P4"
+    ],
+    [
+     5,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "P4O10"
+    ]
+   ],
+   "id": "O+P"
+  },
+  {
+   "ecuacion": "N2 + O2 -> 2 NO",
+   "texto": "N₂ + O₂ → 2 NO",
+   "reactivos": [
+    "N",
+    "O"
+   ],
+   "producto": "Monóxido de nitrógeno",
+   "formula": "NO",
+   "tipo": "Síntesis (endotérmica)",
+   "dh": 182.6,
+   "anim": "chispas",
+   "color": "#8fa6d9",
+   "t_min": 2000,
+   "estado": "Gas",
+   "fus": -164,
+   "eb": -152,
+   "usos": "Señal química en el cuerpo (dilata los vasos sanguíneos).",
+   "peligro": 2,
+   "aviso": "Gas tóxico; con aire pasa a dióxido de nitrógeno, marrón.",
+   "nota": "Pasa en los rayos y en los motores: hace falta muchísima energía.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "N2"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "NO"
+    ]
+   ],
+   "id": "N+O"
+  },
+  {
+   "ecuacion": "N2 + 3 H2 -> 2 NH3",
+   "texto": "N₂ + 3 H₂ → 2 NH₃",
+   "reactivos": [
+    "N",
+    "H"
+   ],
+   "producto": "Amoníaco",
+   "formula": "NH3",
+   "tipo": "Síntesis (proceso Haber-Bosch)",
+   "dh": -91.8,
+   "anim": "humo",
+   "color": "#b9c4cc",
+   "t_min": 400,
+   "catalizador": "hierro en polvo",
+   "p_min": 150,
+   "estado": "Gas",
+   "fus": -77.7,
+   "eb": -33.3,
+   "usos": "Fertilizantes: alimenta a la mitad de la humanidad. También limpiadores.",
+   "peligro": 2,
+   "aviso": "Gas irritante y tóxico en concentración alta.",
+   "nota": "Necesita alta presión, calor y catalizador: por eso valió un Nobel.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "N2"
+    ],
+    [
+     3,
+     "H2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "NH3"
+    ]
+   ],
+   "id": "H+N"
+  },
+  {
+   "ecuacion": "Si + O2 -> SiO2",
+   "texto": "Si + O₂ → SiO₂",
+   "reactivos": [
+    "Si",
+    "O"
+   ],
+   "producto": "Dióxido de silicio",
+   "formula": "SiO2",
+   "tipo": "Combustión",
+   "dh": -910.7,
+   "anim": "brillo",
+   "color": "#f2efe8",
+   "final": "#efece6",
+   "t_min": 1000,
+   "estado": "Sólido",
+   "fus": 1713,
+   "eb": 2950,
+   "usos": "Es la arena y el cuarzo: vidrio, fibra óptica.",
+   "peligro": 1,
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Si"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "SiO2"
+    ]
+   ],
+   "id": "O+Si"
+  },
+  {
+   "ecuacion": "Fe + S -> FeS",
+   "texto": "Fe + S → FeS",
+   "reactivos": [
+    "Fe",
+    "S"
+   ],
+   "producto": "Sulfuro de hierro (II)",
+   "formula": "FeS",
+   "tipo": "Síntesis (redox)",
+   "dh": -100,
+   "anim": "brillo",
+   "color": "#b8611c",
+   "final": "#3a332e",
+   "t_min": 500,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 1194,
+   "usos": "Fabricar ácido sulfhídrico en laboratorio.",
+   "peligro": 1,
+   "aviso": "Si se calienta de más, sale dióxido de azufre.",
+   "nota": "Antes de calentar es una mezcla: el hierro se separa con un imán. Después ya no.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Fe"
+    ],
+    [
+     1,
+     "S"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "FeS"
+    ]
+   ],
+   "id": "Fe+S"
+  },
+  {
+   "ecuacion": "Zn + S -> ZnS",
+   "texto": "Zn + S → ZnS",
+   "reactivos": [
+    "Zn",
+    "S"
+   ],
+   "producto": "Sulfuro de cinc",
+   "formula": "ZnS",
+   "tipo": "Síntesis (redox)",
+   "dh": -206,
+   "anim": "llama",
+   "color": "#5a8f9a",
+   "final": "#f1f0ea",
+   "t_min": 450,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 1850,
+   "usos": "Pinturas que brillan en la oscuridad, pantallas viejas.",
+   "peligro": 2,
+   "aviso": "Reacción violenta con mucho humo.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Zn"
+    ],
+    [
+     1,
+     "S"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "ZnS"
+    ]
+   ],
+   "id": "S+Zn"
+  },
+  {
+   "ecuacion": "2 Cu + S -> Cu2S",
+   "texto": "2 Cu + S → Cu₂S",
+   "reactivos": [
+    "Cu",
+    "S"
+   ],
+   "producto": "Sulfuro de cobre (I)",
+   "formula": "Cu2S",
+   "tipo": "Síntesis (redox)",
+   "dh": -79.5,
+   "anim": "brillo",
+   "color": "#b8611c",
+   "final": "#2a2a2c",
+   "t_min": 400,
+   "estado": "Sólido",
+   "fus": 1130,
+   "usos": "Es un mineral del que se saca cobre (calcosina).",
+   "peligro": 1,
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Cu"
+    ],
+    [
+     1,
+     "S"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "Cu2S"
+    ]
+   ],
+   "id": "Cu+S"
+  },
+  {
+   "ecuacion": "2 Ag + S -> Ag2S",
+   "texto": "2 Ag + S → Ag₂S",
+   "reactivos": [
+    "Ag",
+    "S"
+   ],
+   "producto": "Sulfuro de plata",
+   "formula": "Ag2S",
+   "tipo": "Oxidación lenta",
+   "dh": -32.6,
+   "anim": "lento",
+   "color": "#2c2a2a",
+   "final": "#2c2a2a",
+   "estado": "Sólido",
+   "fus": 836,
+   "usos": "Es lo negro que oscurece la platería vieja.",
+   "nota": "Tarda semanas con el azufre del aire (la animación va acelerada).",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Ag"
+    ],
+    [
+     1,
+     "S"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "Ag2S"
+    ]
+   ],
+   "id": "Ag+S"
+  },
+  {
+   "ecuacion": "Hg + S -> HgS",
+   "texto": "Hg + S → HgS",
+   "reactivos": [
+    "Hg",
+    "S"
+   ],
+   "producto": "Sulfuro de mercurio (bermellón)",
+   "formula": "HgS",
+   "tipo": "Síntesis",
+   "dh": -58.2,
+   "anim": "color",
+   "color": "#b0281e",
+   "final": "#b0281e",
+   "estado": "Sólido",
+   "fus": 580,
+   "usos": "Pigmento rojo bermellón de pinturas antiguas.",
+   "peligro": 3,
+   "aviso": "El mercurio es muy tóxico.",
+   "nota": "Se usa azufre para juntar el mercurio derramado.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Hg"
+    ],
+    [
+     1,
+     "S"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "HgS"
+    ]
+   ],
+   "id": "Hg+S"
+  },
+  {
+   "ecuacion": "2 Li + 2 H2O -> 2 LiOH + H2",
+   "texto": "2 Li + 2 H₂O → 2 LiOH + H₂",
+   "reactivos": [
+    "Li",
+    "H2O"
+   ],
+   "producto": "Hidróxido de litio",
+   "formula": "LiOH",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -445.4,
+   "anim": "burbujas",
+   "color": "#c0304a",
+   "final": "#d4e4ee",
+   "estado": "Solución",
+   "fus": 462,
+   "usos": "Absorbe CO₂ en submarinos y naves espaciales.",
+   "peligro": 2,
+   "aviso": "Libera hidrógeno inflamable; la solución es corrosiva.",
+   "nota": "El litio flota en el agua y burbujea tranquilo.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Li"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "LiOH"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "H2O+Li"
+  },
+  {
+   "ecuacion": "2 Na + 2 H2O -> 2 NaOH + H2",
+   "texto": "2 Na + 2 H₂O → 2 NaOH + H₂",
+   "reactivos": [
+    "Na",
+    "H2O"
+   ],
+   "producto": "Hidróxido de sodio",
+   "formula": "NaOH",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -368.6,
+   "anim": "llama",
+   "color": "#e8742a",
+   "final": "#d4e4ee",
+   "estado": "Solución",
+   "fus": 318,
+   "eb": 1388,
+   "usos": "Jabón, papel, destapacañerías.",
+   "peligro": 3,
+   "aviso": "Corre por el agua, se enciende y puede estallar; la solución quema la piel.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Na"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "NaOH"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "H2O+Na"
+  },
+  {
+   "ecuacion": "2 K + 2 H2O -> 2 KOH + H2",
+   "texto": "2 K + 2 H₂O → 2 KOH + H₂",
+   "reactivos": [
+    "K",
+    "H2O"
+   ],
+   "producto": "Hidróxido de potasio",
+   "formula": "KOH",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -393.2,
+   "anim": "explosion",
+   "color": "#9b59d0",
+   "final": "#d4e4ee",
+   "estado": "Solución",
+   "fus": 406,
+   "eb": 1327,
+   "usos": "Jabón blando, pilas alcalinas.",
+   "peligro": 3,
+   "aviso": "Se enciende al instante con llama violeta y salpica soda cáustica.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "K"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "KOH"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "H2O+K"
+  },
+  {
+   "ecuacion": "2 Rb + 2 H2O -> 2 RbOH + H2",
+   "texto": "2 Rb + 2 H₂O → 2 RbOH + H₂",
+   "reactivos": [
+    "Rb",
+    "H2O"
+   ],
+   "producto": "Hidróxido de rubidio",
+   "formula": "RbOH",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -390.8,
+   "anim": "explosion",
+   "color": "#b03a6a",
+   "final": "#d4e4ee",
+   "estado": "Solución",
+   "fus": 301,
+   "peligro": 3,
+   "aviso": "Explota al tocar el agua.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Rb"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "RbOH"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "H2O+Rb"
+  },
+  {
+   "ecuacion": "2 Cs + 2 H2O -> 2 CsOH + H2",
+   "texto": "2 Cs + 2 H₂O → 2 CsOH + H₂",
+   "reactivos": [
+    "Cs",
+    "H2O"
+   ],
+   "producto": "Hidróxido de cesio",
+   "formula": "CsOH",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -404.8,
+   "anim": "explosion",
+   "color": "#e8742a",
+   "final": "#d4e4ee",
+   "estado": "Solución",
+   "fus": 272,
+   "peligro": 3,
+   "aviso": "Explosión inmediata: rompe el recipiente.",
+   "nota": "Cuanto más abajo en el grupo 1, más violento.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Cs"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "CsOH"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "Cs+H2O"
+  },
+  {
+   "ecuacion": "Ca + 2 H2O -> Ca(OH)2 + H2",
+   "texto": "Ca + 2 H₂O → Ca(OH)₂ + H₂",
+   "reactivos": [
+    "Ca",
+    "H2O"
+   ],
+   "producto": "Hidróxido de calcio (cal apagada)",
+   "formula": "Ca(OH)2",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -431.2,
+   "anim": "burbujas",
+   "color": "#e8e4dc",
+   "final": "#e9eef0",
+   "estado": "Solución (turbia)",
+   "fus": 580,
+   "usos": "Cal para revoques, tratar suelos ácidos, cal del agua.",
+   "peligro": 1,
+   "aviso": "Libera hidrógeno; la solución irrita la piel.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Ca"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "Ca(OH)2"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "Ca+H2O"
+  },
+  {
+   "ecuacion": "Mg + 2 H2O -> Mg(OH)2 + H2",
+   "texto": "Mg + 2 H₂O → Mg(OH)₂ + H₂",
+   "reactivos": [
+    "Mg",
+    "H2O"
+   ],
+   "producto": "Hidróxido de magnesio",
+   "formula": "Mg(OH)2",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -353,
+   "anim": "burbujas",
+   "color": "#e8e4dc",
+   "final": "#e6ecee",
+   "t_min": 80,
+   "estado": "Sólido (suspensión)",
+   "fus": 350,
+   "usos": "Leche de magnesia: antiácido y laxante.",
+   "peligro": 1,
+   "nota": "En agua fría casi no pasa nada; en agua caliente burbujea.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Mg"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "Mg(OH)2"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "H2O+Mg"
+  },
+  {
+   "ecuacion": "Mg + 2 HCl -> MgCl2 + H2",
+   "texto": "Mg + 2 HCl → MgCl₂ + H₂",
+   "reactivos": [
+    "Mg",
+    "HCl"
+   ],
+   "producto": "Cloruro de magnesio",
+   "formula": "MgCl2",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -462.5,
+   "anim": "burbujas",
+   "color": "#dfe8ec",
+   "final": "#cfe0e8",
+   "estado": "Solución",
+   "fus": 714,
+   "eb": 1412,
+   "usos": "Tofu (cuajo), suplemento de magnesio.",
+   "peligro": 1,
+   "aviso": "Libera hidrógeno inflamable y se calienta.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Mg"
+    ],
+    [
+     2,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "MgCl2"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "HCl+Mg"
+  },
+  {
+   "ecuacion": "Zn + 2 HCl -> ZnCl2 + H2",
+   "texto": "Zn + 2 HCl → ZnCl₂ + H₂",
+   "reactivos": [
+    "Zn",
+    "HCl"
+   ],
+   "producto": "Cloruro de cinc",
+   "formula": "ZnCl2",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -153.8,
+   "anim": "burbujas",
+   "color": "#dfe8ec",
+   "final": "#cfe0e8",
+   "estado": "Solución",
+   "fus": 290,
+   "eb": 732,
+   "usos": "Fundente para soldar con estaño.",
+   "peligro": 1,
+   "aviso": "Libera hidrógeno inflamable.",
+   "nota": "La forma clásica de hacer hidrógeno en el laboratorio.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Zn"
+    ],
+    [
+     2,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "ZnCl2"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "HCl+Zn"
+  },
+  {
+   "ecuacion": "Fe + 2 HCl -> FeCl2 + H2",
+   "texto": "Fe + 2 HCl → FeCl₂ + H₂",
+   "reactivos": [
+    "Fe",
+    "HCl"
+   ],
+   "producto": "Cloruro de hierro (II)",
+   "formula": "FeCl2",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -89,
+   "anim": "burbujas",
+   "color": "#9cc7a8",
+   "final": "#a8cdb0",
+   "estado": "Solución (verde pálido)",
+   "fus": 677,
+   "usos": "Tratamiento de aguas residuales.",
+   "peligro": 1,
+   "aviso": "Libera hidrógeno inflamable.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Fe"
+    ],
+    [
+     2,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "FeCl2"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "Fe+HCl"
+  },
+  {
+   "ecuacion": "2 Al + 6 HCl -> 2 AlCl3 + 3 H2",
+   "texto": "2 Al + 6 HCl → 2 AlCl₃ + 3 H₂",
+   "reactivos": [
+    "Al",
+    "HCl"
+   ],
+   "producto": "Cloruro de aluminio",
+   "formula": "AlCl3",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -1062.8,
+   "anim": "burbujas",
+   "color": "#dfe8ec",
+   "final": "#cfe0e8",
+   "estado": "Solución",
+   "fus": 192.4,
+   "usos": "Antitranspirantes, catalizador.",
+   "peligro": 1,
+   "aviso": "Arranca lento (por la capa de óxido) y después se acelera mucho.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Al"
+    ],
+    [
+     6,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "AlCl3"
+    ],
+    [
+     3,
+     "H2"
+    ]
+   ],
+   "id": "Al+HCl"
+  },
+  {
+   "ecuacion": "2 Na + 2 HCl -> 2 NaCl + H2",
+   "texto": "2 Na + 2 HCl → 2 NaCl + H₂",
+   "reactivos": [
+    "Na",
+    "HCl"
+   ],
+   "producto": "Cloruro de sodio",
+   "formula": "NaCl",
+   "tipo": "Desplazamiento (redox)",
+   "dh": -480.2,
+   "anim": "explosion",
+   "color": "#e8742a",
+   "final": "#dfe8ec",
+   "estado": "Solución",
+   "fus": 801,
+   "eb": 1465,
+   "usos": "Sal común disuelta.",
+   "peligro": 3,
+   "aviso": "Muchísimo más violento que con agua: puede explotar.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Na"
+    ],
+    [
+     2,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "NaCl"
+    ],
+    [
+     1,
+     "H2"
+    ]
+   ],
+   "id": "HCl+Na"
+  },
+  {
+   "ecuacion": "Fe + CuSO4 -> FeSO4 + Cu",
+   "texto": "Fe + CuSO₄ → FeSO₄ + Cu",
+   "reactivos": [
+    "Fe",
+    "CuSO4"
+   ],
+   "producto": "Cobre metálico (sobre el hierro)",
+   "formula": "Cu",
+   "tipo": "Desplazamiento simple (redox)",
+   "dh": -153.9,
+   "anim": "color",
+   "color": "#2f7fc0",
+   "final": "#7fae8e",
+   "estado": "Sólido",
+   "fus": 1085,
+   "eb": 2562,
+   "usos": "Así se recupera cobre de soluciones en minería (cementación).",
+   "peligro": 1,
+   "aviso": "El sulfato de cobre es tóxico para peces y para tragar.",
+   "nota": "Un clavo se cubre de cobre rojizo y la solución pasa de azul a verde.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Fe"
+    ],
+    [
+     1,
+     "CuSO4"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "FeSO4"
+    ],
+    [
+     1,
+     "Cu"
+    ]
+   ],
+   "id": "CuSO4+Fe"
+  },
+  {
+   "ecuacion": "Zn + CuSO4 -> ZnSO4 + Cu",
+   "texto": "Zn + CuSO₄ → ZnSO₄ + Cu",
+   "reactivos": [
+    "Zn",
+    "CuSO4"
+   ],
+   "producto": "Cobre metálico",
+   "formula": "Cu",
+   "tipo": "Desplazamiento simple (redox)",
+   "dh": -218.7,
+   "anim": "color",
+   "color": "#2f7fc0",
+   "final": "#e6ecee",
+   "estado": "Sólido",
+   "fus": 1085,
+   "eb": 2562,
+   "usos": "Es la base de la pila de Daniell.",
+   "peligro": 1,
+   "nota": "La solución pierde el azul: el cobre se deposita como un polvo marrón.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Zn"
+    ],
+    [
+     1,
+     "CuSO4"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "ZnSO4"
+    ],
+    [
+     1,
+     "Cu"
+    ]
+   ],
+   "id": "CuSO4+Zn"
+  },
+  {
+   "ecuacion": "Cu + 2 AgNO3 -> Cu(NO3)2 + 2 Ag",
+   "texto": "Cu + 2 AgNO₃ → Cu(NO₃)₂ + 2 Ag",
+   "reactivos": [
+    "Cu",
+    "AgNO3"
+   ],
+   "producto": "Plata metálica (árbol de plata)",
+   "formula": "Ag",
+   "tipo": "Desplazamiento simple (redox)",
+   "dh": -146.4,
+   "anim": "precipitado",
+   "color": "#c9ccd2",
+   "final": "#5d9ccc",
+   "estado": "Sólido",
+   "fus": 961.8,
+   "eb": 2162,
+   "usos": "Se usaba para platear espejos.",
+   "peligro": 2,
+   "aviso": "El nitrato de plata mancha y quema la piel.",
+   "nota": "Sobre el alambre de cobre crecen cristales de plata como ramitas, y el líquido se pone celeste.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "Cu"
+    ],
+    [
+     2,
+     "AgNO3"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "Cu(NO3)2"
+    ],
+    [
+     2,
+     "Ag"
+    ]
+   ],
+   "id": "AgNO3+Cu"
+  },
+  {
+   "ecuacion": "HCl + NaOH -> NaCl + H2O",
+   "texto": "HCl + NaOH → NaCl + H₂O",
+   "reactivos": [
+    "HCl",
+    "NaOH"
+   ],
+   "producto": "Cloruro de sodio (agua salada)",
+   "formula": "NaCl",
+   "tipo": "Neutralización (ácido-base)",
+   "dh": -57.3,
+   "anim": "color",
+   "color": "#c0392b",
+   "final": "#dfe8ec",
+   "estado": "Solución",
+   "fus": 801,
+   "eb": 1465,
+   "usos": "Así se neutralizan derrames de ácido o de base.",
+   "peligro": 2,
+   "aviso": "Ambos reactivos son corrosivos; la mezcla se calienta.",
+   "nota": "Con un indicador (fenolftaleína) el rosado desaparece justo al neutralizar.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "HCl"
+    ],
+    [
+     1,
+     "NaOH"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "NaCl"
+    ],
+    [
+     1,
+     "H2O"
+    ]
+   ],
+   "id": "HCl+NaOH"
+  },
+  {
+   "ecuacion": "AgNO3 + NaCl -> AgCl↓ + NaNO3",
+   "texto": "AgNO₃ + NaCl → AgCl↓ + NaNO₃",
+   "reactivos": [
+    "AgNO3",
+    "NaCl"
+   ],
+   "producto": "Cloruro de plata",
+   "formula": "AgCl",
+   "tipo": "Precipitación (doble desplazamiento)",
+   "dh": -65.5,
+   "anim": "precipitado",
+   "color": "#f4f4f2",
+   "final": "#dfe4e6",
+   "estado": "Sólido (precipitado blanco)",
+   "fus": 455,
+   "eb": 1547,
+   "usos": "Papel fotográfico antiguo: se oscurece con la luz.",
+   "peligro": 1,
+   "aviso": "El nitrato de plata mancha la piel.",
+   "nota": "Aparece al instante una nube blanca que se va al fondo.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "AgNO3"
+    ],
+    [
+     1,
+     "NaCl"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "AgCl"
+    ],
+    [
+     1,
+     "NaNO3"
+    ]
+   ],
+   "id": "AgNO3+NaCl"
+  },
+  {
+   "ecuacion": "NaHCO3 + CH3COOH -> CH3COONa + H2O + CO2↑",
+   "texto": "NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑",
+   "reactivos": [
+    "NaHCO3",
+    "CH3COOH"
+   ],
+   "producto": "Dióxido de carbono (espuma)",
+   "formula": "CO2",
+   "tipo": "Ácido-base (con gas)",
+   "dh": 4,
+   "anim": "espuma",
+   "color": "#f1ede4",
+   "final": "#e6dfd2",
+   "estado": "Gas",
+   "fus": -78.5,
+   "eb": -78.5,
+   "usos": "El volcán de la feria de ciencias; también cómo leuda la masa con polvo de hornear.",
+   "nota": "Absorbe un poquito de calor: el vaso se enfría.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "NaHCO3"
+    ],
+    [
+     1,
+     "CH3COOH"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CH3COONa"
+    ],
+    [
+     1,
+     "H2O"
+    ],
+    [
+     1,
+     "CO2"
+    ]
+   ],
+   "id": "CH3COOH+NaHCO3"
+  },
+  {
+   "ecuacion": "CaCO3 + 2 HCl -> CaCl2 + H2O + CO2↑",
+   "texto": "CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂↑",
+   "reactivos": [
+    "CaCO3",
+    "HCl"
+   ],
+   "producto": "Dióxido de carbono",
+   "formula": "CO2",
+   "tipo": "Ácido-base (con gas)",
+   "dh": -14.4,
+   "anim": "burbujas",
+   "color": "#ece6da",
+   "final": "#dfe8ec",
+   "estado": "Gas",
+   "fus": -78.5,
+   "eb": -78.5,
+   "usos": "Así se reconoce la caliza en geología: hace efervescencia con ácido.",
+   "peligro": 1,
+   "aviso": "El ácido clorhídrico es corrosivo.",
+   "nota": "La lluvia ácida gasta las estatuas de mármol igual.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "CaCO3"
+    ],
+    [
+     2,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CaCl2"
+    ],
+    [
+     1,
+     "H2O"
+    ],
+    [
+     1,
+     "CO2"
+    ]
+   ],
+   "id": "CaCO3+HCl"
+  },
+  {
+   "ecuacion": "2 H2O2 -> 2 H2O + O2↑",
+   "texto": "2 H₂O₂ → 2 H₂O + O₂↑",
+   "reactivos": [
+    "H2O2"
+   ],
+   "producto": "Oxígeno (espuma)",
+   "formula": "O2",
+   "tipo": "Descomposición (catalizada)",
+   "dh": -196,
+   "anim": "espuma",
+   "color": "#efe9f2",
+   "final": "#e8eef2",
+   "catalizador": "dióxido de manganeso o yoduro de potasio",
+   "estado": "Gas",
+   "fus": -218.8,
+   "eb": -183,
+   "usos": "Desinfectar heridas: la espuma es oxígeno que libera una enzima de la sangre.",
+   "peligro": 1,
+   "aviso": "Concentrada quema la piel; la espuma sale caliente.",
+   "nota": "Con detergente se hace la «pasta de dientes de elefante».",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "H2O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "H2O"
+    ],
+    [
+     1,
+     "O2"
+    ]
+   ],
+   "id": "H2O2"
+  },
+  {
+   "ecuacion": "CaCO3 -> CaO + CO2↑",
+   "texto": "CaCO₃ → CaO + CO₂↑",
+   "reactivos": [
+    "CaCO3"
+   ],
+   "producto": "Óxido de calcio (cal viva)",
+   "formula": "CaO",
+   "tipo": "Descomposición térmica",
+   "dh": 178.3,
+   "anim": "humo",
+   "color": "#8a8580",
+   "final": "#f0ede6",
+   "t_min": 840,
+   "estado": "Sólido",
+   "fus": 2613,
+   "eb": 2850,
+   "usos": "Hornos de cal: el primer paso para hacer cemento.",
+   "peligro": 1,
+   "nota": "Endotérmica: hay que darle calor todo el tiempo para que siga.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "CaCO3"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CaO"
+    ],
+    [
+     1,
+     "CO2"
+    ]
+   ],
+   "id": "CaCO3"
+  },
+  {
+   "ecuacion": "2 Mg + CO2 -> 2 MgO + C",
+   "texto": "2 Mg + CO₂ → 2 MgO + C",
+   "reactivos": [
+    "Mg",
+    "CO2"
+   ],
+   "producto": "Óxido de magnesio (con hollín)",
+   "formula": "MgO",
+   "tipo": "Redox",
+   "dh": -809.7,
+   "anim": "brillo",
+   "color": "#f4f1ff",
+   "final": "#cfcac4",
+   "t_min": 650,
+   "chispa": true,
+   "estado": "Sólido",
+   "fus": 2852,
+   "eb": 3600,
+   "usos": "Demuestra por qué el magnesio no se apaga con CO₂.",
+   "peligro": 2,
+   "aviso": "Luz enceguecedora; un matafuegos de CO₂ no lo apaga.",
+   "nota": "El magnesio sigue ardiendo dentro del dióxido de carbono y deja manchas negras de carbono.",
+   "reacciona": true,
+   "izq": [
+    [
+     2,
+     "Mg"
+    ],
+    [
+     1,
+     "CO2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "MgO"
+    ],
+    [
+     1,
+     "C"
+    ]
+   ],
+   "id": "CO2+Mg"
+  },
+  {
+   "texto": "NaCl (s) → Na⁺ (ac) + Cl⁻ (ac)",
+   "reactivos": [
+    "NaCl",
+    "H2O"
+   ],
+   "producto": "Agua salada",
+   "formula": "NaCl",
+   "tipo": "Disolución (cambio físico)",
+   "dh": 3.9,
+   "anim": "disolucion",
+   "color": "#f3f1ec",
+   "final": "#cfe1ec",
+   "estado": "Solución",
+   "usos": "Salmuera: conservar alimentos.",
+   "nota": "No es una reacción química: los iones se separan pero no se forma nada nuevo. Evaporando, vuelve la sal.",
+   "reacciona": true,
+   "id": "H2O+NaCl"
+  },
+  {
+   "reactivos": [
+    "Cu",
+    "HCl"
+   ],
+   "producto": "Sin reacción",
+   "tipo": "No reacciona",
+   "dh": null,
+   "anim": "nada",
+   "color": "#9a958e",
+   "estado": "Sólido",
+   "peligro": 1,
+   "nota": "El cobre es menos reactivo que el hidrógeno: el ácido clorhídrico solo no lo ataca.",
+   "reacciona": false,
+   "id": "Cu+HCl"
+  },
+  {
+   "reactivos": [
+    "Au",
+    "HCl"
+   ],
+   "producto": "Sin reacción",
+   "tipo": "No reacciona",
+   "dh": null,
+   "anim": "nada",
+   "color": "#9a958e",
+   "estado": "Sólido",
+   "nota": "El oro no se disuelve en casi ningún ácido: por eso los objetos de oro duran milenios.",
+   "reacciona": false,
+   "id": "Au+HCl"
+  },
+  {
+   "reactivos": [
+    "Au",
+    "O"
+   ],
+   "producto": "Sin reacción",
+   "tipo": "No reacciona",
+   "dh": null,
+   "anim": "nada",
+   "color": "#9a958e",
+   "estado": "Sólido",
+   "nota": "El oro no se oxida: las monedas de oro hundidas salen brillando.",
+   "reacciona": false,
+   "id": "Au+O"
+  }
+ ]
+}

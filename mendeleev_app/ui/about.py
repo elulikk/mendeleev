@@ -70,7 +70,7 @@ class AboutDialog(QDialog):
             f"<p style='text-align:center'>Hecho por <b>{STUDIO}</b><br>"
             f"<span style='color:{t.text_muted}'>{PLACE}</span></p>"
             "<p><b>Qué es:</b> una tabla periódica para explorar los 118 elementos: propiedades, "
-            "temperatura, comparaciones, vista 3D y exportación a PDF/PNG. Reemplaza a la planilla "
+            "temperatura, comparaciones, vista 3D, un laboratorio de reacciones y exportación a PDF/PNG. Reemplaza a la planilla "
             "<i>Elementulik</i>.</p>"
             "<p><b>Créditos</b><br>"
             "· Datos: librería <i>mendeleev</i> (Python) y la planilla Elementulik.<br>"

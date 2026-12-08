@@ -25,6 +25,9 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 - **Tema oscuro**: los íconos a pluma y los botones de papel están pensados para el pergamino; revisar cómo se ven en Oscuro/Claro o usar ahí los glifos.
 - ✅ *(hecho: tile de 1024 con la imagen entera)* **Textura del fondo**: la costura ya casi no se nota; si molesta, usar un tile más grande (1024).
 
+## Funciones nuevas
+- **Laboratorio**: un lugar para mezclar elementos y ver sus reacciones (producto, ecuación, animación). Pasado a `ROADMAP.md` → «Laboratorio (idea)».
+
 ## Imágenes por generar (Seedream 5.5, 1:1 salvo que diga otra cosa)
 Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_assets.py` (hay que sumar el corte).
 
@@ -41,6 +44,7 @@ Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_ass
 - El papel del pergamino se reescala en cada cuadro de la animación de apertura: cachear una versión ya escalada al ancho.
 
 ## Hecho
+- 2026-12-08 — Laboratorio (Ctrl+L): estante, matraz animado, condiciones, ficha con estequiometría, cuaderno y arrastre desde la tabla. Catálogo curado de 56 reacciones en `tools/build_reactions.py` (valida que todas estén balanceadas) y estimación por reglas para el resto. Por qué: era la idea grande pendiente del roadmap. Se hizo en una ventana aparte (no flotante sobre la tabla) para poder arrastrar casillas hacia ella.
 - 2026-12-08 — Pergamino emparejado (proporciones de la imagen), lacre con ✕ visible y pergamino movible desde las varas. Por qué: las piezas no calzaban y el sello no se leía como «cerrar».
 - 2026-12-08 — Arreglado el parpadeo al abrir el 3D: la ventana principal era padre del visor OpenGL y Qt la recreaba. Ahora el visor no tiene padre, pero sí la principal como dueña (se mantiene delante). Se descartó preparar la principal para OpenGL al arrancar porque sumaba ~400 ms.
 - 2026-12-08 — Cinta colapsada por defecto, con despliegue encima de la tabla y botón para fijarla. Por qué: la tabla se lee mejor casi a pantalla completa. Hecho solo en `ribbon.py` para no pisar cambios de otra sesión en `window.py`.

@@ -37,7 +37,8 @@ class RibbonGroup(QWidget):
 
 # glifos que tienen ícono dibujado a pluma (imágenes del tema pergamino)
 GLYPH_ICONS = {"⌕": "icono_lupa.png", "🧊": "icono_atomo.png", "🖨": "icono_pluma.png", "▤": "icono_rollo.png",
-               "☀": "icono_sol.png", "☾": "icono_luna.png", "📜": "icono_rollo.png"}
+               "☀": "icono_sol.png", "☾": "icono_luna.png", "📜": "icono_rollo.png",
+               "⚗": "icono_matraz.png"}
 
 
 def big_button(glyph: str, text: str, tip: str = "", *, accent: bool = False) -> QToolButton:

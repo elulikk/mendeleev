@@ -22,6 +22,19 @@
 - [ ] Íconos a pluma para Copiar texto/imagen y Comparar: faltan dibujos que encajen (cámara o marco para «imagen», balanza para «comparar», hoja con texto para «copiar texto»).
 - [x] El ícono del átomo pierde contraste sobre el botón rojo «Ver en 3D»: versión clara.
 
+### Laboratorio (idea)
+
+Una mesa de laboratorio donde elegís elementos (o compuestos), los mezclás y ves qué reacción pasa.
+
+- [x] **Mesa de mezcla**: arrastrar elementos desde la tabla (o buscarlos en el estante del laboratorio) a un recipiente; elegir cantidades y condiciones (temperatura, presión, catalizador, chispa). Hasta 4 reactivos.
+- [x] **Motor de reacciones**: decir si reaccionan, el producto, la ecuación balanceada y el tipo (síntesis, combustión, redox, ácido-base…), con energía/entalpía cuando se sepa. Arrancar con un catálogo curado de reacciones conocidas en un JSON propio (generado por `tools/`, como `elements.json`) y, para lo que no esté, una predicción simple por valencias/electronegatividad marcada como «estimada».
+- [x] **Animación de la reacción**: burbujas, cambio de color, llama, precipitado o explosión según el caso; sin amarillo (llamas en naranja/ámbar oscuro).
+- [x] **Ficha del resultado** en pergamino: producto, fórmula, estado a esa temperatura, usos y avisos de peligro (las mezclas peligrosas se muestran con advertencia, nunca como receta).
+- [x] **Historial / cuaderno** de experimentos guardado entre sesiones.
+- [ ] Más reacciones en el catálogo (`tools/build_reactions.py`): combustión de compuestos orgánicos (metano, alcohol), más precipitados de colores (yoduro de plomo es amarillo: no va; hidróxido de cobre celeste, sulfuro de cobre negro), electrólisis.
+- [ ] Mezclas de más de dos reactivos fuera del catálogo (hoy solo se estiman pares).
+- [ ] A futuro: ver las moléculas del producto en el visor 3D.
+
 ### Actualizaciones automáticas estilo ERIK
 
 Que la app avise sola cuando hay versión nueva y se actualice sin cortar el uso, como ERIK. Si algo falla, queda como estaba.
