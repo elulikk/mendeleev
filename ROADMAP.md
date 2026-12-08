@@ -14,7 +14,7 @@
 - [x] Rendimiento del papel: medido, 1,8 ms por cuadro de la animación (sobra margen); no hace falta WebP ni más caché.
 - [x] **Cinta colapsada por defecto**: arrancar con la cinta cerrada (solo las pestañas) para ver la tabla casi a pantalla completa; clic en una pestaña la despliega encima. Guardar la preferencia.
 - [x] 🐛 **La ventana parpadea al abrir el visor 3D la primera vez**: se cierra unos segundos y vuelve. Sospecha: es el primer `QOpenGLWidget`/`QQuickWidget` que se suma a una ventana ya visible, y Qt recrea la ventana nativa. Probar con un widget OpenGL invisible creado antes de `show()`, o con el visor en una ventana propia.
-- [ ] Ícono de la app pintado (pergamino con lacre): falta generar la imagen (prompt 10).
+- [ ] Ícono de la app pintado (pergamino con lacre): falta generar la imagen (prompt en `MEJORAS.md` → «Imágenes por generar»).
 - [x] **Marco ornamental** en la hoja exportada (opción del diseño + preset «Pergamino»). El diálogo de exportar sigue oscuro: es una herramienta y el marco ahí no suma.
 - [x] Animar la apertura y el cierre con el **pergamino enrollado** (`assets/pergamino/enrollado.png`).
 - [x] Hover y apretado de los botones de papel con imágenes propias (hoy cambia el color del texto).

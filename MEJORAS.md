@@ -25,6 +25,14 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 - **Tema oscuro**: los íconos a pluma y los botones de papel están pensados para el pergamino; revisar cómo se ven en Oscuro/Claro o usar ahí los glifos.
 - **Textura del fondo**: la costura ya casi no se nota; si molesta, usar un tile más grande (1024).
 
+## Imágenes por generar (Seedream 5.5, 1:1 salvo que diga otra cosa)
+Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_assets.py` (hay que sumar el corte).
+
+- **`iconos2.png` — hoja de 4 íconos para Copiar texto, Copiar imagen, Comparar y la app** (formato 2:1):
+  > Hoja de cuatro íconos dibujados a pluma y tinta sepia oscura sobre fondo blanco puro, en una fila, bien separados y del mismo tamaño, estilo grabado antiguo de tratado de alquimia del siglo XVIII, trazo fino con sombreado de líneas cruzadas, sin color, sin texto, sin marco. De izquierda a derecha: 1) una hoja de pergamino con renglones escritos y una pluma apoyada en diagonal; 2) un pequeño cuadro con marco ornamentado que contiene un paisaje simple; 3) una balanza de platillos antigua, equilibrada, con un platillo en cada lado; 4) un frasco redondo de laboratorio con un átomo estilizado dentro. Cada ícono centrado en su cuarto, sin sombras proyectadas, contornos limpios, alto contraste.
+- **`icono_app.png` — ícono de Mendeleev para la barra de tareas y el escritorio**:
+  > Ícono de aplicación cuadrado con esquinas redondeadas: un pergamino enrollado de papel envejecido color crema, atado con un cordel y cerrado con un sello de lacre rojo oscuro que lleva grabado un átomo con tres órbitas; detrás, una tabla periódica apenas sugerida en tinta sepia. Ilustración detallada estilo grabado antiguo coloreado a mano, luz cálida suave, fondo marrón oscuro liso, sin texto, legible en tamaño chico, composición centrada que ocupa casi todo el cuadro. Sin amarillo.
+
 ## Errores
 - **Parpadeo al abrir el visor 3D la primera vez**: la ventana principal se cierra unos segundos y vuelve. Probable causa: el primer widget OpenGL que se agrega a una ventana ya visible obliga a Qt a recrear la ventana nativa. Solución a probar: crear un `QOpenGLWidget` oculto antes del primer `show()`, o abrir el visor en una ventana aparte.
 
