@@ -330,7 +330,14 @@ def stylesheet(t: Theme) -> str:
                      f"border-image: url({asset_path('boton_hover.png')}) 22 22 22 22 stretch; }}\n"
                      f"QToolButton#RibbonBig:pressed, QToolButton#RibbonBig:checked {{ color: {t.accent}; "
                      f"border-image: url({asset_path('boton_apretado.png')}) 22 22 22 22 stretch; "
-                     f"padding-top: 8px; padding-bottom: 4px; }}\n")
+                     f"padding-top: 8px; padding-bottom: 4px; }}\n"
+                     # los presets de temperatura: el mismo papel en chico
+                     f"QPushButton#TempPreset {{ border-image: url({btn}) 22 22 22 22 stretch; border-width: 4px; "
+                     f"background: transparent; border-radius: 0; padding: 1px 6px; color: {t.text}; }}\n"
+                     f"QPushButton#TempPreset:hover {{ color: {t.accent}; "
+                     f"border-image: url({asset_path('boton_hover.png')}) 22 22 22 22 stretch; }}\n"
+                     f"QPushButton#TempPreset:pressed {{ color: {t.accent}; "
+                     f"border-image: url({asset_path('boton_apretado.png')}) 22 22 22 22 stretch; }}\n")
     if t.paper and not asset("marco.png").isNull():
         # la búsqueda Ctrl+K va enmarcada con la filigrana a pluma
         paper_btn += (f"QFrame#PaletteFrame {{ border-image: url({asset_path('marco.png')}) 64 64 64 64 stretch; "
