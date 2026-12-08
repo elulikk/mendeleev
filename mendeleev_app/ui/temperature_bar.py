@@ -68,7 +68,10 @@ class TemperatureBar(QWidget):
         self.spin.setGroupSeparatorShown(True)
         self.spin.setDecimals(0)
         self.spin.setAlignment(Qt.AlignRight)
-        self.spin.setMinimumWidth(125)
+        # sin flechitas: con estilo propio quedaban como cajas vacías; rueda y ↑↓ siguen andando
+        self.spin.setButtonSymbols(QDoubleSpinBox.NoButtons)
+        self.spin.setToolTip("Escribí una temperatura, o usá la rueda del mouse / ↑ ↓")
+        self.spin.setMinimumWidth(110)
         self.spin.setKeyboardTracking(False)
         self.spin.valueChanged.connect(self._on_spin)
         lay.addWidget(self.spin)
