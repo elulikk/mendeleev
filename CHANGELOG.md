@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### ✨ Agregado
 - 🃏 La tarjeta del elemento arranca con todas las propiedades («Completo») en vez del preset «Básico».
+- 🧮 Casilla de la tabla con varios datos: en la barra, «En la casilla» abre un selector con checkboxes (mismo estilo que el de la tarjeta, con presets «Automático», «Esencial» y «Ficha»). La casilla se agranda en alto según la cantidad de datos, sin achicar la tabla más de un 20 %; si no entran, las líneas se achican. La capa estática sigue cacheada (hover sin recalcular). La elección se guarda en las preferencias y la anterior de un solo dato se migra sola.
+- 🧾 Casilla del exportador con hasta 60 líneas de datos (cualquier propiedad, con o sin unidad y con etiqueta «Dens.: 7,874 g/cm³»), tamaño de letra por línea, modo «tamaño automático» que reparte el alto de la casilla y modo «ajustar texto» que achica en vez de recortar. Lista reordenable (arrastrar, ▲▼, agregar por grupo o de a una, quitar) y rellenos rápidos «Solo lo esencial», «Básico» y «Ficha completa». Nuevo diseño incluido «Ficha completa · A3» con su ejemplo en `capturas/export/`. Los diseños `.json` viejos abren igual.
 - 🧪 Proyecto base en Python 3.13 + PySide6, con venv y estructura `core/`, `ui/` y `export/`.
 - 📐 Contrato de datos (`core/schema.py`): más de 60 propiedades agrupadas, con unidades y etiquetas en español.
 - 🗃️ Dataset inicial de los 118 elementos, generado con la librería `mendeleev` y los nombres en español de la planilla.
@@ -34,6 +36,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 1️⃣ Instancia única: si ya está abierta, abrirla otra vez trae al frente la ventana existente.
 - 📦 `tools/build_exe.py`: arma `Mendeleev.exe` con PyInstaller (sin consola, ~60 MB, arranca en ~0,7 s) con ícono y datos de versión, para que el Administrador de tareas muestre «Mendeleev» y no «Python».
 - 💻 `tools/instalar.py` y `tools/desinstalar.py`: instalación por usuario en `%LOCALAPPDATA%\Programs\Mendeleev`, accesos directos en el Escritorio y el Menú Inicio (con el AUMID de la app) y entrada en «Aplicaciones instaladas».
+- 🌡️ Modo **Temperatura** (Ctrl+3): un slider de 0 a 6.500 K (o °C, con valor exacto editable) y la tabla se repinta en vivo con el estado de cada elemento —sólido, líquido, gas o sin dato— con el conteo de cada uno. Referencias rápidas (cero absoluto, nitrógeno líquido, ambiente, agua hierve, funde el hierro, superficie solar), clic en la leyenda para resaltar un estado y, a la derecha, qué le pasa al elemento elegido. Solo se redibuja la tabla cuando algún elemento cambia de estado. Lógica en `core/temperature.py`.
 
 ### 🔧 Cambiado
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.

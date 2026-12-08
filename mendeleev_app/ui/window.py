@@ -2,7 +2,7 @@
 barra de herramientas, tabla periódica y panel de tarjeta / comparación."""
 from __future__ import annotations
 
-from PySide6.QtCore import QByteArray, QEvent, QPointF, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QByteArray, QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QSplitter, QStackedWidget,
@@ -10,14 +10,22 @@ from PySide6.QtWidgets import (
 )
 
 from ..core import repository as repo
-from ..core.schema import PROPERTIES, Kind
+from ..core.schema import PROP_BY_KEY, PROPERTIES, Kind
 from . import settings as st
 from . import theme as th
 from .compare import MAX_COMPARE, CompareView
-from .element_card import ElementCard
+from .element_card import ElementCard, PropertySelector
 from .logo import paint_logo
 from .periodic_table import PeriodicTable
 from .search import SearchPalette
+from .temperature_bar import TemperatureBar
+
+CELL_PRESETS: dict[str, tuple[str, ...]] = {
+    "Automático": ("auto",),
+    "Esencial": ("atomic_weight", "electronegativity"),
+    "Ficha": ("atomic_weight", "electron_config", "electronegativity", "phase", "density",
+              "melting_point", "boiling_point"),
+}
 
 GRIP = 6  # px del borde para redimensionar
 
@@ -128,6 +136,9 @@ class MainWindow(QWidget):
         self.titlebar = TitleBar(self)
         root.addWidget(self.titlebar)
         root.addWidget(self._build_toolbar())
+        self.temp_bar = TemperatureBar()
+        self.temp_bar.hide()
+        root.addWidget(self.temp_bar)
 
         self.table = PeriodicTable()
         self.card = ElementCard()
@@ -172,6 +183,7 @@ class MainWindow(QWidget):
         self.compare.closed.connect(self.clear_compare)
         self.compare.removeRequested.connect(self._toggle_compare)
         self.palette.chosen.connect(self._jump_to)
+        self.temp_bar.changed.connect(self._on_temperature)
         th.manager().changed.connect(self._on_theme)
 
         for seq in ("Ctrl+K", "Ctrl+F"):
@@ -181,6 +193,7 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("Ctrl+T"), self, activated=self.toggle_theme)
         QShortcut(QKeySequence("Ctrl+1"), self, activated=lambda: self.set_mode("category"))
         QShortcut(QKeySequence("Ctrl+2"), self, activated=lambda: self.set_mode("heat"))
+        QShortcut(QKeySequence("Ctrl+3"), self, activated=lambda: self.set_mode("temp"))
         QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
         QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
         copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
@@ -204,18 +217,22 @@ class MainWindow(QWidget):
         self.btn_cat = QPushButton("Categorías")
         self.btn_cat.setObjectName("SegLeft")
         self.btn_heat = QPushButton("Mapa de calor")
-        self.btn_heat.setObjectName("SegRight")
+        self.btn_heat.setObjectName("Segment")
+        self.btn_temp = QPushButton("Temperatura")
+        self.btn_temp.setObjectName("SegRight")
         self.btn_cat.setToolTip("Colorear por categoría química (Ctrl+1)")
         self.btn_heat.setToolTip("Colorear según una propiedad numérica (Ctrl+2)")
+        self.btn_temp.setToolTip("Ver el estado de cada elemento a una temperatura que elegís (Ctrl+3)")
         seg = QHBoxLayout()
         seg.setSpacing(0)
-        for b in (self.btn_cat, self.btn_heat):
+        for b in (self.btn_cat, self.btn_heat, self.btn_temp):
             b.setCheckable(True)
             self.mode_group.addButton(b)
             seg.addWidget(b)
         lay.addLayout(seg)
         self.btn_cat.clicked.connect(lambda: self.set_mode("category"))
         self.btn_heat.clicked.connect(lambda: self.set_mode("heat"))
+        self.btn_temp.clicked.connect(lambda: self.set_mode("temp"))
 
         self.heat_combo = QComboBox()
         self.heat_combo.setMinimumWidth(230)
@@ -233,18 +250,11 @@ class MainWindow(QWidget):
         lbl = QLabel("En la casilla:")
         lbl.setObjectName("Muted")
         lay.addWidget(lbl)
-        self.value_combo = QComboBox()
-        self.value_combo.setMinimumWidth(170)
-        self.value_combo.setMaxVisibleItems(20)
-        self.value_combo.addItem("Automático", "auto")
-        self.value_combo.addItem("Nada", "none")
-        for p in PROPERTIES:
-            if p.key in ("z", "symbol", "name") or p.kind is Kind.LIST:
-                continue
-            self.value_combo.addItem(p.label, p.key)
-        self.value_combo.setToolTip("Qué dato se ve abajo de cada casilla")
-        self.value_combo.currentIndexChanged.connect(self._on_value_key)
-        lay.addWidget(self.value_combo)
+        self.cell_btn = QPushButton()
+        self.cell_btn.setMinimumWidth(190)
+        self.cell_btn.setToolTip("Qué datos se ven en cada casilla: elegí los que quieras, la casilla se agranda sola")
+        self.cell_btn.clicked.connect(self._open_cell_selector)
+        lay.addWidget(self.cell_btn)
 
         lay.addStretch(1)
         self.search_btn = QPushButton("⌕   Buscar elemento…        Ctrl+K")
@@ -278,12 +288,12 @@ class MainWindow(QWidget):
         self.log_check.setChecked(log)
         self.log_check.blockSignals(False)
         self.table.set_heat_key(key, log)
-        vk = st.get_str("table/cell_value", "auto")
-        vi = max(0, self.value_combo.findData(vk))
-        self.value_combo.blockSignals(True)
-        self.value_combo.setCurrentIndex(vi)
-        self.value_combo.blockSignals(False)
-        self.table.set_value_key(self.value_combo.currentData())
+        saved = st.get_list("table/cell_keys")
+        if saved is None:   # versión anterior: un solo dato
+            saved = [st.get_str("table/cell_value", "auto")]
+        self._set_cell_keys(saved, save=False)
+        self.temp_bar.set_unit(st.get_str("table/temp_unit", "C"))
+        self.temp_bar.set_kelvin(float(st.get_str("table/temp_k", "298.15") or 298.15))
         self.set_mode(st.get_str("table/mode", "category"), save=False)
 
         z = st.get_int("element/last", 26)
@@ -291,6 +301,7 @@ class MainWindow(QWidget):
             z = 26
         self.table.select(z, emit=False)
         self.card.set_element(repo.by_z(z))
+        self.temp_bar.set_element(z)
 
         geo = st.store().value("window/geometry")
         if isinstance(geo, QByteArray) and not geo.isEmpty():
@@ -313,16 +324,21 @@ class MainWindow(QWidget):
             s.setValue("window/geometry", self.saveGeometry())
         s.setValue("window/splitter", self.splitter.saveState())
         s.setValue("element/last", self.table.selected())
+        s.setValue("table/temp_k", str(self.temp_bar.kelvin()))
+        s.setValue("table/temp_unit", self.temp_bar.unit_code())
         super().closeEvent(ev)
 
     # ------------------------------------------------------------- modos
     def set_mode(self, mode: str, save: bool = True) -> None:
-        if mode not in ("category", "heat"):
+        if mode not in ("category", "heat", "temp"):
             mode = "category"
-        (self.btn_cat if mode == "category" else self.btn_heat).setChecked(True)
+        {"category": self.btn_cat, "heat": self.btn_heat, "temp": self.btn_temp}[mode].setChecked(True)
         heat = mode == "heat"
         self.heat_combo.setVisible(heat)
         self.log_check.setVisible(heat)
+        self.temp_bar.setVisible(mode == "temp")
+        if mode == "temp":
+            self.table.set_temperature(self.temp_bar.kelvin())
         self.table.set_mode(mode)
         if save:
             st.put("table/mode", mode)
@@ -338,14 +354,39 @@ class MainWindow(QWidget):
         if self.table.mode() != "heat":
             self.set_mode("heat")
 
+    def _on_temperature(self, k: float) -> None:
+        self.table.set_temperature(k)
+
     def _on_log(self, on: bool) -> None:
         st.put(f"table/log/{self.heat_combo.currentData()}", on)
         self.table.set_log(on)
 
-    def _on_value_key(self, _i: int) -> None:
-        key = self.value_combo.currentData()
-        st.put("table/cell_value", key)
-        self.table.set_value_key(key)
+    def _set_cell_keys(self, keys, save: bool = True) -> None:
+        keys = [k for k in keys if k == "auto" or k in PROP_BY_KEY]
+        keys = [k for k in dict.fromkeys(keys) if k != "none"]
+        if save:
+            st.put_list("table/cell_keys", keys or ["none"])
+        self.table.set_cell_keys(keys)
+        names = ["Automático" if k == "auto" else PROP_BY_KEY[k].short for k in keys]
+        if not names:
+            text = "Nada"
+        elif len(names) <= 2:
+            text = ", ".join(names)
+        else:
+            text = f"{names[0]} y {len(names) - 1} más"
+        self.cell_btn.setText(f"{text}  ▾")
+        self._cell_keys = keys
+
+    def _open_cell_selector(self) -> None:
+        pop = PropertySelector(self._cell_keys, self, title="Datos en la casilla", presets=CELL_PRESETS,
+                               hint="Se guarda solo. Con muchos datos la casilla se agranda; impresa (Exportar) entran todos.")
+        pop.changed.connect(self._set_cell_keys)
+        pos = self.cell_btn.mapToGlobal(QPoint(0, self.cell_btn.height() + 4))
+        screen = self.screen().availableGeometry()
+        pos.setX(min(pos.x(), screen.right() - pop.width() - 4))
+        pos.setY(min(pos.y(), screen.bottom() - pop.height() - 4))
+        pop.move(pos)
+        pop.show()
 
     # -------------------------------------------------------------- tema
     def toggle_theme(self) -> None:
@@ -370,6 +411,7 @@ class MainWindow(QWidget):
     def _on_select(self, z: int) -> None:
         self.card.set_element(repo.by_z(z))
         st.put("element/last", z)
+        self.temp_bar.set_element(z)
         if self._compare:
             self.clear_compare()
 
