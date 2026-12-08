@@ -39,12 +39,13 @@ EXCLUDE_MODULES = [
     "ssl", "_ssl", "_hashlib", "bz2", "_bz2", "lzma", "_lzma",
     # pywin32 (solo lo usa el instalador)
     "win32com", "pythoncom", "pywintypes", "win32api",
-    # módulos Qt no usados (QtCore, QtGui, QtWidgets, QtNetwork y QtSvg sí)
+    # módulos Qt no usados (QtCore, QtGui, QtWidgets, QtNetwork, QtSvg y QtOpenGL/QtOpenGLWidgets
+    # —vista 3D— sí)
     "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuickWidgets", "PySide6.QtQuick3D",
     "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebChannel",
     "PySide6.QtMultimedia", "PySide6.QtMultimediaWidgets", "PySide6.QtCharts",
     "PySide6.QtDataVisualization", "PySide6.QtGraphs", "PySide6.Qt3DCore", "PySide6.QtPdf",
-    "PySide6.QtPdfWidgets", "PySide6.QtOpenGL", "PySide6.QtOpenGLWidgets", "PySide6.QtSql",
+    "PySide6.QtPdfWidgets", "PySide6.QtSql",
     "PySide6.QtTest", "PySide6.QtDesigner", "PySide6.QtHelp", "PySide6.QtBluetooth",
     "PySide6.QtPositioning", "PySide6.QtLocation", "PySide6.QtSensors", "PySide6.QtSerialPort",
     "PySide6.QtTextToSpeech", "PySide6.QtXml", "PySide6.QtDBus", "PySide6.QtConcurrent",
@@ -56,7 +57,7 @@ PRUNE = [
     "translations",                      # traducciones de Qt (la UI es propia, en español)
     "opengl32sw.dll",                    # OpenGL por software (~20 MB): pintamos con QPainter
     "Qt6Pdf.dll", "Qt6Qml.dll", "Qt6QmlModels.dll", "Qt6QmlMeta.dll", "Qt6QmlWorkerScript.dll",
-    "Qt6Quick.dll", "Qt6OpenGL.dll", "Qt6VirtualKeyboard.dll",
+    "Qt6Quick.dll", "Qt6VirtualKeyboard.dll",
     "plugins/imageformats/qpdf.dll", "plugins/imageformats/qtiff.dll", "plugins/imageformats/qwebp.dll",
     "plugins/imageformats/qtga.dll", "plugins/imageformats/qwbmp.dll", "plugins/imageformats/qicns.dll",
     "plugins/imageformats/qgif.dll", "plugins/imageformats/qjpeg.dll",

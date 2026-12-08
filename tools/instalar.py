@@ -3,6 +3,7 @@
     .venv/Scripts/python tools/instalar.py              construye y instala
     .venv/Scripts/python tools/instalar.py --sin-build  instala el dist/ ya construido
     .venv/Scripts/python tools/instalar.py --sin-escritorio
+    .venv/Scripts/python tools/instalar.py --dev        accesos al código de este clon (sin compilar)
 
 Qué hace:
   1. Construye dist/Mendeleev con tools/build_exe.py.
@@ -13,6 +14,9 @@ Qué hace:
      ícono y con System.AppUserModel.ID = AUMID de la app, para que anclar a la barra de
      tareas y la agrupación de ventanas funcionen bien.
   5. Registra la desinstalación en "Aplicaciones instaladas" de Windows (HKCU).
+
+Con --dev no construye ni copia nada: los accesos abren `main.py` de este clon con el
+`pythonw.exe` del .venv (sin consola), así cada commit o pull se ve sin recompilar.
 """
 from __future__ import annotations
 
@@ -109,7 +113,8 @@ def copy_app(src: Path) -> None:
 
 
 # ----------------------------------------------------------------- accesos directos
-def create_shortcut(lnk: Path, exe: Path) -> None:
+def create_shortcut(lnk: Path, exe: Path, args: str = "", workdir: Path | None = None,
+                    icon: Path | None = None) -> None:
     import pythoncom
     from win32com.propsys import propsys, pscon
     from win32com.shell import shell
@@ -117,8 +122,9 @@ def create_shortcut(lnk: Path, exe: Path) -> None:
     link = pythoncom.CoCreateInstance(shell.CLSID_ShellLink, None, pythoncom.CLSCTX_INPROC_SERVER,
                                       shell.IID_IShellLink)
     link.SetPath(str(exe))
-    link.SetWorkingDirectory(str(exe.parent))
-    link.SetIconLocation(str(exe), 0)
+    link.SetArguments(args)
+    link.SetWorkingDirectory(str(workdir or exe.parent))
+    link.SetIconLocation(str(icon or exe), 0)
     link.SetDescription(DESCRIPTION)
     store = link.QueryInterface(propsys.IID_IPropertyStore)
     store.SetValue(pscon.PKEY_AppUserModel_ID, propsys.PROPVARIANTType(AUMID, pythoncom.VT_LPWSTR))
@@ -173,12 +179,35 @@ def refresh_shell() -> None:
 
 
 # ---------------------------------------------------------------------------- main
+def install_dev(sin_escritorio: bool) -> int:
+    pyw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+    if not pyw.exists():
+        print(f"No encontré {pyw}. Creá el venv primero (ver README).")
+        return 1
+    icon = ROOT / "mendeleev_app" / "assets" / "mendeleev.ico"
+    links = shortcut_paths()
+    if sin_escritorio:
+        links = links[1:]
+    for lnk in links:
+        create_shortcut(lnk, pyw, args=f'"{ROOT / "main.py"}"', workdir=ROOT, icon=icon)
+    refresh_shell()
+    print(f"\nAccesos de desarrollo: abren {ROOT / 'main.py'} (sin compilar)")
+    for lnk in links:
+        info = read_shortcut(lnk)
+        print(f"  acceso directo: {lnk}\n    → {info['destino']} | AUMID {info['aumid']}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Instala Mendeleev para este usuario.")
     ap.add_argument("--sin-build", action="store_true", help="usar el dist/ ya construido")
     ap.add_argument("--sin-escritorio", action="store_true", help="no crear acceso en el Escritorio")
+    ap.add_argument("--dev", action="store_true",
+                    help="accesos directos al código de este clon (pythonw main.py), sin compilar")
     args = ap.parse_args()
 
+    if args.dev:
+        return install_dev(args.sin_escritorio)
     if args.sin_build:
         from build_exe import APP_DIR
     else:

@@ -46,6 +46,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- 🖥️ `tools/instalar.py --dev`: accesos directos del Escritorio y del Menú Inicio al código del clon (sin compilar), para ver cada cambio al abrir.
 - 🔀 Ramas integradas en `main`: Temperatura, vista 3D y ribbon conviven con las casillas de varios datos («En la casilla ▾» ahora vive en la pestaña Vista del ribbon). Se quedó la versión de casillas con selector multi y casilla que se adapta.
 - 🇦🇷 Todo el dataset en español: nombres según la RAE (Flúor, Criptón, Yodo, Teneso, Oganesón…), estructuras cristalinas, descubridores, lugares y origen del nombre.
 - 🏷️ Categorías: del Mt al Og pasan a "Propiedades desconocidas"; Lu y Lr quedan como lantánido y actínido.
@@ -53,5 +54,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🔧 Las preferencias pasan a `HKCU\Software\Tiniebla\Mendeleev` (se migran solas desde la ubicación anterior) y todo el código usa la misma identidad de QSettings.
 
 ### 🐛 Corregido
+- 🧊 El exe incluye Qt OpenGL: antes lo dejaba afuera y la vista 3D no abría en la versión instalada.
 - 🧹 Se descartan valores incoherentes de la planilla: columnas corridas del Og, Curie en elementos no magnéticos, susceptibilidades en unidades desconocidas, durezas Brinell erróneas (Au, Ag, Pd), conductividad metálica del fósforo y superconductividad del Gd.
 - 🔬 Configuración electrónica con el "1" explícito ("4s1"), primera energía de ionización correcta en Mt y Ds, y sin isótopos "estables" falsos (no ligados) de la librería `mendeleev`.

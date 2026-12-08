@@ -30,6 +30,8 @@ en el **Menú Inicio**. No pide permisos de administrador. Aparece en «Aplicaci
   mezclarse con `python.exe` ni con otras apps Python. Se puede anclar a la barra.
 - Si ya está abierta, abrirla de nuevo trae al frente la ventana existente.
 - `--sin-build` instala el `dist/` ya construido; `--sin-escritorio` no crea el acceso del Escritorio.
+- `--dev` no compila nada: los accesos abren `main.py` de este clon con el `pythonw` del `.venv`, así
+  cada commit o `git pull` se ve al abrir, sin recompilar. Es el modo para la PC donde se desarrolla.
 
 Para quitarla:
 
