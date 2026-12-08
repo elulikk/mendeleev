@@ -326,8 +326,10 @@ def stylesheet(t: Theme) -> str:
         btn = asset_path("boton.png")
         paper_btn = (f"QToolButton#RibbonBig {{ border-image: url({btn}) 22 22 22 22 stretch; border-width: 7px; "
                      f"background: transparent; border-radius: 0; }}\n"
-                     f"QToolButton#RibbonBig:hover {{ color: {t.accent}; }}\n"
+                     f"QToolButton#RibbonBig:hover {{ color: {t.accent}; "
+                     f"border-image: url({asset_path('boton_hover.png')}) 22 22 22 22 stretch; }}\n"
                      f"QToolButton#RibbonBig:pressed, QToolButton#RibbonBig:checked {{ color: {t.accent}; "
+                     f"border-image: url({asset_path('boton_apretado.png')}) 22 22 22 22 stretch; "
                      f"padding-top: 8px; padding-bottom: 4px; }}\n")
     return f"""
 * {{ outline: none; }}

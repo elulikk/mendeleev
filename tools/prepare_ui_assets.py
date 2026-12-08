@@ -92,6 +92,22 @@ def icons() -> None:
         save(to_qimage(sq).scaled(96, 96, Qt.KeepAspectRatio, Qt.SmoothTransformation), f"icono_{name}.png")
 
 
+def buttons() -> None:
+    """Botón de papel y sus estados: hover un poco más oscuro y cálido, apretado con sombra adentro."""
+    a = crop_alpha(to_np(QImage(str(SRC / "boton.png"))))
+    save(to_qimage(a), "boton.png", 320)
+    hov = a.copy()
+    hov[..., :3] = hov[..., :3] * np.array([0.93, 0.89, 0.84], np.float32)
+    save(to_qimage(hov), "boton_hover.png", 320)
+    pr = a.copy()
+    h, w = pr.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    d = np.minimum.reduce([xx / w, (w - xx) / w, yy / h * 1.4, (h - yy) / h * 2.2])
+    shade = 0.78 + 0.16 * np.clip(d / 0.18, 0, 1)        # más oscuro cerca del borde, sobre todo arriba
+    pr[..., :3] = pr[..., :3] * shade[..., None] * np.array([0.96, 0.93, 0.9], np.float32)
+    save(to_qimage(pr), "boton_apretado.png", 320)
+
+
 def main() -> int:
     if not SRC.exists():
         print(f"No encuentro los originales en {SRC}")
@@ -101,7 +117,7 @@ def main() -> int:
     scroll()
     save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "lacre.png"))))), "lacre.png", 128)
     icons()
-    save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "boton.png"))))), "boton.png", 320)
+    buttons()
     save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "esquinero.png"))))), "esquinero.png", 160)
     save(QImage(str(SRC / "marco.png")), "marco.png", 512)
     save(QImage(str(SRC / "splash.png")).convertToFormat(QImage.Format_RGB32), "splash.jpg", 960, 86)

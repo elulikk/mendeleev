@@ -53,6 +53,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- 🪶 Botones de papel con estados propios: al pasar el mouse el papel se oscurece un poco y al apretarlo (o si está activo) se hunde con sombra en los bordes. El átomo de «Ver en 3D» va en tinta clara para verse sobre el rojo.
 - 📐 Pergamino emparejado: la vara y el papel respetan las proporciones de la ilustración (el papel centrado, la vara apenas más ancha, sin hueco en las esquinas) y el pergamino es un poco más ancho para que el texto no se corte.
 - ❌ El sello de lacre de cerrar ahora lleva una ✕ clara bien visible, está anclado a la esquina del papel y crece al pasar el mouse.
 - 🗂️ El panel lateral (ficha completa) arranca oculto: se abre con «Ficha lateral» en la pestaña Vista, Ctrl+I o «Ficha completa» del pergamino, y se recuerda. Al comparar se abre solo y al salir vuelve a como estaba.

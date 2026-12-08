@@ -50,6 +50,17 @@ def big_button(glyph: str, text: str, tip: str = "", *, accent: bool = False) ->
     b.setObjectName("RibbonBigAccent" if accent else "RibbonBig")
     pm = th.asset(GLYPH_ICONS[glyph]) if glyph in GLYPH_ICONS else None
     if pm is not None and not pm.isNull():
+        if accent:   # sobre el botón rojo, el ícono va en tinta clara para que se vea
+            from PySide6.QtGui import QColor, QPainter, QPixmap
+
+            light = QPixmap(pm.size())
+            light.fill(Qt.transparent)
+            p = QPainter(light)
+            p.drawPixmap(0, 0, pm)
+            p.setCompositionMode(QPainter.CompositionMode_SourceIn)
+            p.fillRect(light.rect(), QColor("#f6ecd8"))
+            p.end()
+            pm = light
         b.setIcon(QIcon(pm))
         b.setIconSize(QSize(28, 28))
         b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)

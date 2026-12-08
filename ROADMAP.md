@@ -17,9 +17,9 @@
 - [ ] Ícono de la app pintado (pergamino con lacre): falta generar la imagen (prompt 10).
 - [ ] Usar el **marco ornamental** (9-slice) en «Acerca de», la búsqueda Ctrl+K y el exportador.
 - [ ] Animar la apertura con el **pergamino enrollado** (`arte/pergamino/pergamino_enrollado.png`).
-- [ ] Hover y apretado de los botones de papel con imágenes propias (hoy cambia el color del texto).
+- [x] Hover y apretado de los botones de papel con imágenes propias (hoy cambia el color del texto).
 - [ ] Íconos a pluma para Tema, Copiar texto/imagen y Comparar (generar sol/luna/pluma/matraz en tamaño ícono).
-- [ ] El ícono del átomo pierde contraste sobre el botón rojo «Ver en 3D»: versión clara.
+- [x] El ícono del átomo pierde contraste sobre el botón rojo «Ver en 3D»: versión clara.
 
 ### Actualizaciones automáticas estilo ERIK
 

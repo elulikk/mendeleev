@@ -37,3 +37,4 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 - 2026-12-08 — Arreglado el parpadeo al abrir el 3D: la ventana principal era padre del visor OpenGL y Qt la recreaba. Ahora el visor no tiene padre, pero sí la principal como dueña (se mantiene delante). Se descartó preparar la principal para OpenGL al arrancar porque sumaba ~400 ms.
 - 2026-12-08 — Cinta colapsada por defecto, con despliegue encima de la tabla y botón para fijarla. Por qué: la tabla se lee mejor casi a pantalla completa. Hecho solo en `ribbon.py` para no pisar cambios de otra sesión en `window.py`.
 - 2026-12-08 — Acerca de + Novedades (F1 / ⓘ) con el marco ornamental. Por qué: regla de todas las apps (Tiniebla Studio, versión, changelog visible) y faltaba.
+- 2026-12-08 — Hover y apretado de los botones de papel (variantes generadas desde la imagen base) e ícono claro en botones rojos. Por qué: no se notaba el estado y el átomo no se veía.
