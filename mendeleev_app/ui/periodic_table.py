@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from ..core import repository as repo
 from ..core import temperature as temp
 from ..core.schema import CATEGORIES, PROP_BY_KEY
+from . import lamina
 from . import theme as th
 
 # Filas visuales: 1-7 normales, 9 y 10 (lantánidos/actínidos) tras un espacio.
@@ -60,6 +61,7 @@ class PeriodicTable(QWidget):
         self._selected = 0
         self._compare: list[int] = []
         self._hover = 0
+        self._explain_cache: tuple[tuple, QPixmap] | None = None
         self._hl: tuple[str, object] | None = None   # ("group"|"period"|"category", valor)
         self._hl_set: frozenset[int] = frozenset()
         self._dim = 0.0
@@ -136,13 +138,17 @@ class PeriodicTable(QWidget):
         keys = tuple(k for k in keys if k and k != "none")
         if keys != self._cell_keys:
             self._cell_keys = keys
-            self._asp_want = self._aspect_for(len(keys))
+            self._asp_want = lamina.ASPECT if self.is_lamina() else self._aspect_for(len(keys))
             if self._rects:
                 self._layout()
             self.invalidate()
 
     def cell_keys(self) -> tuple[str, ...]:
         return self._cell_keys
+
+    def is_lamina(self) -> bool:
+        """Casilla con la disposición de las láminas escolares (ver ui/lamina.py)."""
+        return "lamina" in self._cell_keys
 
     @staticmethod
     def _aspect_for(n: int) -> float:
@@ -307,9 +313,16 @@ class PeriodicTable(QWidget):
 
         # zona libre arriba al centro (columnas 3-12, filas 1-3) = leyenda
         lr = QRectF(ox + 2 * s + s * 0.15, oy + s * 0.05, 10 * s - s * 0.3, 2.62 * sy)
+        self._explain_rect = QRectF()
+        cols, rows = 3, 4
+        if self.is_lamina():
+            # a la izquierda, la casilla explicada; la leyenda se corre a la derecha
+            ew = lr.width() * 0.60
+            self._explain_rect = QRectF(lr.left(), lr.top(), ew, lr.height())
+            lr = QRectF(lr.left() + ew + s * 0.1, lr.top(), lr.width() - ew - s * 0.1, lr.height())
+            cols, rows = 2, 6
         self._legend_rect = lr
         self._chips: list[tuple[QRectF, str]] = []
-        cols, rows = 3, 4
         cw, ch = lr.width() / cols, min(lr.height() / (rows + 0.2), s * 0.55)
         y0 = lr.top() + (lr.height() - ch * rows) / 2
         for i, cat in enumerate(CATEGORY_ORDER):
@@ -321,11 +334,12 @@ class PeriodicTable(QWidget):
         self._grad_rect = QRectF(lr.left() + s * 0.2, lr.top() + lr.height() * 0.42,
                                  lr.width() - s * 0.4, max(6.0, s * 0.30))
         self._phase_chips: list[tuple[QRectF, str]] = []
-        pw = lr.width() / 4
+        n_pc = 2 if self.is_lamina() else 4
+        pw = lr.width() / n_pc
         ph = min(s * 0.5, lr.height() * 0.2)
         py = lr.top() + lr.height() * 0.42
         for i, key in enumerate((temp.SOLID, temp.LIQUID, temp.GAS, temp.UNKNOWN)):
-            rect = QRectF(lr.left() + i * pw, py, pw - s * 0.1, ph)
+            rect = QRectF(lr.left() + (i % n_pc) * pw, py + (i // n_pc) * ph * 1.15, pw - s * 0.1, ph)
             self._phase_chips.append((rect, key))
             if self._mode == "temp" and key != temp.UNKNOWN:
                 extra.append((rect, ("phase", key)))
@@ -381,6 +395,9 @@ class PeriodicTable(QWidget):
         self._layout_fonts = F
         radius = s * 0.11
         show_small = s >= 46 or (self._asp > 1.2 and s >= 34)
+        lamina_on = self.is_lamina()
+        lamina_detail = s >= 58          # debajo de eso la columna de datos no se lee
+        family = self.font().family()
 
         # cabeceras
         p.setFont(F["hdr"])
@@ -418,6 +435,9 @@ class PeriodicTable(QWidget):
                 p.setPen(QPen(ink, max(0.8, s * 0.018)))
                 p.setBrush(Qt.NoBrush)
                 p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+            if lamina_on:
+                lamina.paint_cell(p, r, e, fg, family, detail=lamina_detail)
+                continue
             pad = s * 0.07
             inner = r.adjusted(pad, pad * 0.6, -pad, -pad * 0.6)
             p.setPen(fg)
@@ -477,8 +497,19 @@ class PeriodicTable(QWidget):
 
     def _paint_category_legend(self, p: QPainter, F: dict) -> None:
         t = th.current()
-        p.setFont(F["legend"])
-        fm = QFontMetricsF(F["legend"])
+        font = F["legend"]
+        if self.is_lamina() and self._chips:
+            # leyenda angosta (al lado de la casilla explicada): una sola letra para todas, que entre entera
+            fm = QFontMetricsF(font)
+            rect0 = self._chips[0][0]
+            sw = min(rect0.height() * 0.62, self._s * 0.3)
+            room = rect0.width() - sw * 1.5 - 4
+            need = max(fm.horizontalAdvance(n) for n in CATEGORIES.values())
+            if need > room > 0:
+                font = QFont(font)
+                font.setPixelSize(max(8, int(font.pixelSize() * room / need)))
+        p.setFont(font)
+        fm = QFontMetricsF(font)
         for rect, cat in self._chips:
             sw = min(rect.height() * 0.62, self._s * 0.3)
             sq = QRectF(rect.left() + 4, rect.center().y() - sw / 2, sw, sw)
@@ -487,7 +518,8 @@ class PeriodicTable(QWidget):
             p.drawRoundedRect(sq, sw * 0.28, sw * 0.28)
             p.setPen(QColor(t.text_muted))
             tr = QRectF(sq.right() + sw * 0.5, rect.top(), rect.right() - sq.right() - sw * 0.5, rect.height())
-            p.drawText(tr, Qt.AlignVCenter | Qt.AlignLeft, fm.elidedText(CATEGORIES[cat], Qt.ElideRight, tr.width()))
+            name = CATEGORIES[cat]
+            p.drawText(tr, Qt.AlignVCenter | Qt.AlignLeft, fm.elidedText(name, Qt.ElideRight, tr.width()))
 
     def _paint_phase_legend(self, p: QPainter, F: dict) -> None:
         t = th.current()
@@ -569,6 +601,8 @@ class PeriodicTable(QWidget):
         p = QPainter(self)
         p.drawPixmap(0, 0, self._cache)
         p.setRenderHint(QPainter.Antialiasing)
+        if self.is_lamina() and not self._explain_rect.isEmpty():
+            self._paint_explained(p)
         t = th.current()
         s = self._s
         radius = s * 0.11
@@ -641,6 +675,28 @@ class PeriodicTable(QWidget):
             p.setPen(QPen(QColor(t.accent), w))
             p.drawRoundedRect(r.adjusted(-w, -w, w, w), radius + w, radius + w)
         p.end()
+
+    def _paint_explained(self, p: QPainter) -> None:
+        """Casilla grande con flechas: el elemento bajo el mouse, o el elegido (Berilio si no hay)."""
+        z = self._hover or self._selected or 4
+        er = self._explain_rect
+        dpr = self.devicePixelRatioF()
+        key = (z, er.width(), er.height(), dpr, self._mode, id(self._cache))
+        if self._explain_cache is None or self._explain_cache[0] != key:
+            pm = QPixmap(round(er.width() * dpr), round(er.height() * dpr))
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.transparent)
+            q = QPainter(pm)
+            q.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
+            e = self._els[z - 1]
+            t = th.current()
+            bg = self._fill(e)
+            fg = th.readable_text(bg) if self._mode in ("heat", "temp") else QColor(t.cell_text)
+            lamina.paint_explained(q, QRectF(0, 0, er.width(), er.height()), e, bg, QColor(bg.darker(165)),
+                                   fg, QColor(t.text_muted), self.font().family())
+            q.end()
+            self._explain_cache = (key, pm)
+        p.drawPixmap(er.topLeft(), self._explain_cache[1])
 
     def _paint_heat_marker(self, p: QPainter, z: int, faint: bool = False) -> None:
         t = self._norm(self._els[z - 1].get(self._heat_key))

@@ -320,3 +320,50 @@ DECAY_ES: dict[str, str] = {
     "B-A": "β⁻ y alfa",
     "B+A": "β⁺ y alfa",
 }
+
+
+# Nombre en latín (el de los afiches escolares: Ferrum, Hydrargyrum, Wolframium…).
+NAMES_LATIN = {
+    1: "Hydrogenium", 2: "Helium", 3: "Lithium", 4: "Beryllium", 5: "Borum", 6: "Carboneum",
+    7: "Nitrogenium", 8: "Oxygenium", 9: "Fluorum", 10: "Neon", 11: "Natrium", 12: "Magnesium",
+    13: "Aluminium", 14: "Silicium", 15: "Phosphorus", 16: "Sulfur", 17: "Chlorum", 18: "Argon",
+    19: "Kalium", 20: "Calcium", 21: "Scandium", 22: "Titanium", 23: "Vanadium", 24: "Chromium",
+    25: "Manganum", 26: "Ferrum", 27: "Cobaltum", 28: "Niccolum", 29: "Cuprum", 30: "Zincum",
+    31: "Gallium", 32: "Germanium", 33: "Arsenicum", 34: "Selenium", 35: "Bromum", 36: "Krypton",
+    37: "Rubidium", 38: "Strontium", 39: "Yttrium", 40: "Zirconium", 41: "Niobium", 42: "Molybdaenum",
+    43: "Technetium", 44: "Ruthenium", 45: "Rhodium", 46: "Palladium", 47: "Argentum", 48: "Cadmium",
+    49: "Indium", 50: "Stannum", 51: "Stibium", 52: "Tellurium", 53: "Iodum", 54: "Xenon",
+    55: "Caesium", 56: "Barium", 57: "Lanthanum", 58: "Cerium", 59: "Praseodymium", 60: "Neodymium",
+    61: "Promethium", 62: "Samarium", 63: "Europium", 64: "Gadolinium", 65: "Terbium", 66: "Dysprosium",
+    67: "Holmium", 68: "Erbium", 69: "Thulium", 70: "Ytterbium", 71: "Lutetium", 72: "Hafnium",
+    73: "Tantalum", 74: "Wolframium", 75: "Rhenium", 76: "Osmium", 77: "Iridium", 78: "Platinum",
+    79: "Aurum", 80: "Hydrargyrum", 81: "Thallium", 82: "Plumbum", 83: "Bismuthum", 84: "Polonium",
+    85: "Astatum", 86: "Radon", 87: "Francium", 88: "Radium", 89: "Actinium", 90: "Thorium",
+    91: "Protactinium", 92: "Uranium", 93: "Neptunium", 94: "Plutonium", 95: "Americium", 96: "Curium",
+    97: "Berkelium", 98: "Californium", 99: "Einsteinium", 100: "Fermium", 101: "Mendelevium", 102: "Nobelium",
+    103: "Lawrencium", 104: "Rutherfordium", 105: "Dubnium", 106: "Seaborgium", 107: "Bohrium", 108: "Hassium",
+    109: "Meitnerium", 110: "Darmstadtium", 111: "Roentgenium", 112: "Copernicium", 113: "Nihonium", 114: "Flerovium",
+    115: "Moscovium", 116: "Livermorium", 117: "Tennessium", 118: "Oganesson",
+}
+
+# Carácter ácido-base del óxido en el estado de oxidación más alto (como en las láminas:
+# rojo ácido, azul básico, mitad y mitad anfótero). Sin entrada = sin dato (gases nobles,
+# flúor, oxígeno y los sintéticos de vida muy corta).
+OXIDE_CHARACTER = {
+    1: "Anfótero", 3: "Básico", 4: "Anfótero", 5: "Ácido", 6: "Ácido", 7: "Ácido",
+    11: "Básico", 12: "Básico", 13: "Anfótero", 14: "Ácido", 15: "Ácido", 16: "Ácido",
+    17: "Ácido", 19: "Básico", 20: "Básico", 21: "Básico", 22: "Anfótero", 23: "Anfótero",
+    24: "Ácido", 25: "Ácido", 26: "Anfótero", 27: "Anfótero", 28: "Anfótero", 29: "Anfótero",
+    30: "Anfótero", 31: "Anfótero", 32: "Anfótero", 33: "Ácido", 34: "Ácido", 35: "Ácido",
+    37: "Básico", 38: "Básico", 39: "Básico", 40: "Anfótero", 41: "Ácido", 42: "Ácido",
+    43: "Ácido", 44: "Ácido", 45: "Ácido", 46: "Básico", 47: "Básico", 48: "Básico",
+    49: "Anfótero", 50: "Anfótero", 51: "Anfótero", 52: "Ácido", 53: "Ácido", 54: "Ácido",
+    55: "Básico", 56: "Básico", 57: "Básico", 58: "Básico", 59: "Básico", 60: "Básico",
+    61: "Básico", 62: "Básico", 63: "Básico", 64: "Básico", 65: "Básico", 66: "Básico",
+    67: "Básico", 68: "Básico", 69: "Básico", 70: "Básico", 71: "Básico", 72: "Anfótero",
+    73: "Ácido", 74: "Ácido", 75: "Ácido", 76: "Ácido", 77: "Básico", 78: "Anfótero",
+    79: "Anfótero", 80: "Básico", 81: "Básico", 82: "Anfótero", 83: "Básico", 84: "Anfótero",
+    87: "Básico", 88: "Básico", 89: "Básico", 90: "Básico", 91: "Anfótero", 92: "Anfótero",
+    93: "Anfótero", 94: "Anfótero", 95: "Básico", 96: "Básico", 97: "Básico", 98: "Básico",
+    99: "Básico",
+}

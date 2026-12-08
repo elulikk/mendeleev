@@ -29,7 +29,8 @@ warnings.filterwarnings("ignore")
 from mendeleev_app.core.schema import PHASES, PROPERTIES  # noqa: E402
 from textos_es import (  # noqa: E402
     COUNTRIES_ES, DECAY_ES, DISCOVERERS_ES, DISCOVERY_LOCATION_ES, DISCOVERY_YEAR_ES,
-    EXCEL_LATTICE, LATTICE_ES, LATTICE_SYSTEM, NAME_ORIGIN_ES, NAMES_ES, SPACE_GROUP_ES,
+    EXCEL_LATTICE, LATTICE_ES, LATTICE_SYSTEM, NAME_ORIGIN_ES, NAMES_ES, NAMES_LATIN, OXIDE_CHARACTER,
+    SPACE_GROUP_ES,
 )
 from validate_dataset import RANGES  # noqa: E402
 
@@ -508,6 +509,8 @@ def main() -> None:
             symbol=m.symbol,
             name=NAMES_ES[z],
             name_en=m.name,
+            name_latin=NAMES_LATIN[z],
+            oxide_character=OXIDE_CHARACTER.get(z),
             category=category(z, m.series),
             xpos=x,
             ypos=y,

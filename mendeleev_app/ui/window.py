@@ -23,6 +23,7 @@ from .search import SearchPalette
 from .temperature_bar import TemperatureBar
 
 CELL_PRESETS: dict[str, tuple[str, ...]] = {
+    "Lámina": ("lamina",),
     "Automático": ("auto",),
     "Esencial": ("atomic_weight", "electronegativity"),
     "Ficha": ("atomic_weight", "electron_config", "electronegativity", "phase", "density",
@@ -333,6 +334,10 @@ class MainWindow(QWidget):
         saved = st.get_list("table/cell_keys")
         if saved is None:   # versión anterior: un solo dato
             saved = [st.get_str("table/cell_value", "auto")]
+        if not st.get_bool("table/lamina_migrated", False):   # la lámina pasa a ser la casilla por defecto
+            st.put("table/lamina_migrated", True)
+            saved = ["lamina"]
+            st.put_list("table/cell_keys", saved)
         self._set_cell_keys(saved, save=False)
         self.temp_bar.set_unit(st.get_str("table/temp_unit", "C"))
         self.temp_bar.set_kelvin(float(st.get_str("table/temp_k", "298.15") or 298.15))
@@ -418,12 +423,14 @@ class MainWindow(QWidget):
         self.table.set_log(on)
 
     def _set_cell_keys(self, keys, save: bool = True) -> None:
-        keys = [k for k in keys if k == "auto" or k in PROP_BY_KEY]
+        keys = [k for k in keys if k in ("auto", "lamina") or k in PROP_BY_KEY]
+        if "lamina" in keys:
+            keys = ["lamina"]    # la lámina tiene su disposición fija
         keys = [k for k in dict.fromkeys(keys) if k != "none"]
         if save:
             st.put_list("table/cell_keys", keys or ["none"])
         self.table.set_cell_keys(keys)
-        names = ["Automático" if k == "auto" else PROP_BY_KEY[k].short for k in keys]
+        names = [{"auto": "Automático", "lamina": "Lámina"}.get(k) or PROP_BY_KEY[k].short for k in keys]
         if not names:
             text = "Nada"
         elif len(names) <= 2:
