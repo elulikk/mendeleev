@@ -1,0 +1,25 @@
+# Mejoras — Mendeleev
+
+Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md`.
+
+## Interfaz (pergamino)
+- **Cinta colapsada por defecto**: arrancar solo con las pestañas, así la tabla se ve casi a pantalla completa; clic en una pestaña la despliega encima y se vuelve a cerrar al elegir. Recordar la preferencia.
+- **Leyenda de categorías** superpuesta a la tabla (arriba, entre el grupo 2 y el 13): con la cinta colapsada hay más lugar; evaluar moverla a una franja propia o achicarla.
+- **Casilla explicativa (la de Fe arriba)** tapa parte del espacio libre: que se pueda ocultar o que aparezca solo en «Ayuda».
+- **Pergamino del elemento**: tapa columnas de la tabla. Opciones: hacerlo más angosto en pantallas chicas, o correr la tabla al abrirlo.
+- **Contraste**: el ícono del átomo casi no se ve sobre el botón rojo «Ver en 3D»; hace falta una versión clara.
+- **Botones de papel**: hover y apretado con imagen propia (hoy solo cambia el color del texto). Los botones pequeños (presets de temperatura) podrían usar el mismo papel en chico.
+- **Íconos a pluma** para Tema, Copiar texto, Copiar imagen y Comparar (hoy siguen con glifos ⧉ ▣ ⇄ ◐).
+- **Marco ornamental** en «Acerca de», la búsqueda Ctrl+K y el exportador.
+- **Apertura del pergamino** animada con la imagen del pergamino enrollado.
+- **Ícono de la app** pintado (pergamino con lacre y átomo) para la barra de tareas y el acceso directo.
+- **Splash**: el subtítulo «Tabla periódica» queda sobre el libro y se lee justo; darle una sombra suave.
+- **Tema oscuro**: los íconos a pluma y los botones de papel están pensados para el pergamino; revisar cómo se ven en Oscuro/Claro o usar ahí los glifos.
+- **Textura del fondo**: la costura ya casi no se nota; si molesta, usar un tile más grande (1024).
+
+## Errores
+- **Parpadeo al abrir el visor 3D la primera vez**: la ventana principal se cierra unos segundos y vuelve. Probable causa: el primer widget OpenGL que se agrega a una ventana ya visible obliga a Qt a recrear la ventana nativa. Solución a probar: crear un `QOpenGLWidget` oculto antes del primer `show()`, o abrir el visor en una ventana aparte.
+
+## Rendimiento
+- `papel.png` pesa ~940 KB: probar WebP con alfa o bajarlo a 480 px de ancho.
+- El papel del pergamino se reescala en cada cuadro de la animación de apertura: cachear una versión ya escalada al ancho.
