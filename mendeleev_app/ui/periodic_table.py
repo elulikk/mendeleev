@@ -74,6 +74,9 @@ class PeriodicTable(QWidget):
         self._s = 40.0
         self._legend_rect = QRectF()
         self._grad_rect = QRectF()
+        self._explain_rect = QRectF()
+        self._show_legend = True     # leyenda de colores arriba al centro
+        self._show_explain = True    # casilla explicada (solo con la lámina)
 
         self._anim = QVariantAnimation(self, duration=160, easingCurve=QEasingCurve.OutCubic)
         self._anim.valueChanged.connect(self._on_dim)
@@ -145,6 +148,19 @@ class PeriodicTable(QWidget):
 
     def cell_keys(self) -> tuple[str, ...]:
         return self._cell_keys
+
+    def set_overlays(self, *, legend: bool | None = None, explain: bool | None = None) -> None:
+        """Muestra u oculta la leyenda y la casilla explicada (la zona libre arriba al centro)."""
+        if legend is not None:
+            self._show_legend = legend
+        if explain is not None:
+            self._show_explain = explain
+        if self._rects:
+            self._layout()
+        self.invalidate()
+
+    def overlays(self) -> tuple[bool, bool]:
+        return self._show_legend, self._show_explain
 
     def is_lamina(self) -> bool:
         """Casilla con la disposición de las láminas escolares (ver ui/lamina.py)."""
@@ -315,7 +331,9 @@ class PeriodicTable(QWidget):
         lr = QRectF(ox + 2 * s + s * 0.15, oy + s * 0.05, 10 * s - s * 0.3, 2.62 * sy)
         self._explain_rect = QRectF()
         cols, rows = 3, 4
-        if self.is_lamina():
+        if self.is_lamina() and self._show_explain and not self._show_legend:
+            self._explain_rect = QRectF(lr)    # sola, ocupa toda la zona
+        elif self.is_lamina() and self._show_explain:
             # a la izquierda, la casilla explicada; la leyenda se corre a la derecha
             ew = lr.width() * 0.60
             self._explain_rect = QRectF(lr.left(), lr.top(), ew, lr.height())
@@ -325,7 +343,7 @@ class PeriodicTable(QWidget):
         self._chips: list[tuple[QRectF, str]] = []
         cw, ch = lr.width() / cols, min(lr.height() / (rows + 0.2), s * 0.55)
         y0 = lr.top() + (lr.height() - ch * rows) / 2
-        for i, cat in enumerate(CATEGORY_ORDER):
+        for i, cat in enumerate(CATEGORY_ORDER if self._show_legend else ()):
             c, r = i // rows, i % rows
             rect = QRectF(lr.left() + c * cw, y0 + r * ch, cw - s * 0.1, ch - s * 0.06)
             self._chips.append((rect, cat))
@@ -338,7 +356,7 @@ class PeriodicTable(QWidget):
         pw = lr.width() / n_pc
         ph = min(s * 0.5, lr.height() * 0.2)
         py = lr.top() + lr.height() * 0.42
-        for i, key in enumerate((temp.SOLID, temp.LIQUID, temp.GAS, temp.UNKNOWN)):
+        for i, key in enumerate((temp.SOLID, temp.LIQUID, temp.GAS, temp.UNKNOWN) if self._show_legend else ()):
             rect = QRectF(lr.left() + (i % n_pc) * pw, py + (i // n_pc) * ph * 1.15, pw - s * 0.1, ph)
             self._phase_chips.append((rect, key))
             if self._mode == "temp" and key != temp.UNKNOWN:
@@ -486,7 +504,9 @@ class PeriodicTable(QWidget):
             p.drawText(r.adjusted(0, 0, -s * 0.15, 0), Qt.AlignRight | Qt.AlignVCenter, label)
 
         # leyenda
-        if self._mode == "category":
+        if not self._show_legend:
+            pass
+        elif self._mode == "category":
             self._paint_category_legend(p, F)
         elif self._mode == "temp":
             self._paint_phase_legend(p, F)
@@ -700,7 +720,7 @@ class PeriodicTable(QWidget):
 
     def _paint_heat_marker(self, p: QPainter, z: int, faint: bool = False) -> None:
         t = self._norm(self._els[z - 1].get(self._heat_key))
-        if t is None:
+        if t is None or not self._show_legend:
             return
         gr = self._grad_rect
         x = gr.left() + t * gr.width()
