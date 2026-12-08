@@ -26,6 +26,9 @@
 
 Que la app avise sola cuando hay versión nueva y se actualice sin cortar el uso, como ERIK. Si algo falla, queda como estaba.
 
+- [x] **Hecho para la copia de git** (como corre hoy, desde el acceso directo): `mendeleev_app/updater.py` + `ui/update_ui.py`. Busca sola a los 20 s y cada 3 h, botón «Actualizar Mendeleev» que aparece solo si hay algo nuevo, novedades sacadas del changelog, copia aparte con `git archive`, dependencias si cambió `requirements.txt`, prueba de arranque y recién ahí `merge --ff-only`. Nunca pisa trabajo: con cambios sin commitear o commits propios sin subir, no actualiza y lo dice. «Buscar actualizaciones» en Acerca de y `ACTUALIZAR_MENDELEEV.bat` de emergencia.
+- [ ] **Falta para el `.exe`**: publicar releases en GitHub con el zip y su sha256, y el lanzador que reemplaza al cerrar (lo de abajo).
+
 - **Chequeo solo:** al abrir y después cada 3 h, en segundo plano y sin trabar la interfaz, mirar si hay versión nueva en GitHub (`elulikk/mendeleev`: último release o tag) o en un `version.json` publicado.
 - **Prepararla sin cortar el uso:** bajar la versión nueva a una copia aparte (clon/`git pull` en otra carpeta o el zip del release), instalar dependencias (`pip install -r requirements.txt`) y comprobar que esa copia arranca (prueba de humo) antes de tocar la instalación que está en uso.
 - **Si corre como `.exe` (PyInstaller):** bajar el zip/instalador del release, verificarlo (tamaño y sha256) y reemplazar al cerrar con un lanzador chico que reabre la app; el `.exe` anterior queda guardado para volver atrás.

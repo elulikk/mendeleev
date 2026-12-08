@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- ⟳ **Actualizaciones solas, estilo ERIK**: Mendeleev mira en GitHub al abrir y cada 3 h; si hay algo nuevo aparece el botón **«Actualizar Mendeleev»** con las novedades. Prepara la versión nueva aparte, la prueba y recién ahí la instala; si algo falla, queda como estaba. Nunca pisa cambios sin guardar. También: «Buscar actualizaciones» en Acerca de y `ACTUALIZAR_MENDELEEV.bat` por si la app no abre.
 - 🖼️ Exportar: opción **«Marco ornamental»** (la filigrana a pluma, teñida del color de los títulos) y preset nuevo **«Pergamino»** con papel crema, letra Georgia y colores pastel.
 - 👁️ En Vista → «Sobre la tabla» podés **ocultar la leyenda** de colores y la **casilla explicada** de la lámina; se recuerda tu elección.
 - 📜 Casilla **«Lámina»** (ahora la de entrada): cada elemento se dibuja como en los afiches escolares, y arriba al centro una casilla grande explica con flechas qué es cada dato (el elemento bajo el mouse o el elegido). Propiedades nuevas: **nombre en latín** y **carácter ácido-base del óxido**.

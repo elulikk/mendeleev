@@ -97,6 +97,16 @@ class AboutDialog(QDialog):
         lay.addWidget(tabs, 1)
 
         row = QHBoxLayout()
+        ctrl = getattr(parent, "updates", None)
+        if ctrl is not None:
+            from .. import updater
+
+            look = QPushButton("Buscar actualizaciones")
+            why = updater.can_update_here()
+            look.setEnabled(not why)
+            look.setToolTip(why or "Mira en GitHub si hay una versión nueva (también lo hace sola cada 3 h)")
+            look.clicked.connect(lambda: (self.accept(), ctrl.check(manual=True)))
+            row.addWidget(look)
         row.addStretch(1)
         ok = QPushButton("Cerrar")
         ok.setDefault(True)
