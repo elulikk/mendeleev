@@ -499,10 +499,37 @@ class SealButton(QToolButton):
 class Rod(QWidget):
     """Vara de madera torneada con perillas en las puntas."""
 
-    def __init__(self, parent=None, image: str = "vara_arriba.png") -> None:
+    def __init__(self, parent=None, image: str = "vara_arriba.png", fade_from: float = 0.0) -> None:
         super().__init__(parent)
         self._image = image
+        # la imagen de arriba trae una franja de papel que termina en un corte recto: desde esta
+        # fracción del alto se desvanece para fundirse con el papel de abajo (0 = sin fundido)
+        self._fade_from = fade_from
+        self._cache: tuple[QSize, QPixmap] | None = None
         self.opacity = 1.0    # baja mientras se ve el pergamino enrollado (apertura y cierre)
+
+    def _faded(self, pm: QPixmap) -> QPixmap:
+        """La imagen escalada al tamaño de la vara, con el borde de abajo fundido; cacheada."""
+        size = self.size()
+        if self._cache and self._cache[0] == size:
+            return self._cache[1]
+        dpr = self.devicePixelRatioF()
+        out = QPixmap(round(size.width() * dpr), round(size.height() * dpr))
+        out.setDevicePixelRatio(dpr)
+        out.fill(Qt.transparent)
+        W, H = size.width(), size.height()
+        q = QPainter(out)
+        q.setRenderHint(QPainter.SmoothPixmapTransform)
+        q.drawPixmap(QRectF(0, 0, W, H), pm, QRectF(pm.rect()))
+        q.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+        g = QLinearGradient(0, H * self._fade_from, 0, H)
+        g.setColorAt(0, QColor(0, 0, 0, 255))
+        g.setColorAt(0.55, QColor(0, 0, 0, 150))
+        g.setColorAt(1, QColor(0, 0, 0, 0))
+        q.fillRect(QRectF(0, H * self._fade_from, W, H * (1 - self._fade_from) + 1), g)
+        q.end()
+        self._cache = (QSize(size), out)
+        return out
 
     def paintEvent(self, ev) -> None:
         if self.opacity <= 0.01:
@@ -513,8 +540,11 @@ class Rod(QWidget):
         W, H = self.width(), self.height()
         pm = th.asset(self._image)
         if not pm.isNull():   # la vara pintada (imagen del tema)
-            p.setRenderHint(QPainter.SmoothPixmapTransform)
-            p.drawPixmap(QRectF(0, 0, W, H), pm, QRectF(pm.rect()))
+            if self._fade_from > 0:
+                p.drawPixmap(0, 0, self._faded(pm))
+            else:
+                p.setRenderHint(QPainter.SmoothPixmapTransform)
+                p.drawPixmap(QRectF(0, 0, W, H), pm, QRectF(pm.rect()))
             p.end()
             return
         knob = H * 0.9
@@ -733,7 +763,7 @@ class ElementScroll(QWidget):
         self.area.viewport().setAutoFillBackground(False)
         self.content = ScrollContent(self)
         self.area.setWidget(self.content)
-        self.top_rod = Rod(self, "vara_arriba.png")
+        self.top_rod = Rod(self, "vara_arriba.png", fade_from=TOP_WOOD / TOP_H + 0.06)
         self.bottom_rod = Rod(self, "vara_abajo.png")
         self.close_btn = SealButton(self)
         self.close_btn.setObjectName("ScrollClose")

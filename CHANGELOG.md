@@ -76,6 +76,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🔧 Las preferencias pasan a `HKCU\Software\Tiniebla\Mendeleev` (se migran solas desde la ubicación anterior) y todo el código usa la misma identidad de QSettings.
 
 ### 🐛 Corregido
+- Pergamino del elemento: desaparece el **corte recto** debajo de la vara de arriba; la franja de papel de la vara ahora se funde con el papel.
 - 📜 Con la tabla chica (por ejemplo, comparando) la casilla explicada de la lámina ya no se amontona ilegible: se oculta y vuelve la leyenda completa.
 - 🧊 En el visor 3D la temperatura tiene botones **−** y **+** claros (de a 5 °C; mantené apretado para seguir) en lugar de las flechitas vacías.
 - 🌡️ La caja de temperatura ya no muestra dos rectángulos vacíos donde iban las flechitas (se ajusta con el deslizador, la rueda o ↑ ↓).
