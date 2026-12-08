@@ -58,6 +58,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- ↥ Cuando sobra mucho alto (por ejemplo, comparando, con la tabla angosta) la tabla sube y queda a la altura del panel en vez de flotar en el medio.
 - 🌡️ Los atajos de temperatura (Cero absoluto, Ambiente, Agua hierve…) son papelitos como los botones grandes, con hover y apretado.
 - 📜 El pergamino del elemento **aparece enrollado con sus cordeles** y se despliega (y al cerrarlo vuelve a quedar enrollado), con un fundido entre la imagen y las varas.
 - 🌙 El botón **Tema** muestra un ícono a pluma del tema al que pasás: sol (claro), luna (oscuro) o rollo (pergamino).

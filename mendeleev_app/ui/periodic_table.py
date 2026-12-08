@@ -292,7 +292,9 @@ class PeriodicTable(QWidget):
         self._s = s
         sy = s * asp          # alto de una fila de casillas
         ox = (w - units_w * s) / 2 + LEFT_MARGIN * s
-        oy = (h - units_h * s) / 2 + TOP_MARGIN * s
+        # centrada; si sobra mucho alto (panel angosto, p. ej. comparando) sube hacia arriba en vez de flotar
+        free = h - units_h * s
+        oy = (free / 2 if free <= 4 * s else 2 * s + (free - 4 * s) * 0.2) + TOP_MARGIN * s
         gap = max(1.5, s * 0.06)
         self._origin = QPointF(ox, oy)
 
