@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- ✋ El pergamino del elemento se puede **mover**: arrastralo desde cualquiera de las varas y se queda donde lo dejaste aunque elijas otro elemento; doble clic en una vara lo vuelve a su lugar.
 - 🖼️ **Pergamino con imágenes pintadas**: el pergamino del elemento usa varas de madera y papel ilustrados, el botón de cerrar es un sello de lacre, el fondo es papel de verdad (teñido con el color del tema y sin costuras) y la splash muestra la mesa de un alquimista. `tools/prepare_ui_assets.py` achica los originales (que quedan fuera del repo, en `arte/`) a `ui/assets/pergamino/`. Si falta alguna imagen, se dibuja como antes.
 - 🪶 Botones grandes de la cinta hechos de papel rasgado, íconos dibujados a pluma (buscar, 3D, exportar, ficha) y filigranas en las esquinas del pergamino.
 - 📜 **Estética pergamino de alquimista** (tema nuevo y por defecto): papel envejecido con textura generada (manchas, grano y fibras, sin costuras), tinta sepia, acento rojo lacre, letra Palatino y títulos caligráficos. Las casillas pasan a tonos de tinta vieja con trazo a pluma. Ctrl+T recorre Pergamino → Oscuro → Claro.
@@ -50,6 +51,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- 📐 Pergamino emparejado: la vara y el papel respetan las proporciones de la ilustración (el papel centrado, la vara apenas más ancha, sin hueco en las esquinas) y el pergamino es un poco más ancho para que el texto no se corte.
+- ❌ El sello de lacre de cerrar ahora lleva una ✕ clara bien visible, está anclado a la esquina del papel y crece al pasar el mouse.
 - 🗂️ El panel lateral (ficha completa) arranca oculto: se abre con «Ficha lateral» en la pestaña Vista, Ctrl+I o «Ficha completa» del pergamino, y se recuerda. Al comparar se abre solo y al salir vuelve a como estaba.
 - 🖥️ `tools/instalar.py --dev`: accesos directos del Escritorio y del Menú Inicio al código del clon (sin compilar), para ver cada cambio al abrir.
 - 🔀 Ramas integradas en `main`: Temperatura, vista 3D y ribbon conviven con las casillas de varios datos («En la casilla ▾» ahora vive en la pestaña Vista del ribbon). Se quedó la versión de casillas con selector multi y casilla que se adapta.

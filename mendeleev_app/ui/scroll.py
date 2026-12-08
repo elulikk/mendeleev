@@ -40,9 +40,16 @@ DISPLAY = ["Monotype Corsiva", "Palatino Linotype", "Book Antiqua", "serif"]
 SYMBOLS = ["Segoe UI Symbol", "Segoe UI", "sans-serif"]
 VS15 = "︎"           # fuerza el glifo monocromo (no el emoji a color)
 
-ROD = 40       # alto de cada vara de madera
+ROD = 24       # alto de cada vara dibujada (si faltan las imágenes)
+# proporciones medidas en la imagen del pergamino (relativas al ancho de la vara, perillas incluidas)
+PAPER_INSET = 0.099   # margen del papel a cada lado de la vara
+PAPER_W = 0.806       # ancho del papel
+TOP_H = 0.192         # alto de la imagen de la vara de arriba (con el doblez del papel)
+TOP_WOOD = 0.125      # hasta dónde llega la madera de arriba
+BOT_H = 0.139         # alto de la imagen de la vara de abajo
+BOT_PAPER = 0.027     # papel que asoma arriba de la vara de abajo
 SHADOW = 10    # margen para la sombra
-WIDTH = 470
+WIDTH = 560    # ancho de la vara: el papel ocupa ~81 % (ver PAPER_W)
 
 # Asociaciones de la alquimia: símbolo, y la frase para contarlo.
 ALCHEMY: dict[str, tuple[str, str]] = {
@@ -446,6 +453,48 @@ class Ornament(QWidget):
         p.end()
 
 
+class SealButton(QToolButton):
+    """Botón de cerrar: sello de lacre con una ✕ clara encima, que se agranda al pasar el mouse."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_Hover, True)
+        self._hover = False
+
+    def enterEvent(self, ev) -> None:
+        self._hover = True
+        self.update()
+        super().enterEvent(ev)
+
+    def leaveEvent(self, ev) -> None:
+        self._hover = False
+        self.update()
+        super().leaveEvent(ev)
+
+    def paintEvent(self, ev) -> None:
+        p = QPainter(self)
+        p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+        W, H = self.width(), self.height()
+        k = 1.0 if self._hover else 0.86
+        d = min(W, H) * k
+        r = QRectF((W - d) / 2, (H - d) / 2, d, d)
+        seal = th.asset("lacre.png")
+        if seal.isNull():
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(SEAL))
+            p.drawEllipse(r)
+        else:
+            p.drawPixmap(r, seal, QRectF(seal.rect()))
+        # ✕ en tinta clara con sombra, para que se entienda que cierra
+        c = r.center()
+        a = d * 0.2
+        for col, off, wpen in ((QColor(30, 10, 5, 170), 1.2, 3.6), (QColor("#f6ecd8"), 0.0, 2.6)):
+            p.setPen(QPen(col, wpen * (1.1 if self._hover else 1.0), Qt.SolidLine, Qt.RoundCap))
+            p.drawLine(QPointF(c.x() - a + off, c.y() - a + off), QPointF(c.x() + a + off, c.y() + a + off))
+            p.drawLine(QPointF(c.x() + a + off, c.y() - a + off), QPointF(c.x() - a + off, c.y() + a + off))
+        p.end()
+
+
 class Rod(QWidget):
     """Vara de madera torneada con perillas en las puntas."""
 
@@ -651,14 +700,15 @@ class ElementScroll(QWidget):
         self.area.setWidget(self.content)
         self.top_rod = Rod(self, "vara_arriba.png")
         self.bottom_rod = Rod(self, "vara_abajo.png")
-        self.close_btn = QToolButton(self)
+        self.close_btn = SealButton(self)
         self.close_btn.setObjectName("ScrollClose")
-        seal = th.asset("lacre.png")
-        if seal.isNull():
-            self.close_btn.setText("✕")
-        else:   # el lacre cierra el pergamino
-            self.close_btn.setIcon(QIcon(seal))
-            self.close_btn.setIconSize(QSize(26, 26))
+        # las varas sirven de manija: arrastrar mueve el pergamino, doble clic lo vuelve a su lugar
+        self._manual: tuple[int, int] | None = None
+        self._drag_from = None
+        for rod in (self.top_rod, self.bottom_rod):
+            rod.setCursor(Qt.OpenHandCursor)
+            rod.setToolTip("Arrastrá para mover el pergamino · doble clic para volverlo a su lugar")
+            rod.installEventFilter(self)
         self.close_btn.setToolTip("Enrollar el pergamino (Esc)")
         self.close_btn.setCursor(Qt.PointingHandCursor)
         self.close_btn.setFocusPolicy(Qt.NoFocus)
@@ -686,7 +736,7 @@ class ElementScroll(QWidget):
         self._place(anchor, keep_side=was_open)
         if not was_open:
             self._closing = False
-            self.resize(self.width(), 2 * ROD + 2 * SHADOW)
+            self.resize(self.width(), self._rolled_h())
             self.show()
             self.raise_()
             self._animate_to(self._h_target, 230)
@@ -697,7 +747,7 @@ class ElementScroll(QWidget):
         if not self.isVisible() or self._closing:
             return
         self._closing = True
-        self._animate_to(2 * ROD + 2 * SHADOW, 150, QEasingCurve.InCubic)
+        self._animate_to(self._rolled_h(), 150, QEasingCurve.InCubic)
 
     def reposition(self) -> None:
         if self.isVisible():
@@ -705,42 +755,91 @@ class ElementScroll(QWidget):
             self.resize(self.width(), self._h_target)
 
     # ------------------------------------------------------------ disposición
+    def _geo(self, w: int, h: int) -> tuple[int, int, int, QRectF]:
+        """Ancho de la vara, alto de cada vara y rectángulo del papel, con las proporciones de la imagen."""
+        rw = w - 2 * SHADOW
+        if th.asset("vara_arriba.png").isNull():
+            return rw, ROD, ROD, QRectF(SHADOW + 8, SHADOW + ROD / 2, rw - 16, h - 2 * SHADOW - ROD)
+        top_h, bot_h = round(rw * TOP_H), round(rw * BOT_H)
+        top = SHADOW + rw * TOP_WOOD
+        bottom = h - SHADOW - bot_h + rw * BOT_PAPER
+        return rw, top_h, bot_h, QRectF(SHADOW + rw * PAPER_INSET, top, rw * PAPER_W, max(0.0, bottom - top))
+
+    def _rolled_h(self) -> int:
+        _rw, top_h, bot_h, _r = self._geo(self.width(), 0)
+        return top_h + bot_h + 2 * SHADOW
+
     def _place(self, anchor: QRectF | None, keep_side: bool) -> None:
         par = self.parentWidget()
         pw, ph = par.width(), par.height()
-        w = min(WIDTH + 2 * SHADOW, max(320, int(pw * 0.48)))
-        inner_w = w - 2 * SHADOW - 16
+        w = min(WIDTH + 2 * SHADOW, max(400, int(pw * 0.52)))
+        _rw, top_h, bot_h, paper = self._geo(w, 1000)
+        inner_w = int(paper.width()) - 12
         # alto según el contenido (con texto que se ajusta al ancho)
         lay = self.content.layout()
         lay.activate()
         want = (self.content.heightForWidth(inner_w) if self.content.hasHeightForWidth()
                 else self.content.sizeHint().height())
-        h = min(ph - 12, want + 2 * ROD + 2 * SHADOW + 6)
-        self._h_target = max(2 * ROD + 2 * SHADOW + 60, h)
+        h = min(ph - 12, want + top_h + bot_h + 2 * SHADOW + 10)
+        self._h_target = max(top_h + bot_h + 2 * SHADOW + 60, h)
         if anchor is not None and not anchor.isNull():
             right = anchor.center().x() < pw / 2      # elemento a la izquierda → pergamino a la derecha
         elif keep_side:
             right = self.x() > pw / 2 - w / 2
         else:
             right = True
-        x = pw - w - 6 if right else 6
-        self.setGeometry(x, 4, w, self.height() if self.isVisible() else self._h_target)
+        x, y = (pw - w - 6 if right else 6), 4
+        if self._manual is not None:   # lo movió el usuario: se queda donde lo dejó (dentro del panel)
+            x = max(0, min(self._manual[0], pw - w))
+            y = max(0, min(self._manual[1], max(0, ph - self._h_target)))
+        self.setGeometry(x, y, w, self.height() if self.isVisible() else self._h_target)
         self._layout_children(self._h_target)
 
     def _layout_children(self, full_h: int) -> None:
         w = self.width()
-        paper = QRectF(SHADOW + 8, SHADOW + ROD / 2, w - 2 * SHADOW - 16, full_h - 2 * SHADOW - ROD)
-        self.area.setGeometry(int(paper.left()), int(paper.top() + ROD / 2 + 2),
-                              int(paper.width()), int(paper.height() - ROD - 4))
-        self.top_rod.setGeometry(SHADOW, SHADOW, w - 2 * SHADOW, ROD)
-        self.close_btn.setGeometry(int(paper.right() - 30), int(paper.top() + ROD / 2 + 4), 26, 26)
-        self.close_btn.raise_()
+        rw, top_h, bot_h, paper = self._geo(w, full_h)
+        area_top = SHADOW + top_h - 2
+        self.area.setGeometry(int(paper.left() + 6), area_top, int(paper.width() - 12),
+                              int(full_h - SHADOW - bot_h - area_top + 2))
+        self.top_rod.setGeometry(SHADOW, SHADOW, rw, top_h)
+        # el lacre va en la esquina del papel, justo debajo de la madera
+        self.close_btn.setGeometry(int(paper.right() - 46), SHADOW + top_h - 4, 38, 38)
         self._place_bottom_rod()
 
     def _place_bottom_rod(self) -> None:
-        self.bottom_rod.setGeometry(SHADOW, self.height() - SHADOW - ROD, self.width() - 2 * SHADOW, ROD)
+        rw, _top_h, bot_h, _r = self._geo(self.width(), self.height())
+        self.bottom_rod.setGeometry(SHADOW, self.height() - SHADOW - bot_h, rw, bot_h)
         self.bottom_rod.raise_()
         self.top_rod.raise_()
+        self.close_btn.raise_()
+
+    # ------------------------------------------------------------ arrastre
+    def eventFilter(self, obj, ev) -> bool:
+        from PySide6.QtCore import QEvent
+
+        if obj in (self.top_rod, self.bottom_rod):
+            t = ev.type()
+            if t == QEvent.MouseButtonPress and ev.button() == Qt.LeftButton:
+                self._drag_from = ev.globalPosition().toPoint() - self.pos()
+                obj.setCursor(Qt.ClosedHandCursor)
+                return True
+            if t == QEvent.MouseMove and self._drag_from is not None:
+                par = self.parentWidget()
+                pos = ev.globalPosition().toPoint() - self._drag_from
+                x = max(0, min(pos.x(), par.width() - self.width()))
+                y = max(0, min(pos.y(), max(0, par.height() - self.height())))
+                self.move(x, y)
+                self._manual = (x, y)
+                return True
+            if t == QEvent.MouseButtonRelease and self._drag_from is not None:
+                self._drag_from = None
+                obj.setCursor(Qt.OpenHandCursor)
+                return True
+            if t == QEvent.MouseButtonDblClick:
+                self._manual = None
+                self._place(None, keep_side=True)
+                return True
+        return super().eventFilter(obj, ev)
 
     # ------------------------------------------------------------ animación
     def _animate_to(self, h: int, ms: int, curve=QEasingCurve.OutCubic) -> None:
@@ -773,7 +872,7 @@ class ElementScroll(QWidget):
         p = QPainter(pm)
         p.setRenderHint(QPainter.Antialiasing)
         W, H = size.width(), size.height()
-        r = QRectF(SHADOW + 8, SHADOW + ROD / 2, W - 2 * SHADOW - 16, H - 2 * SHADOW - ROD)
+        _rw, _top_h, bot_h, r = self._geo(W, H)
         if r.height() > 2:
             # sombra suave
             for i in range(SHADOW, 0, -2):
@@ -797,16 +896,16 @@ class ElementScroll(QWidget):
             sheet = th.asset("papel.png")
             if not sheet.isNull():   # el papel pintado ya trae bordes, manchas y curvatura
                 p.setRenderHint(QPainter.SmoothPixmapTransform)
-                p.drawPixmap(r.adjusted(-6, -ROD * 0.3, 6, ROD * 0.3), sheet, QRectF(sheet.rect()))
+                p.drawPixmap(r, sheet, QRectF(sheet.rect()))
                 corner = th.asset("esquinero.png")
                 if not corner.isNull() and r.height() > 220:
                     # filigranas a pluma en las esquinas de abajo, apenas marcadas
                     from PySide6.QtGui import QTransform
                     cs = 58.0
-                    p.setOpacity(0.55)
+                    p.setOpacity(0.35)
                     for sx, x in ((1, r.left() + 14), (-1, r.right() - 14)):
                         img = corner.transformed(QTransform().scale(sx, -1))
-                        tgt = QRectF(x if sx > 0 else x - cs, r.bottom() - ROD / 2 - 10 - cs, cs, cs)
+                        tgt = QRectF(x if sx > 0 else x - cs, r.bottom() - bot_h - 6 - cs, cs, cs)
                         p.drawPixmap(tgt, img, QRectF(img.rect()))
                     p.setOpacity(1)
                 p.end()

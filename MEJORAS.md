@@ -31,3 +31,6 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 ## Rendimiento
 - `papel.png` pesa ~940 KB: probar WebP con alfa o bajarlo a 480 px de ancho.
 - El papel del pergamino se reescala en cada cuadro de la animación de apertura: cachear una versión ya escalada al ancho.
+
+## Hecho
+- 2026-12-08 — Pergamino emparejado (proporciones de la imagen), lacre con ✕ visible y pergamino movible desde las varas. Por qué: las piezas no calzaban y el sello no se leía como «cerrar».
