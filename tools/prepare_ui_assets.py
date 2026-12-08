@@ -103,6 +103,7 @@ def main() -> int:
     icons()
     save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "boton.png"))))), "boton.png", 320)
     save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "esquinero.png"))))), "esquinero.png", 160)
+    save(QImage(str(SRC / "marco.png")), "marco.png", 512)
     save(QImage(str(SRC / "splash.png")).convertToFormat(QImage.Format_RGB32), "splash.jpg", 960, 86)
     return 0
 

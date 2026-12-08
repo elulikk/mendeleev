@@ -159,6 +159,9 @@ def run(argv: list[str]) -> int:
 
     win = MainWindow()
     win.setWindowIcon(identity.app_icon())
+    from . import about
+
+    about.install(win)   # ⓘ en la cinta y F1: Acerca de + novedades
     single.activated.connect(lambda: bring_to_front(win) if not splash.isVisible() else None)
     app.processEvents()
     marks["ventana armada"] = time.perf_counter()
