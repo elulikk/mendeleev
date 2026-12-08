@@ -419,8 +419,8 @@ class PeriodicTable(QWidget):
         return {
             "z": f(s * 0.17, QFont.DemiBold),
             "sym": f(s * 0.38, QFont.Bold),
-            "name": f(s * 0.135),
-            "val": f(s * 0.125, QFont.DemiBold),
+            "name": f(s * 0.15),
+            "val": f(s * 0.14, QFont.DemiBold),
             "hdr": f(s * 0.2, QFont.DemiBold),
             "legend": f(max(9, s * 0.2)),
             "title": f(max(10, s * 0.26), QFont.DemiBold),
@@ -457,7 +457,8 @@ class PeriodicTable(QWidget):
         radius = s * 0.11
         show_small = s >= 46 or (self._asp > 1.2 and s >= 34)
         lamina_on = self.is_lamina()
-        lamina_detail = s >= 58          # debajo de eso la columna de datos no se lee
+        lamina_level = lamina.level_for(s)   # cuánto detalle entra legible en la casilla
+        self._lamina_level = lamina_level
         family = self.font().family()
 
         # cabeceras
@@ -497,7 +498,7 @@ class PeriodicTable(QWidget):
                 p.setBrush(Qt.NoBrush)
                 p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
             if lamina_on:
-                lamina.paint_cell(p, r, e, fg, family, detail=lamina_detail)
+                lamina.paint_cell(p, r, e, fg, family, level=lamina_level)
                 continue
             pad = s * 0.07
             inner = r.adjusted(pad, pad * 0.6, -pad, -pad * 0.6)
@@ -749,7 +750,8 @@ class PeriodicTable(QWidget):
         z = self._hover or self._selected or 4
         er = self._explain_rect
         dpr = self.devicePixelRatioF()
-        key = (z, er.width(), er.height(), dpr, self._mode, id(self._cache))
+        level = getattr(self, "_lamina_level", lamina.FULL)
+        key = (z, er.width(), er.height(), dpr, self._mode, id(self._cache), level)
         if self._explain_cache is None or self._explain_cache[0] != key:
             pm = QPixmap(round(er.width() * dpr), round(er.height() * dpr))
             pm.setDevicePixelRatio(dpr)
@@ -761,7 +763,7 @@ class PeriodicTable(QWidget):
             bg = self._fill(e)
             fg = th.readable_text(bg) if self._mode in ("heat", "temp") else QColor(t.cell_text)
             lamina.paint_explained(q, QRectF(0, 0, er.width(), er.height()), e, bg, QColor(bg.darker(165)),
-                                   fg, QColor(t.text_muted), self.font().family())
+                                   fg, QColor(t.text_muted), self.font().family(), level=level)
             q.end()
             self._explain_cache = (key, pm)
         p.drawPixmap(er.topLeft(), self._explain_cache[1])

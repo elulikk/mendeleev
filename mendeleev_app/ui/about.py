@@ -118,7 +118,7 @@ class AboutDialog(QDialog):
         frame_css = (f"border-image: url({marco}) 64 64 64 64 stretch; border-width: 32px;"
                      if t.paper and not th.asset("marco.png").isNull() else f"border: 1px solid {t.border};")
         display = f"font-family: '{t.display_family}';" if t.display_family else "font-weight: 700;"
-        self.setStyleSheet(f"""
+        self.setStyleSheet(th.qss(f"""
 QDialog#AboutDialog {{ background: {t.surface}; }}
 QFrame#AboutFrame {{ {frame_css} }}
 QLabel#AboutTitle {{ font-size: 30pt; color: {t.text}; {display} }}
@@ -126,7 +126,7 @@ QLabel#AboutSub {{ color: {t.text_muted}; }}
 QLabel#AboutText {{ font-size: 10.5pt; }}
 QTextBrowser#AboutNews {{ background: transparent; border: none; }}
 QTabWidget#AboutTabs::pane {{ border: 1px solid {t.border}; border-radius: 6px; }}
-""")
+"""))
 
 
 def show_about(parent: QWidget | None = None, tab: int = 0) -> None:

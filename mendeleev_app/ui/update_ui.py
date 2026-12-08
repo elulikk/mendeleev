@@ -173,7 +173,7 @@ class UpdateDialog(QDialog):
         frame_css = (f"border-image: url({marco}) 64 64 64 64 stretch; border-width: 32px;"
                      if t.paper and not th.asset("marco.png").isNull() else f"border: 1px solid {t.border};")
         display = f"font-family: '{t.display_family}';" if t.display_family else "font-weight: 700;"
-        self.setStyleSheet(f"""
+        self.setStyleSheet(th.qss(f"""
 QDialog#UpdateDialog {{ background: {t.surface}; }}
 QFrame#UpdateFrame {{ {frame_css} }}
 QLabel#UpdateTitle {{ font-size: 20pt; color: {t.text}; {display} }}
@@ -181,7 +181,7 @@ QLabel#UpdateSub, QLabel#UpdateNote {{ color: {t.text_muted}; }}
 QTextBrowser#UpdateNews {{ background: transparent; border: 1px solid {t.border}; border-radius: 6px; padding: 6px; }}
 QProgressBar {{ background: {t.border}; border: none; border-radius: 4px; }}
 QProgressBar::chunk {{ background: {t.accent}; border-radius: 4px; }}
-""")
+"""))
 
     def _start(self) -> None:
         self.go.setEnabled(False)

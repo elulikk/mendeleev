@@ -62,8 +62,12 @@ class CardHeader(QWidget):
         self._e: dict | None = None
         self._compact = compact
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.setFixedHeight(96 if compact else 150)
-        th.manager().changed.connect(lambda _t: self.update())
+        self.setFixedHeight(th.px(96 if compact else 150))
+        th.manager().changed.connect(self._on_theme)
+
+    def _on_theme(self, _t) -> None:
+        self.setFixedHeight(th.px(96 if self._compact else 150))
+        self.update()
 
     def set_element(self, e: dict | None) -> None:
         self._e = e
@@ -122,14 +126,14 @@ class CardHeader(QWidget):
         x = tr.right() + pad
         avail = W - x - pad
         p.setPen(QColor(t.text))
-        name_f = font(22 if self._compact else 30, QFont.Bold)
+        name_f = font(th.px(22 if self._compact else 30), QFont.Bold)
         p.setFont(name_f)
         fm = QFontMetricsF(name_f)
         ny = pad - 2
         p.drawText(QRectF(x, ny, avail, fm.height()), Qt.AlignLeft | Qt.AlignTop,
                    fm.elidedText(e["name"], Qt.ElideRight, avail))
         y = ny + fm.height()
-        small = font(11 if self._compact else 12)
+        small = font(th.px(11 if self._compact else 12))
         p.setFont(small)
         sfm = QFontMetricsF(small)
         if not self._compact and e.get("name_en"):
@@ -186,12 +190,12 @@ class PropertySelector(QFrame):
         known = {p.key for p in PROPERTIES}
         self._extra = [k for k in keys if k not in known]
         self.setObjectName("PaletteFrame")
-        self.setFixedSize(420, 540)
+        self.setFixedSize(th.px(420), th.px(540))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 12, 12, 12)
         lay.setSpacing(8)
         title = QLabel(title)
-        title.setStyleSheet("font-weight: 700; font-size: 11pt;")
+        title.setObjectName("SelectorTitle")
         lay.addWidget(title)
         row = QHBoxLayout()
         row.setSpacing(6)
@@ -438,6 +442,7 @@ class ElementCard(QWidget):
                 lab = QLabel(PROP_BY_KEY[k].label)
                 lab.setObjectName("PropLabel")
                 lab.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+                lab.setWordWrap(True)   # con letra grande, los rótulos largos bajan de renglón
                 val = QLabel("—")
                 val.setObjectName("PropValue")
                 val.setWordWrap(True)

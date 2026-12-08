@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### ✨ Agregado
+- 🔠 **Tamaño de letra** en Vista → Apariencia: Normal, Grande y Muy grande (también con Ctrl+más / Ctrl+menos). Se aplica al instante en toda la app (cinta, ficha lateral, pergamino, comparar, 3D, exportar, Acerca de) y se recuerda.
+
+### 🔧 Cambiado
+- 👓 **Letra más grande por defecto** («Grande», +20 %) para leer cómodo en un monitor de 22" a 1080p; los textos más chicos (rótulos de la cinta, fichas del pergamino) suben además un punto.
+- 📜 Casilla **«Lámina»** legible en pantalla: con casillas chicas muestra **tres datos grandes** (electronegatividad, punto de fusión y densidad) en vez de los siete microscópicos, con masa y nombre más grandes; la lámina completa vuelve sola cuando la casilla es grande. La casilla explicada muestra lo mismo que se ve en la tabla.
+- La ficha lateral se ensancha con la letra y los rótulos largos bajan de renglón en vez de cortar los valores.
+
 ## [0.2.0] - 2026-12-08
 
 ### ✨ Agregado

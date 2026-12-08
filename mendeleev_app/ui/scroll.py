@@ -599,16 +599,16 @@ QWidget#ScrollContent {{ background: transparent; }}
 QWidget#ScrollContent QLabel {{ color: {INK}; background: transparent; font-family: "Palatino Linotype", "Book Antiqua", serif; }}
 QWidget#ScrollContent QLabel#ScrollName {{ font-family: "Monotype Corsiva", "Palatino Linotype", serif; font-size: 30pt; color: {INK}; }}
 QWidget#ScrollContent QLabel#ScrollSub {{ color: {INK_MUTED}; font-size: 10pt; }}
-QWidget#ScrollContent QLabel#ScrollBlurb {{ color: {INK_MUTED}; font-style: italic; font-size: 9.5pt; }}
+QWidget#ScrollContent QLabel#ScrollBlurb {{ color: {INK_MUTED}; font-style: italic; font-size: 10pt; }}
 QWidget#ScrollContent QLabel#ScrollSection {{ font-family: "Monotype Corsiva", "Palatino Linotype", serif; font-size: 17pt; color: {SEAL}; }}
 QWidget#ScrollContent QLabel#ScrollStory {{ font-size: 10.5pt; }}
 QWidget#ScrollContent QLabel#ScrollCurio {{ font-size: 10pt; color: #3d2c1e; background: rgba(140, 47, 35, 0.07);
     border-left: 3px solid {SEAL}; padding: 5px 8px; }}
 QFrame#ScrollFact {{ background: rgba(255, 250, 238, 0.45); border: 1px solid rgba(110, 85, 60, 0.28); border-radius: 9px; }}
-QWidget#ScrollContent QLabel#ScrollFactLabel {{ color: {INK_FAINT}; font-size: 7.5pt; letter-spacing: 1px; font-weight: 600; }}
+QWidget#ScrollContent QLabel#ScrollFactLabel {{ color: {INK_FAINT}; font-size: 8.5pt; letter-spacing: 1px; font-weight: 600; }}
 QWidget#ScrollContent QLabel#ScrollFactValue {{ font-size: 11.5pt; font-weight: 700; }}
-QWidget#ScrollContent QLabel#ScrollFactHint {{ color: {INK_MUTED}; font-size: 8.5pt; font-style: italic; }}
-QWidget#ScrollContent QLabel#ScrollFoot {{ color: {INK_FAINT}; font-size: 8pt; font-style: italic; }}
+QWidget#ScrollContent QLabel#ScrollFactHint {{ color: {INK_MUTED}; font-size: 9pt; font-style: italic; }}
+QWidget#ScrollContent QLabel#ScrollFoot {{ color: {INK_FAINT}; font-size: 9pt; font-style: italic; }}
 QPushButton#ScrollBtn, QPushButton#ScrollBtnSeal {{ font-family: "Palatino Linotype", serif; font-size: 10pt;
     padding: 5px 14px; border-radius: 8px; color: {INK}; background: rgba(255, 250, 238, 0.55);
     border: 1px solid rgba(110, 85, 60, 0.45); }}
@@ -746,12 +746,13 @@ class ScrollContent(QWidget):
             self._fit_name(inner_w)
 
     def _fit_name(self, inner_w: int) -> None:
-        """Achica la letra del nombre (de 30 a 14 pt) si no entra al lado del sello."""
+        """Achica la letra del nombre (de 30 a 14 pt, por la escala de texto) si no entra al lado del sello."""
         m = self.layout().contentsMargins()
         avail = inner_w - 10 - m.left() - m.right() - self.seal.width() - 14 - 4
         f = QFont(self.name.font())
-        pt = 30.0
-        while pt > 14:
+        k = th.text_scale()
+        pt = round(30.0 * k)
+        while pt > 14 * k:
             f.setPointSizeF(pt)
             if QFontMetrics(f).horizontalAdvance(self.name.text()) <= avail:
                 break
@@ -800,7 +801,8 @@ class ElementScroll(QWidget):
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
         self.setObjectName("ElementScroll")
-        self.setStyleSheet(SCROLL_QSS)
+        self.setStyleSheet(th.qss(SCROLL_QSS))
+        th.manager().changed.connect(self._on_theme)
         self._e: dict | None = None
         self._h_target = 0
         self._paper_cache: tuple[QSize, QPixmap] | None = None
@@ -836,6 +838,12 @@ class ElementScroll(QWidget):
         self._anim.valueChanged.connect(self._on_height)
         self._anim.finished.connect(self._on_anim_done)
         self.hide()
+
+    def _on_theme(self, _t) -> None:
+        """Cambió el tema o el tamaño del texto: se vuelve a estilar y a medir."""
+        self.setStyleSheet(th.qss(SCROLL_QSS))
+        self.content._name_pt = 0.0
+        self.reposition()
 
     # ------------------------------------------------------------ API
     def z(self) -> int:
@@ -896,7 +904,7 @@ class ElementScroll(QWidget):
     def _place(self, anchor: QRectF | None, keep_side: bool) -> None:
         par = self.parentWidget()
         pw, ph = par.width(), par.height()
-        w = min(WIDTH + 2 * SHADOW, max(MIN_WIDTH, int(pw * 0.52)))
+        w = min(th.px(WIDTH) + 2 * SHADOW, max(MIN_WIDTH, int(pw * 0.52)))
         _rw, top_h, bot_h, paper = self._geo(w, 1000)
         inner_w = int(paper.width()) - 12
         self.content.fit(inner_w)

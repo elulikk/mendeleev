@@ -153,7 +153,7 @@ class MainWindow(QWidget):
         self.stack = QStackedWidget()
         self.stack.addWidget(self.card)
         self.stack.addWidget(self.compare)
-        self.stack.setMinimumWidth(330)
+        self.stack.setMinimumWidth(th.px(330))
 
         table_pane = QWidget()
         table_pane.setObjectName("TablePane")
@@ -203,6 +203,8 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self._escape)
         QShortcut(QKeySequence("F11"), self, activated=self.toggle_maximized)
         QShortcut(QKeySequence("Ctrl+T"), self, activated=self.toggle_theme)
+        for seq, step in (("Ctrl++", 1), ("Ctrl+=", 1), ("Ctrl+-", -1)):
+            QShortcut(QKeySequence(seq), self, activated=lambda s=step: self.step_text_scale(s))
         QShortcut(QKeySequence("Ctrl+1"), self, activated=lambda: self.set_mode("category"))
         QShortcut(QKeySequence("Ctrl+2"), self, activated=lambda: self.set_mode("heat"))
         QShortcut(QKeySequence("Ctrl+3"), self, activated=lambda: self.set_mode("temp"))
@@ -246,7 +248,7 @@ class MainWindow(QWidget):
         self.btn_temp.clicked.connect(lambda: self.set_mode("temp"))
 
         self.heat_combo = QComboBox()
-        self.heat_combo.setMinimumWidth(230)
+        self.heat_combo.setMinimumWidth(th.px(230))
         self.heat_combo.setMaxVisibleItems(20)
         for p in NUMERIC_PROPS:
             self.heat_combo.addItem(p.label, p.key)
@@ -261,7 +263,7 @@ class MainWindow(QWidget):
         self.heat_group = RibbonGroup("Propiedad del mapa de calor", hv)
 
         self.cell_btn = QPushButton()
-        self.cell_btn.setMinimumWidth(190)
+        self.cell_btn.setMinimumWidth(th.px(190))
         self.cell_btn.setToolTip("Qué datos se ven en cada casilla: elegí los que quieras, la casilla se agranda sola")
         self.cell_btn.clicked.connect(self._open_cell_selector)
         self.cell_group = RibbonGroup("En la casilla", self.cell_btn)
@@ -281,6 +283,18 @@ class MainWindow(QWidget):
         self.legend_check.toggled.connect(lambda on: self._set_overlays(legend=on))
         self.explain_check.toggled.connect(lambda on: self._set_overlays(explain=on))
         self.legend_below_check.toggled.connect(lambda on: self._set_overlays(below=on))
+        self.text_combo = QComboBox()
+        for key, label in th.TEXT_SCALE_LABELS.items():
+            self.text_combo.addItem(label, key)
+        self.text_combo.setCurrentIndex(self.text_combo.findData(th.text_scale_key()))
+        self.text_combo.setToolTip("Tamaño de la letra en toda la app (Ctrl+más / Ctrl+menos)")
+        self.text_combo.currentIndexChanged.connect(lambda _i: self.set_text_scale(self.text_combo.currentData()))
+        text_lbl = QLabel("Tamaño de letra")
+        text_lbl.setObjectName("Muted")
+        tv = QVBoxLayout()
+        tv.setSpacing(4)
+        tv.addWidget(text_lbl)
+        tv.addWidget(self.text_combo)
         ov = QVBoxLayout()
         ov.setSpacing(6)
         ov.addWidget(self.legend_check)
@@ -288,7 +302,7 @@ class MainWindow(QWidget):
         ov.addWidget(self.explain_check)
         rb.add_tab("Vista", RibbonGroup("Colorear por", seg), self.heat_group, self.cell_group,
                    RibbonGroup("Sobre la tabla", ov),
-                   RibbonGroup("Apariencia", self.theme_btn, self.panel_btn))
+                   RibbonGroup("Apariencia", self.theme_btn, self.panel_btn, tv))
 
         # --- Temperatura (slider)
         rb.add_tab("Temperatura", RibbonGroup("Ver cómo se derriten y evaporan los elementos", self.temp_bar))
@@ -382,7 +396,7 @@ class MainWindow(QWidget):
         if isinstance(split, QByteArray) and not split.isEmpty():
             self.splitter.restoreState(split)
         else:
-            self.splitter.setSizes([1060, 400])
+            self.splitter.setSizes([1060, th.px(400)])
         # el panel lateral arranca oculto: la info se ve en el pergamino al hacer clic
         self._panel_before_compare: bool | None = None
         self.set_side_panel(st.get_bool("ui/side_panel", False), save=False)
@@ -491,9 +505,10 @@ class MainWindow(QWidget):
         if on and not self.stack.isVisible():
             sizes = self.splitter.sizes()
             self.stack.setVisible(True)
-            if len(sizes) == 2 and sizes[1] < 300:
+            want = th.px(400)
+            if len(sizes) == 2 and sizes[1] < want - 20:   # angosto para la letra actual
                 total = sum(sizes)
-                self.splitter.setSizes([total - 400, 400])
+                self.splitter.setSizes([total - want, want])
             self.card.set_element(repo.by_z(self.table.selected()))
         elif not on:
             self.stack.setVisible(False)
@@ -515,6 +530,31 @@ class MainWindow(QWidget):
         name = order[(order.index(cur) + 1) % len(order)] if cur in order else order[0]
         st.put("ui/theme", name)
         th.manager().set_theme(name)
+
+    def set_text_scale(self, key: str) -> None:
+        """Tamaño de la letra de toda la app (se guarda y se aplica al instante)."""
+        if key not in th.TEXT_SCALES or key == th.text_scale_key():
+            return
+        st.put("ui/text_scale", key)
+        th.set_text_scale(key)
+        self.heat_combo.setMinimumWidth(th.px(230))
+        self.cell_btn.setMinimumWidth(th.px(190))
+        self.stack.setMinimumWidth(th.px(330))
+        sizes = self.splitter.sizes()
+        if self.stack.isVisible() and len(sizes) == 2 and sizes[1] < th.px(400) - 20:
+            self.splitter.setSizes([sum(sizes) - th.px(400), th.px(400)])
+        i = self.text_combo.findData(key)
+        if i != self.text_combo.currentIndex():
+            self.text_combo.blockSignals(True)
+            self.text_combo.setCurrentIndex(i)
+            self.text_combo.blockSignals(False)
+        self.show_toast(f"Texto: {th.TEXT_SCALE_LABELS[key].lower()}")
+
+    def step_text_scale(self, step: int) -> None:
+        keys = list(th.TEXT_SCALES)
+        i = keys.index(th.text_scale_key()) + step
+        if 0 <= i < len(keys):
+            self.set_text_scale(keys[i])
 
     def _apply_theme_button(self, name: str) -> None:
         order = th.THEME_ORDER

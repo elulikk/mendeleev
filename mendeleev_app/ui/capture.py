@@ -12,11 +12,13 @@ from PySide6.QtWidgets import QApplication
 
 
 def run(win, out_dir: str) -> None:
+    import os
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     win.closeEvent = lambda ev: ev.accept()  # no pisar preferencias del usuario
     win.showNormal()
-    win.resize(1480, 860)
+    w, h = (int(v) for v in os.environ.get("MENDELEEV_CAPTURE_SIZE", "1480x860").split("x"))
+    win.resize(w, h)
     app = QApplication.instance()
     from . import settings as st
     last = st.store().value("element/last")
@@ -70,6 +72,12 @@ def run(win, out_dir: str) -> None:
         for z in (29, 47, 79):
             win._toggle_compare(z)
         shot("comparacion.png")
+        if os.environ.get("MENDELEEV_CAPTURE_RIBBON"):   # la cinta abierta en Vista (para revisar la letra)
+            win.clear_compare()
+            win.ribbon.set_collapsed(False, save=False)
+            win.ribbon.set_current(0, silent=True)
+            shot("cinta_vista.png")
+            win.ribbon.set_collapsed(True, save=False)
         if last is not None:
             st.put("element/last", last)
         QTimer.singleShot(100, app.quit)

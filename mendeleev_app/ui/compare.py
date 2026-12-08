@@ -28,7 +28,7 @@ class MiniTile(QWidget):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
     def sizeHint(self) -> QSize:
-        return QSize(COL_W, 112)
+        return QSize(th.px(COL_W), 112)
 
     def paintEvent(self, ev) -> None:
         e = self._e
@@ -83,7 +83,7 @@ class CompareView(QWidget):
         tl = QHBoxLayout(top)
         tl.setContentsMargins(16, 12, 16, 8)
         title = QLabel("Comparar")
-        title.setStyleSheet("font-size: 15pt; font-weight: 700;")
+        title.setObjectName("CompareTitle")
         tl.addWidget(title)
         self.hint = QLabel()
         self.hint.setObjectName("Muted")
@@ -103,7 +103,7 @@ class CompareView(QWidget):
 
     @staticmethod
     def preferred_width(n: int) -> int:
-        return 16 * 2 + LABEL_W + n * (COL_W + 12) + 14
+        return 16 * 2 + th.px(LABEL_W) + n * (th.px(COL_W) + 12) + 14
 
     def set_data(self, zs: list[int], keys: list[str]) -> None:
         self._zs, self._keys = list(zs), list(keys)
@@ -152,7 +152,7 @@ class CompareView(QWidget):
                 lab = QLabel(prop.label)
                 lab.setObjectName("PropLabel")
                 lab.setWordWrap(True)
-                lab.setFixedWidth(LABEL_W)
+                lab.setFixedWidth(th.px(LABEL_W))
                 grid.addWidget(lab, row, 0, Qt.AlignTop)
                 vals = [e.get(k) for e in els]
                 best = None

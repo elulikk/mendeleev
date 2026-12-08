@@ -15,6 +15,10 @@
     │ [He] 2s²                     │
     └──────────────────────────────┘
 
+En pantalla, con casillas de menos de FULL_MIN_W px de ancho, la columna completa no se
+lee: va la versión «resumida» (masa, símbolo, Z, nombre y tres datos con letra grande).
+La completa queda para casillas grandes (pantallas grandes o la casilla explicada).
+
 Solo QPainter, sin estado: lo usan la tabla (con la capa estática cacheada) y la
 casilla explicada de la leyenda. Los colores los decide quien llama.
 """
@@ -40,6 +44,29 @@ VALUE_ROWS = (
     ("density", "Densidad (g/cm³)"),
     ("radius_a", "Radio atómico (Å)"),
 )
+
+# versión resumida: pocos datos, letra grande (para leer cómodo en un monitor común)
+REDUCED_ROWS = (
+    ("electronegativity", "Electronegatividad (Pauling)"),
+    ("melting_point", "Punto de fusión (°C)"),
+    ("density", "Densidad (g/cm³)"),
+)
+FULL_MIN_W = 130    # px de ancho desde donde la columna de 7 datos se lee (letra ≥ 11 px)
+MIN_DETAIL_W = 50   # debajo de esto solo masa, símbolo, Z y nombre
+
+FULL, REDUCED, MINIMAL = "full", "reduced", "min"
+
+
+def level_for(width: float) -> str:
+    """Cuánto detalle entra legible en una casilla de este ancho."""
+    if width >= FULL_MIN_W:
+        return FULL
+    return REDUCED if width >= MIN_DETAIL_W else MINIMAL
+
+
+def rows_for(level: str) -> tuple[tuple[str, str], ...]:
+    return VALUE_ROWS if level == FULL else REDUCED_ROWS if level == REDUCED else ()
+
 
 _SUP = str.maketrans("0123456789+-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻")
 
@@ -89,13 +116,13 @@ def config_text(conf: str | None) -> str:
     return " ".join(out)
 
 
-def values(e: dict) -> list[str]:
-    """Los 7 datos de la columna derecha, ya formateados."""
+def values(e: dict, rows=VALUE_ROWS) -> list[str]:
+    """Los datos de la columna derecha, ya formateados."""
     ie = e.get("ionization_energy")
     r = e.get("atomic_radius")
     num = repo.format_number
     out = []
-    for key, _ in VALUE_ROWS:
+    for key, _ in rows:
         if key == "oxidation_states":
             out.append(oxidation_text(e.get(key)))
         elif key == "ionization_ev":
@@ -148,6 +175,10 @@ class Fonts:
         self.latin = f(w * 0.075, QFont.DemiBold, italic=True)
         self.conf = f(w * 0.085, QFont.Normal)
         self.val = f(w * 0.088, QFont.DemiBold)
+        # resumida: menos datos, más letra
+        self.mass_big = f(w * 0.15, QFont.Bold)
+        self.name_big = f(w * 0.135, QFont.Bold)
+        self.val_big = f(w * 0.15, QFont.DemiBold)
 
     @classmethod
     def get(cls, family: str, w: float) -> "Fonts":
@@ -267,7 +298,7 @@ def paint_crystal_icon(p: QPainter, rect: QRectF, structure: str | None, color: 
 class Geometry:
     """Rectángulos de cada dato dentro de la casilla (sirven también para las flechas de la leyenda)."""
 
-    def __init__(self, r: QRectF) -> None:
+    def __init__(self, r: QRectF, level: str = FULL) -> None:
         w, h = r.width(), r.height()
         pad = w * 0.06
         self.pad = pad
@@ -286,25 +317,34 @@ class Geometry:
         self.latin = QRectF(r.left() + pad, r.top() + h * 0.80, w * 0.72, h * 0.085)
         self.icon = QRectF(r.right() - pad - h * 0.1, r.top() + h * 0.79, h * 0.1, h * 0.1)
         self.conf = QRectF(r.left() + pad, r.top() + h * 0.885, w - 2 * pad, h * 0.105)
-        n = len(VALUE_ROWS)
-        lh = self.col.height() / n
+        if level != FULL:
+            # resumida: la columna es más ancha y baja hasta el nombre; el nombre ocupa el pie
+            col_bot = r.top() + h * 0.70
+            self.col = QRectF(r.left() + w * 0.50, col_top, w * 0.50 - pad, col_bot - col_top)
+            self.sym = QRectF(r.left() + pad * 0.8, col_top, w * 0.48, h * 0.29)
+            self.name = QRectF(r.left() + pad, r.top() + h * 0.73, w - 2 * pad, h * 0.19)
+        n = len(rows_for(level))
+        lh = self.col.height() / max(1, n)
         self.rows = [QRectF(self.col.left(), self.col.top() + i * lh, self.col.width(), lh) for i in range(n)]
 
 
-def paint_cell(p: QPainter, r: QRectF, e: dict, fg: QColor, family: str, *, detail: bool = True) -> None:
+def paint_cell(p: QPainter, r: QRectF, e: dict, fg: QColor, family: str, *, level: str = FULL) -> None:
     """Contenido de la casilla (el fondo y el borde los pinta quien llama).
 
-    Con `detail=False` (casilla chica) quedan masa, símbolo, Z y nombre.
+    `level`: FULL (lámina completa), REDUCED (tres datos grandes) o MINIMAL
+    (masa, símbolo, Z y nombre). Ver `level_for()`.
     """
-    g = Geometry(r)
+    g = Geometry(r, level)
     F = Fonts.get(family, r.width())
+    full = level == FULL
     muted = QColor(fg)
-    muted.setAlphaF(0.82)
+    muted.setAlphaF(0.82 if full else 0.9)
     # cabecera: masa · óxido · isótopos, con una línea abajo
     p.setPen(fg)
-    _fit(p, F.mass, g.mass, mass_text(e), Qt.AlignLeft | Qt.AlignVCenter)
-    if detail:
+    _fit(p, F.mass if full else F.mass_big, g.mass, mass_text(e), Qt.AlignLeft | Qt.AlignVCenter)
+    if level != MINIMAL:
         paint_oxide_dot(p, g.dot, e.get("oxide_character"), fg)
+    if full:
         n = e.get("isotope_count")
         if n:
             p.setPen(muted)
@@ -317,13 +357,15 @@ def paint_cell(p: QPainter, r: QRectF, e: dict, fg: QColor, family: str, *, deta
     p.setPen(fg)
     _fit(p, F.sym, g.sym, e["symbol"], Qt.AlignLeft | Qt.AlignVCenter)
     _fit(p, F.z, g.z, str(e["z"]), Qt.AlignLeft | Qt.AlignVCenter)
-    _fit(p, F.name, g.name, e["name"].upper(), Qt.AlignLeft | Qt.AlignVCenter)
-    if not detail:
+    _fit(p, F.name if full else F.name_big, g.name, e["name"].upper(), Qt.AlignLeft | Qt.AlignVCenter)
+    if level == MINIMAL:
         return
     # columna de datos a la derecha
     p.setPen(muted)
-    for rect, txt in zip(g.rows, values(e)):
-        _fit(p, F.val, rect, txt, Qt.AlignRight | Qt.AlignVCenter)
+    for rect, txt in zip(g.rows, values(e, rows_for(level))):
+        _fit(p, F.val if full else F.val_big, rect, txt, Qt.AlignRight | Qt.AlignVCenter)
+    if not full:
+        return
     latin = e.get("name_latin")
     if latin:
         _fit(p, F.latin, g.latin, f"({latin.upper()})", Qt.AlignLeft | Qt.AlignVCenter)
@@ -345,16 +387,21 @@ TOP_LABEL = ("dot", "Carácter ácido-base del óxido")
 
 
 def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QColor, fg: QColor,
-                     label_color: QColor, family: str, radius_k: float = 0.11) -> None:
-    """Casilla grande con flechas que explican cada dato (como la del Berilio en la lámina)."""
-    n_right = len(VALUE_ROWS) + 3          # isótopos + 7 datos + estructura + referencia de colores
+                     label_color: QColor, family: str, radius_k: float = 0.11, level: str = FULL) -> None:
+    """Casilla grande con flechas que explican cada dato (como la del Berilio en la lámina).
+
+    `level` es el de las casillas de la tabla: se explica lo que de verdad se ve en ellas."""
+    full = level == FULL
+    value_rows = rows_for(REDUCED if level == MINIMAL else level)
+    left_labels = LEFT_LABELS if full else tuple(x for x in LEFT_LABELS if x[0] in ("mass", "sym", "z", "name"))
+    n_right = len(value_rows) + (3 if full else 1)   # [isótopos] + datos + [estructura] + colores
     label_px = max(8.0, min(area.height() * 0.062, area.width() * 0.024))
     for _ in range(2):    # la letra no puede ser más alta que el lugar de cada rótulo de la derecha
         lf = QFont(family)
         lf.setPixelSize(round(label_px))
         fm = QFontMetricsF(lf)
-        left_w = max(fm.horizontalAdvance(t) for _, t in LEFT_LABELS) + label_px * 2.2
-        right_w = (max(fm.horizontalAdvance(t) for _, t in VALUE_ROWS + (("", "Estructura cristalina"),))
+        left_w = max(fm.horizontalAdvance(t) for _, t in left_labels) + label_px * 2.2
+        right_w = (max(fm.horizontalAdvance(t) for _, t in value_rows + (("", "Estructura cristalina"),))
                    + label_px * 2.6)
         top_h = label_px * 2.4
         ch = area.height() - top_h - label_px * 0.4
@@ -371,8 +418,9 @@ def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QC
     p.setPen(QPen(border, max(1.0, cw * 0.02)))
     p.setBrush(fill)
     p.drawRoundedRect(cell, rad, rad)
-    paint_cell(p, cell, e, fg, family)
-    g = Geometry(cell)
+    cell_level = FULL if full else REDUCED
+    paint_cell(p, cell, e, fg, family, level=cell_level)
+    g = Geometry(cell, cell_level)
 
     p.setFont(lf)
     pen = QPen(label_color, max(0.8, label_px * 0.09))
@@ -390,7 +438,7 @@ def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QC
                                  QPointF(b.x() - ux * s + uy * s * 0.55, b.y() - uy * s - ux * s * 0.55)]))
 
     # izquierda
-    for key, text in LEFT_LABELS:
+    for key, text in left_labels:
         tr = getattr(g, key)
         y = tr.center().y()
         p.setPen(label_color)
@@ -398,8 +446,9 @@ def paint_explained(p: QPainter, area: QRectF, e: dict, fill: QColor, border: QC
                    Qt.AlignRight | Qt.AlignVCenter, text)
         arrow(QPointF(area.left() + left_w - label_px * 1.4, y), QPointF(tr.left() - label_px * 0.15, y))
     # derecha: los 7 datos + estructura
-    rows = ([(g.iso, "Número de isótopos")] + list(zip(g.rows, (t for _, t in VALUE_ROWS)))
-            + [(g.icon, "Estructura cristalina")])
+    rows = list(zip(g.rows, (t for _, t in value_rows)))
+    if full:
+        rows = [(g.iso, "Número de isótopos")] + rows + [(g.icon, "Estructura cristalina")]
     x_txt = cell.right() + label_px * 2.2
     # los rótulos van parejos a lo alto de la casilla (las filas son más bajas que la letra)
     # y la flecha baja o sube en diagonal hasta su dato

@@ -5,6 +5,7 @@ categorías vienen de `core/palette.py`; acá solo se ajustan al fondo del tema.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from PySide6.QtCore import QObject, Signal
@@ -174,6 +175,52 @@ class ThemeManager(QObject):
         return c
 
 
+# ------------------------------------------------------------ tamaño del texto
+# Escala única para toda la letra de la interfaz (QSS en pt y fuentes pintadas en px).
+# «Grande» es el punto de partida: pensado para leer cómodo en un monitor de 22" a 1080p.
+TEXT_SCALES = {"normal": 1.0, "grande": 1.2, "muy_grande": 1.4}
+TEXT_SCALE_LABELS = {"normal": "Normal", "grande": "Grande", "muy_grande": "Muy grande"}
+TEXT_SCALE_DEFAULT = "grande"
+_text_key = TEXT_SCALE_DEFAULT
+_FONT_SIZE_RE = re.compile(r"font-size:\s*([\d.]+)(pt|px)")
+
+
+def text_scale_key() -> str:
+    return _text_key
+
+
+def text_scale() -> float:
+    return TEXT_SCALES[_text_key]
+
+
+def set_text_scale(key: str, notify: bool = True) -> None:
+    """Cambia la escala; con notify todo lo que escucha el tema se vuelve a estilar."""
+    global _text_key
+    key = key if key in TEXT_SCALES else TEXT_SCALE_DEFAULT
+    if key == _text_key:
+        return
+    _text_key = key
+    if notify:
+        manager().changed.emit(current())
+
+
+def px(v: float) -> int:
+    """Tamaño en píxeles ya escalado (para fuentes y alturas de widgets pintados)."""
+    return round(v * text_scale())
+
+
+def qss(text: str) -> str:
+    """Escala todos los `font-size: Npt|px` de un QSS."""
+    k = text_scale()
+    if k == 1.0:
+        return text
+    def scaled(m: re.Match) -> str:
+        v = float(m.group(1)) * k
+        return f"font-size: {round(v)}px" if m.group(2) == "px" else f"font-size: {v:.3g}pt"
+
+    return _FONT_SIZE_RE.sub(scaled, text)
+
+
 _manager: ThemeManager | None = None
 
 
@@ -331,7 +378,11 @@ def paper_texture(base: str = "#e3d5b8", size: int = 256):
 
 
 def stylesheet(t: Theme) -> str:
-    """QSS global. Se recalcula solo al cambiar de tema."""
+    """QSS global, ya escalado al tamaño de texto elegido. Se recalcula al cambiar de tema o de escala."""
+    return qss(_stylesheet(t))
+
+
+def _stylesheet(t: Theme) -> str:
     check, dash = _icons()
     if t.paper:
         _pm, tex = paper_texture(t.window)
@@ -390,8 +441,8 @@ QTabBar#RibbonTabs::tab {{ padding: 6px 16px; margin-right: 2px; color: {t.text_
 QTabBar#RibbonTabs::tab:hover {{ color: {t.text}; }}
 QTabBar#RibbonTabs::tab:selected {{ color: {t.text}; background: {t.surface_alt}; border-color: {t.border}; }}
 QWidget#RibbonGroup {{ background: transparent; border-right: 1px solid {t.border}; }}
-QLabel#RibbonCaption {{ color: {t.text_faint}; font-size: 8pt; letter-spacing: 0.5px; }}
-QToolButton#RibbonBig, QToolButton#RibbonBigAccent {{ padding: 6px 10px; min-height: 52px; font-size: 9pt; }}
+QLabel#RibbonCaption {{ color: {t.text_faint}; font-size: 9pt; letter-spacing: 0.5px; }}
+QToolButton#RibbonBig, QToolButton#RibbonBigAccent {{ padding: 6px 10px; min-height: 52px; font-size: 9.5pt; }}
 QToolButton#RibbonBigAccent {{ background: {t.accent}; color: {t.accent_text}; border-color: {t.accent}; font-weight: 700; }}
 QToolButton#RibbonBigAccent:hover {{ border-color: {t.text}; }}
 QPushButton#TempPreset {{ padding: 3px 9px; font-size: 9pt; color: {t.text_muted}; }}
@@ -407,11 +458,13 @@ QWidget#CardPanel {{ {paper_surface} border-left: 1px solid {t.border}; }}
 QWidget#CardBody, QWidget#CompareBody {{ background: transparent; }}
 QLabel#Muted {{ color: {t.text_muted}; }}
 QLabel#Faint {{ color: {t.text_faint}; }}
-QLabel#GroupTitle {{ color: {t.accent}; font-weight: 700; font-size: 9pt;
+QLabel#GroupTitle {{ color: {t.accent}; font-weight: 700; font-size: 9.5pt;
     letter-spacing: 1px; padding-top: 10px; }}
 QLabel#PropLabel {{ color: {t.text_muted}; }}
 QLabel#PropValue {{ color: {t.text}; font-weight: 600; }}
 QLabel#CompareBest {{ color: {t.accent}; font-weight: 700; }}
+QLabel#CompareTitle {{ font-size: 15pt; font-weight: 700; }}
+QLabel#SelectorTitle {{ font-size: 11pt; font-weight: 700; }}
 
 QPushButton, QToolButton {{
     background: {t.surface_alt}; border: 1px solid {t.border}; border-radius: 7px;

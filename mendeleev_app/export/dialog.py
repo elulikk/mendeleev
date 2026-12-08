@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from .. import identity
 from ..core import repository as repo
 from ..core.schema import CATEGORIES, GROUPS, PROP_BY_KEY, PROPERTIES, Kind
+from ..ui import theme as th
 from . import renderer
 from .design import (
     BLOCK_LABELS, CATEGORY_PALETTES, COLOR_MODES, FILL_STYLES, HEAT_GRADIENTS, LEGEND_POSITIONS,
@@ -184,7 +185,7 @@ class ExportDialog(QDialog):
         self.setObjectName("ExportDialog")
         self.setWindowTitle("Exportar tabla periódica")
         self.setWindowIcon(identity.app_icon())
-        self.setStyleSheet(QSS)
+        self.setStyleSheet(th.qss(QSS))
         self.resize(1560, 940)
         self.settings = identity.settings()
         self.design = design or self._load_last() or preset("Clásica A4")

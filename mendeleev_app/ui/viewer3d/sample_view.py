@@ -71,8 +71,8 @@ class SampleView(QWidget):
         top = QColor(t.surface_alt) if t.dark else QColor(t.surface)
         bot = QColor(t.window)
         self.gl.set_background(top, bot, t.dark)
-        self.msg.setStyleSheet(f"color:{t.text_muted}; font-size:11pt;")
-        self.hint.setStyleSheet(f"color:{t.text_faint}; font-size:9pt;")
+        self.msg.setStyleSheet(th.qss(f"color:{t.text_muted}; font-size:11pt;"))
+        self.hint.setStyleSheet(th.qss(f"color:{t.text_faint}; font-size:9pt;"))
         self.bar.setStyleSheet(
             f"QToolButton {{ background:{t.surface_alt}; color:{t.text}; border:1px solid {t.border};"
             f" border-radius:8px; padding:6px 14px; font-weight:600; }}"

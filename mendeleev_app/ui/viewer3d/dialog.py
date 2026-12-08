@@ -40,11 +40,11 @@ class SymbolTile(QWidget):
         p.drawRoundedRect(r, 14, 14)
         p.setPen(th.readable_text(cat))
         f = QFont(self.font())
-        f.setPixelSize(13)
+        f.setPixelSize(th.px(13))
         f.setWeight(QFont.DemiBold)
         p.setFont(f)
         p.drawText(r.adjusted(8, 6, 0, 0), Qt.AlignLeft | Qt.AlignTop, str(self._e["z"]))
-        f.setPixelSize(34)
+        f.setPixelSize(th.px(34))
         f.setWeight(QFont.Bold)
         p.setFont(f)
         p.drawText(r, Qt.AlignCenter, self._e["symbol"])
@@ -267,9 +267,9 @@ class Viewer3DDialog(QDialog):
         t = th.current()
         col = th.manager().phase_color(state)
         self.state_chip.setText(label)
-        self.state_chip.setStyleSheet(
+        self.state_chip.setStyleSheet(th.qss(
             f"background:{col.name()}; color:{th.readable_text(col).name()}; border-radius:9px;"
-            f" padding:3px 12px; font-weight:700; font-size:9pt;")
+            f" padding:3px 12px; font-weight:700; font-size:9pt;"))
 
     def _on_theme(self, t) -> None:
         self._apply_theme(t)
@@ -279,7 +279,7 @@ class Viewer3DDialog(QDialog):
         self._refresh()
 
     def _apply_theme(self, t) -> None:
-        self.setStyleSheet(f"""
+        self.setStyleSheet(th.qss(f"""
             QDialog#Viewer3D, QWidget#V3Left {{ background:{t.window}; }}
             QFrame#V3Panel {{ background:{t.surface}; border-left:1px solid {t.border}; }}
             QLabel {{ color:{t.text}; }}
@@ -298,7 +298,7 @@ class Viewer3DDialog(QDialog):
             QToolButton {{ background:{t.surface_alt}; color:{t.text}; border:1px solid {t.border};
                 border-radius:8px; padding:6px 16px; font-weight:600; }}
             QToolButton:checked {{ background:{t.accent}; color:{t.accent_text}; border-color:{t.accent}; }}
-        """)
+        """))
         self.cat.setStyleSheet(f"color:{t.text_muted};")
 
     def closeEvent(self, ev) -> None:

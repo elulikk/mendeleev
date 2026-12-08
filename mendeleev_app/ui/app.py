@@ -184,6 +184,7 @@ def run(argv: list[str]) -> int:
         st.put("ui/theme", "pergamino")
         st.put("ui/pergamino_v1", True)
     theme_name = st.get_str("ui/theme", "pergamino")
+    th.set_text_scale(st.get_str("ui/text_scale", th.TEXT_SCALE_DEFAULT), notify=False)
     th.manager().set_theme(theme_name)
     app.setStyleSheet(th.stylesheet(th.current()))
 
