@@ -116,6 +116,7 @@ def build() -> Path:
         "--distpath", str(DIST), "--workpath", str(BUILD / "pyi"), "--specpath", str(BUILD),
         "--add-data", f"{ROOT / 'mendeleev_app' / 'data'}{sep}mendeleev_app/data",
         "--add-data", f"{ROOT / 'mendeleev_app' / 'assets'}{sep}mendeleev_app/assets",
+        "--add-data", f"{ROOT / 'mendeleev_app' / 'ui' / 'assets'}{sep}mendeleev_app/ui/assets",
         "--log-level", "WARN",
     ]
     for m in EXCLUDE_MODULES:

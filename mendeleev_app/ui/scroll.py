@@ -16,7 +16,7 @@ import re
 
 from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, Signal
 from PySide6.QtGui import (
-    QBrush, QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient,
+    QBrush, QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient,
 )
 from PySide6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout,
@@ -40,7 +40,7 @@ DISPLAY = ["Monotype Corsiva", "Palatino Linotype", "Book Antiqua", "serif"]
 SYMBOLS = ["Segoe UI Symbol", "Segoe UI", "sans-serif"]
 VS15 = "︎"           # fuerza el glifo monocromo (no el emoji a color)
 
-ROD = 24       # alto de cada vara de madera
+ROD = 40       # alto de cada vara de madera
 SHADOW = 10    # margen para la sombra
 WIDTH = 470
 
@@ -449,10 +449,20 @@ class Ornament(QWidget):
 class Rod(QWidget):
     """Vara de madera torneada con perillas en las puntas."""
 
+    def __init__(self, parent=None, image: str = "vara_arriba.png") -> None:
+        super().__init__(parent)
+        self._image = image
+
     def paintEvent(self, ev) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         W, H = self.width(), self.height()
+        pm = th.asset(self._image)
+        if not pm.isNull():   # la vara pintada (imagen del tema)
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            p.drawPixmap(QRectF(0, 0, W, H), pm, QRectF(pm.rect()))
+            p.end()
+            return
         knob = H * 0.9
         body = QRectF(knob * 0.6, H * 0.2, W - knob * 1.2, H * 0.6)
         g = QLinearGradient(0, body.top(), 0, body.bottom())
@@ -639,11 +649,16 @@ class ElementScroll(QWidget):
         self.area.viewport().setAutoFillBackground(False)
         self.content = ScrollContent(self)
         self.area.setWidget(self.content)
-        self.top_rod = Rod(self)
-        self.bottom_rod = Rod(self)
+        self.top_rod = Rod(self, "vara_arriba.png")
+        self.bottom_rod = Rod(self, "vara_abajo.png")
         self.close_btn = QToolButton(self)
         self.close_btn.setObjectName("ScrollClose")
-        self.close_btn.setText("✕")
+        seal = th.asset("lacre.png")
+        if seal.isNull():
+            self.close_btn.setText("✕")
+        else:   # el lacre cierra el pergamino
+            self.close_btn.setIcon(QIcon(seal))
+            self.close_btn.setIconSize(QSize(26, 26))
         self.close_btn.setToolTip("Enrollar el pergamino (Esc)")
         self.close_btn.setCursor(Qt.PointingHandCursor)
         self.close_btn.setFocusPolicy(Qt.NoFocus)
@@ -779,6 +794,13 @@ class ElementScroll(QWidget):
                 y = r.top() + r.height() * k / steps
                 path.lineTo(r.left() + math.sin(k * 1.3 + 1) * 1.6 + math.cos(k * 0.7) * 1.2, y)
             path.closeSubpath()
+            sheet = th.asset("papel.png")
+            if not sheet.isNull():   # el papel pintado ya trae bordes, manchas y curvatura
+                p.setRenderHint(QPainter.SmoothPixmapTransform)
+                p.drawPixmap(r.adjusted(-6, -ROD * 0.3, 6, ROD * 0.3), sheet, QRectF(sheet.rect()))
+                p.end()
+                self._paper_cache = (QSize(size), pm)
+                return pm
             tex, _ = th.paper_texture(PAPER)
             p.setPen(Qt.NoPen)
             p.setBrush(QBrush(tex))

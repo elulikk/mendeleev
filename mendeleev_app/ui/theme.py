@@ -215,6 +215,25 @@ def _icons() -> tuple[str, str]:
 
 
 _PAPER: dict[str, object] = {}
+_ASSETS: dict[str, object] = {}
+
+
+def asset_path(name: str) -> str:
+    """Ruta de una imagen del tema pergamino (también dentro del .exe de PyInstaller)."""
+    import sys
+    from pathlib import Path
+
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+    return (base / "mendeleev_app" / "ui" / "assets" / "pergamino" / name).as_posix()
+
+
+def asset(name: str):
+    """QPixmap de una imagen del tema, cargada una sola vez (nula si falta el archivo)."""
+    if name not in _ASSETS:
+        from PySide6.QtGui import QPixmap
+
+        _ASSETS[name] = QPixmap(asset_path(name))
+    return _ASSETS[name]
 
 
 def paper_texture(base: str = "#e3d5b8", size: int = 256):
@@ -233,10 +252,20 @@ def paper_texture(base: str = "#e3d5b8", size: int = 256):
     from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QImage, QPainter, QPen, QPixmap
 
-    path = Path(tempfile.gettempdir()) / "mendeleev-ui-icons" / f"pergamino-{base.lstrip('#')}-{size}-v1.png"
+    path = Path(tempfile.gettempdir()) / "mendeleev-ui-icons" / f"pergamino-{base.lstrip('#')}-{size}-v2.png"
     path.parent.mkdir(exist_ok=True)
     img = QImage()
-    if not (path.exists() and img.load(str(path))):
+    detail = QImage(asset_path("textura_detalle.png"))
+    if not (path.exists() and img.load(str(path))) and not detail.isNull():
+        # papel de verdad: el color del tema y encima las manchas de la imagen (gris 128 = sin cambio)
+        img = QImage(detail.size(), QImage.Format_RGB32)
+        img.fill(QColor(base))
+        p = QPainter(img)
+        p.setCompositionMode(QPainter.CompositionMode_Overlay)
+        p.drawImage(0, 0, detail)
+        p.end()
+        img.save(str(path))
+    elif not (path.exists() and img.load(str(path))):
         rnd = random.Random(1869)   # el año de la tabla de Mendeléiev: siempre la misma textura
         b = QColor(base)
         # manchas: grilla chica aleatoria, repetida 3×3 y agrandada suave → periódica

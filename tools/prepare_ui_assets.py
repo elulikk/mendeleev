@@ -1,0 +1,91 @@
+"""Prepara las imágenes del tema pergamino para la app.
+
+Lee los originales generados (grandes, en `arte/pergamino/`, fuera del repo) y escribe versiones
+livianas en `mendeleev_app/ui/assets/pergamino/`. Solo hace falta correrlo cuando cambian los originales:
+
+    .venv/Scripts/python tools/prepare_ui_assets.py
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "arte" / "pergamino"
+DST = ROOT / "mendeleev_app" / "ui" / "assets" / "pergamino"
+
+
+def to_np(im: QImage) -> np.ndarray:
+    im = im.convertToFormat(QImage.Format_RGBA8888)
+    a = np.frombuffer(im.constBits(), np.uint8).reshape(im.height(), im.bytesPerLine() // 4, 4)
+    return a[:, :im.width()].astype(np.float32)
+
+
+def to_qimage(a: np.ndarray) -> QImage:
+    a = np.ascontiguousarray(np.clip(a, 0, 255).astype(np.uint8))
+    h, w = a.shape[:2]
+    return QImage(a.data, w, h, 4 * w, QImage.Format_RGBA8888).copy()
+
+
+def crop_alpha(a: np.ndarray) -> np.ndarray:
+    ys, xs = np.where(a[..., 3] > 8)
+    return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def save(im: QImage, name: str, width: int | None = None, quality: int = -1) -> None:
+    if width and im.width() > width:
+        im = im.scaledToWidth(width, Qt.SmoothTransformation)
+    im.save(str(DST / name), quality=quality)
+    print(f"{name:22} {im.width()}x{im.height()}  {(DST / name).stat().st_size // 1024} KB")
+
+
+def texture() -> None:
+    """Mapa de detalle gris (128 = sin cambio) que se repite sin costura; el color lo pone el tema."""
+    a = to_np(QImage(str(SRC / "textura.png")))[..., :3]
+    h, w = a.shape[:2]
+    s = min(h, w) // 2
+    a = a[(h - s) // 2:(h + s) // 2, (w - s) // 2:(w + s) // 2]
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    # sin costura: mezcla la imagen con su versión corrida a la mitad, con peso que se anula en los bordes
+    shifted = np.roll(np.roll(lum, s // 2, 0), s // 2, 1)
+    t = np.abs(np.linspace(-1, 1, s))
+    edge = np.maximum.outer(t, t)                      # 0 al centro, 1 en el borde
+    wgt = np.clip((edge - 0.55) / 0.45, 0, 1) ** 1.5   # cuánto pesa la versión corrida
+    lum = lum * (1 - wgt) + shifted * wgt
+    det = (lum - lum.mean()) * 1.6 + 128
+    out = np.dstack([det, det, det, np.full_like(det, 255)])
+    save(to_qimage(out).scaled(512, 512, Qt.IgnoreAspectRatio, Qt.SmoothTransformation), "textura_detalle.png")
+
+
+def scroll() -> None:
+    """Corta el pergamino en vara de arriba, papel y vara de abajo."""
+    a = to_np(QImage(str(SRC / "pergamino.png")))
+    op = a[..., 3] > 128
+    lum = a[..., :3].mean(-1)
+    rows = np.array([lum[y][op[y]].mean() if op[y].sum() > a.shape[1] // 2 else 0 for y in range(a.shape[0])])
+    paper = np.where(rows > 150)[0]
+    top_end, bot_start = paper.min(), paper.max()
+    for name, part in (("vara_arriba.png", a[:top_end + 30]), ("vara_abajo.png", a[bot_start - 30:])):
+        save(to_qimage(crop_alpha(part)), name, 960)
+    mid = a[top_end + 30:bot_start - 30]
+    save(to_qimage(crop_alpha(mid)), "papel.png", 640)
+
+
+def main() -> int:
+    if not SRC.exists():
+        print(f"No encuentro los originales en {SRC}")
+        return 1
+    DST.mkdir(parents=True, exist_ok=True)
+    texture()
+    scroll()
+    save(to_qimage(crop_alpha(to_np(QImage(str(SRC / "lacre.png"))))), "lacre.png", 128)
+    save(QImage(str(SRC / "splash.png")).convertToFormat(QImage.Format_RGB32), "splash.jpg", 960, 86)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

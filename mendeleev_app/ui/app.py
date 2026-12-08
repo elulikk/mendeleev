@@ -8,7 +8,7 @@ import time
 _T0 = time.perf_counter()
 
 from PySide6.QtCore import QElapsedTimer, QPropertyAnimation, QRectF, Qt, QTimer  # noqa: E402
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPainter  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPainter, QPainterPath  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
 from .. import identity  # noqa: E402
@@ -27,7 +27,11 @@ class Splash(QWidget):
         super().__init__(None, Qt.SplashScreen | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setWindowIcon(identity.app_icon())
-        self.setFixedSize(340, 300)
+        # en pergamino la splash es la mesa del alquimista (imagen del tema)
+        self._art = th.asset("splash.jpg") if st.get_str("ui/theme", "pergamino") == "pergamino" else None
+        if self._art is not None and self._art.isNull():
+            self._art = None
+        self.setFixedSize(560, 330) if self._art is not None else self.setFixedSize(340, 300)
         self._clock = QElapsedTimer()
         self._clock.start()
         self._timer = QTimer(self, interval=16, timeout=self.update)
@@ -39,27 +43,48 @@ class Splash(QWidget):
         p = QPainter(self)
         p.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
         r = QRectF(self.rect()).adjusted(8, 8, -8, -8)
-        p.setPen(QColor("#2a3040"))
-        p.setBrush(QColor("#0d0f14"))
-        p.drawRoundedRect(r, 22, 22)
+        if self._art is not None:
+            path = QPainterPath()
+            path.addRoundedRect(r, 18, 18)
+            p.setClipPath(path)
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            src = QRectF(self._art.rect())
+            k = max(r.width() / src.width(), r.height() / src.height())
+            sw, sh = r.width() / k, r.height() / k
+            p.drawPixmap(r, self._art, QRectF((src.width() - sw) / 2, (src.height() - sh) / 2, sw, sh))
+            p.fillRect(r, QColor(20, 12, 6, 70))   # oscurece un poco para que se lea el título
+            p.setClipping(False)
+            p.setPen(QColor("#8c2f23"))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(r, 18, 18)
+        else:
+            p.setPen(QColor("#2a3040"))
+            p.setBrush(QColor("#0d0f14"))
+            p.drawRoundedRect(r, 22, 22)
         ms = self._clock.elapsed()
         phase = ms / 1400.0
         # entrada suave del logo
         k = min(1.0, ms / 260.0)
-        size = 120 * (0.85 + 0.15 * k)
-        logo = QRectF(r.center().x() - size / 2, r.top() + 40 + (1 - k) * 10, size, size)
+        size = (78 if self._art is not None else 120) * (0.85 + 0.15 * k)
+        logo = QRectF(r.center().x() - size / 2, r.top() + (16 if self._art is not None else 40) + (1 - k) * 10,
+                      size, size)
         p.setOpacity(k)
         paint_logo(p, logo, phase, tile=False)
         f = QFont(self.font())
         f.setPixelSize(26)
         f.setWeight(QFont.Bold)
         p.setFont(f)
-        p.setPen(QColor("#eef1f7"))
+        if self._art is not None:
+            f.setFamily("Monotype Corsiva")
+            f.setPixelSize(38)
+            f.setWeight(QFont.Normal)
+            p.setFont(f)
+        p.setPen(QColor("#f6ecd8") if self._art is not None else QColor("#eef1f7"))
         p.drawText(QRectF(r.left(), logo.bottom() + 16, r.width(), 34), Qt.AlignCenter, "Mendeleev")
         f.setPixelSize(13)
         f.setWeight(QFont.Normal)
         p.setFont(f)
-        p.setPen(QColor("#9aa3b5"))
+        p.setPen(QColor("#e8dcc4") if self._art is not None else QColor("#9aa3b5"))
         p.drawText(QRectF(r.left(), logo.bottom() + 50, r.width(), 22), Qt.AlignCenter, "Tabla periódica")
         p.end()
 
