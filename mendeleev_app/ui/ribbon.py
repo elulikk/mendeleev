@@ -36,18 +36,28 @@ class RibbonGroup(QWidget):
 
 
 # glifos que tienen ícono dibujado a pluma (imágenes del tema pergamino)
-GLYPH_ICONS = {"⌕": "icono_lupa.png", "🧊": "icono_atomo.png", "🖨": "icono_pluma.png", "▤": "icono_rollo.png"}
+GLYPH_ICONS = {"⌕": "icono_lupa.png", "🧊": "icono_atomo.png", "🖨": "icono_pluma.png", "▤": "icono_rollo.png",
+               "☀": "icono_sol.png", "☾": "icono_luna.png", "📜": "icono_rollo.png"}
 
 
 def big_button(glyph: str, text: str, tip: str = "", *, accent: bool = False) -> QToolButton:
     """Botón grande: glifo (o ícono a pluma) arriba y texto abajo."""
+    b = QToolButton()
+    b.setObjectName("RibbonBigAccent" if accent else "RibbonBig")
+    set_glyph(b, glyph, text, accent=accent)
+    b.setToolTip(tip)
+    b.setFocusPolicy(Qt.NoFocus)
+    b.setMinimumWidth(78)
+    return b
+
+
+def set_glyph(b: QToolButton, glyph: str, text: str, *, accent: bool = False) -> None:
+    """Cambia el ícono y el texto de un botón grande (usa el dibujo a pluma si lo hay)."""
     from PySide6.QtCore import QSize
     from PySide6.QtGui import QIcon
 
     from . import theme as th
 
-    b = QToolButton()
-    b.setObjectName("RibbonBigAccent" if accent else "RibbonBig")
     pm = th.asset(GLYPH_ICONS[glyph]) if glyph in GLYPH_ICONS else None
     if pm is not None and not pm.isNull():
         if accent:   # sobre el botón rojo, el ícono va en tinta clara para que se vea
@@ -66,11 +76,9 @@ def big_button(glyph: str, text: str, tip: str = "", *, accent: bool = False) ->
         b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
         b.setText(text)
     else:
+        b.setIcon(QIcon())
+        b.setToolButtonStyle(Qt.ToolButtonTextOnly)
         b.setText(f"{glyph}\n{text}")
-    b.setToolTip(tip)
-    b.setFocusPolicy(Qt.NoFocus)
-    b.setMinimumWidth(78)
-    return b
 
 
 class Ribbon(QWidget):

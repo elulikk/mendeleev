@@ -17,7 +17,7 @@ from .compare import MAX_COMPARE, CompareView
 from .element_card import ElementCard, PropertySelector
 from .logo import paint_logo
 from .periodic_table import PeriodicTable
-from .ribbon import Ribbon, RibbonGroup, big_button
+from .ribbon import Ribbon, RibbonGroup, big_button, set_glyph
 from .scroll import ElementScroll
 from .search import SearchPalette
 from .temperature_bar import TemperatureBar
@@ -512,7 +512,7 @@ class MainWindow(QWidget):
         nxt = order[(order.index(name) + 1) % len(order)] if name in order else order[0]
         glyph = {"pergamino": "📜", "oscuro": "☾", "claro": "☀"}[nxt]
         label = th.THEME_LABELS[nxt]
-        self.theme_btn.setText(f"{glyph}\nTema {label.lower()}")
+        set_glyph(self.theme_btn, glyph, f"Tema {label.lower()}")
         self.theme_btn.setToolTip(f"Pasar al tema {label.lower()} (Ctrl+T)")
 
     def _on_theme(self, t: th.Theme) -> None:

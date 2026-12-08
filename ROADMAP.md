@@ -18,7 +18,8 @@
 - [ ] Usar el **marco ornamental** (9-slice) en el exportador (ya está en «Acerca de» y en la búsqueda).
 - [ ] Animar la apertura con el **pergamino enrollado** (`arte/pergamino/pergamino_enrollado.png`).
 - [x] Hover y apretado de los botones de papel con imágenes propias (hoy cambia el color del texto).
-- [ ] Íconos a pluma para Tema, Copiar texto/imagen y Comparar (generar sol/luna/pluma/matraz en tamaño ícono).
+- [x] Ícono a pluma en el botón Tema (sol, luna o rollo según el tema al que pasa).
+- [ ] Íconos a pluma para Copiar texto/imagen y Comparar: faltan dibujos que encajen (cámara o marco para «imagen», balanza para «comparar», hoja con texto para «copiar texto»).
 - [x] El ícono del átomo pierde contraste sobre el botón rojo «Ver en 3D»: versión clara.
 
 ### Actualizaciones automáticas estilo ERIK

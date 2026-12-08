@@ -56,6 +56,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- 🌙 El botón **Tema** muestra un ícono a pluma del tema al que pasás: sol (claro), luna (oscuro) o rollo (pergamino).
 - 🕯️ Splash del pergamino: el título y el subtítulo llevan sombra y el subtítulo es más grande, para leerse bien sobre la ilustración.
 - 🪶 Botones de papel con estados propios: al pasar el mouse el papel se oscurece un poco y al apretarlo (o si está activo) se hunde con sombra en los bordes. El átomo de «Ver en 3D» va en tinta clara para verse sobre el rojo.
 - 📐 Pergamino emparejado: la vara y el papel respetan las proporciones de la ilustración (el papel centrado, la vara apenas más ancha, sin hueco en las esquinas) y el pergamino es un poco más ancho para que el texto no se corte.
