@@ -60,7 +60,7 @@ PRUNE = [
     "Qt6Quick.dll", "Qt6VirtualKeyboard.dll",
     "plugins/imageformats/qpdf.dll", "plugins/imageformats/qtiff.dll", "plugins/imageformats/qwebp.dll",
     "plugins/imageformats/qtga.dll", "plugins/imageformats/qwbmp.dll", "plugins/imageformats/qicns.dll",
-    "plugins/imageformats/qgif.dll", "plugins/imageformats/qjpeg.dll",
+    "plugins/imageformats/qgif.dll",     # qjpeg.dll se queda: splash.jpg y papel.jpg
     "plugins/platforminputcontexts", "plugins/networkinformation", "plugins/generic",
     "plugins/tls",                       # QLocalSocket no usa TLS
     "plugins/platforms/qminimal.dll", "plugins/platforms/qoffscreen.dll", "plugins/platforms/qdirect2d.dll",

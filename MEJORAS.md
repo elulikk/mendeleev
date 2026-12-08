@@ -23,7 +23,7 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 - **Ícono de la app** pintado (pergamino con lacre y átomo) para la barra de tareas y el acceso directo.
 - **Splash**: el subtítulo «Tabla periódica» queda sobre el libro y se lee justo; darle una sombra suave.
 - **Tema oscuro**: los íconos a pluma y los botones de papel están pensados para el pergamino; revisar cómo se ven en Oscuro/Claro o usar ahí los glifos.
-- **Textura del fondo**: la costura ya casi no se nota; si molesta, usar un tile más grande (1024).
+- ✅ *(hecho: tile de 1024 con la imagen entera)* **Textura del fondo**: la costura ya casi no se nota; si molesta, usar un tile más grande (1024).
 
 ## Imágenes por generar (Seedream 5.5, 1:1 salvo que diga otra cosa)
 Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_assets.py` (hay que sumar el corte).
@@ -37,7 +37,7 @@ Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_ass
 - **Parpadeo al abrir el visor 3D la primera vez**: la ventana principal se cierra unos segundos y vuelve. Probable causa: el primer widget OpenGL que se agrega a una ventana ya visible obliga a Qt a recrear la ventana nativa. Solución a probar: crear un `QOpenGLWidget` oculto antes del primer `show()`, o abrir el visor en una ventana aparte.
 
 ## Rendimiento
-- `papel.png` pesa ~940 KB: probar WebP con alfa o bajarlo a 480 px de ancho.
+- ✅ *(hecho: JPG + alfa aparte, 110 KB)* `papel.png` pesa ~940 KB: probar WebP con alfa o bajarlo a 480 px de ancho.
 - El papel del pergamino se reescala en cada cuadro de la animación de apertura: cachear una versión ya escalada al ancho.
 
 ## Hecho

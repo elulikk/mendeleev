@@ -47,7 +47,7 @@ def texture() -> None:
     """Mapa de detalle gris (128 = sin cambio) que se repite sin costura; el color lo pone el tema."""
     a = to_np(QImage(str(SRC / "textura.png")))[..., :3]
     h, w = a.shape[:2]
-    s = min(h, w) // 2
+    s = min(h, w)     # la imagen entera: un tile grande (1024) para que no se note que se repite
     a = a[(h - s) // 2:(h + s) // 2, (w - s) // 2:(w + s) // 2]
     lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
     # sin costura: mezcla la imagen con su versión corrida a la mitad, con peso que se anula en los bordes
@@ -57,8 +57,14 @@ def texture() -> None:
     wgt = np.clip((edge - 0.55) / 0.45, 0, 1) ** 1.5   # cuánto pesa la versión corrida
     lum = lum * (1 - wgt) + shifted * wgt
     det = (lum - lum.mean()) * 1.6 + 128
-    out = np.dstack([det, det, det, np.full_like(det, 255)])
-    save(to_qimage(out).scaled(512, 512, Qt.IgnoreAspectRatio, Qt.SmoothTransformation), "textura_detalle.png")
+    g = np.ascontiguousarray(np.clip(det, 0, 255).astype(np.uint8))
+    im = QImage(g.data, s, s, s, QImage.Format_Grayscale8).copy()
+    im = im.scaled(1024, 1024, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    # gris en JPG: es ruido de papel, la compresión no se nota y pesa una fracción del PNG
+    save(im, "textura_detalle.jpg", quality=92)
+    old = DST / "textura_detalle.png"
+    if old.exists():
+        old.unlink()
 
 
 def scroll() -> None:
@@ -72,7 +78,31 @@ def scroll() -> None:
     for name, part in (("vara_arriba.png", a[:top_end + 30]), ("vara_abajo.png", a[bot_start - 30:])):
         save(to_qimage(crop_alpha(part)), name, 960)
     mid = a[top_end + 30:bot_start - 30]
-    save(to_qimage(crop_alpha(mid)), "papel.png", 640)
+    paper_split(to_qimage(crop_alpha(mid)), 640)
+
+
+def paper_split(im: QImage, width: int) -> None:
+    """El papel con alfa en PNG pesaba ~940 KB: va como JPG (color) + PNG gris (alfa), ~85 % menos.
+    `theme.asset("papel.png")` los vuelve a juntar al cargar."""
+    if im.width() > width:
+        im = im.scaledToWidth(width, Qt.SmoothTransformation)
+    a = to_np(im)
+    alpha = a[..., 3]
+    # donde es transparente, el color del papel promedio: así el JPG no deja halos oscuros en el borde
+    solid = alpha > 200
+    mean = a[solid][:, :3].mean(0)
+    k = (alpha / 255.0)[..., None]
+    rgb = a[..., :3] * k + mean * (1 - k)
+    out = np.dstack([rgb, np.full_like(alpha, 255)])
+    to_qimage(out).convertToFormat(QImage.Format_RGB888).save(str(DST / "papel.jpg"), quality=90)
+    mask = np.ascontiguousarray(np.clip(alpha, 0, 255).astype(np.uint8))
+    h, w = mask.shape
+    QImage(mask.data, w, h, w, QImage.Format_Grayscale8).copy().save(str(DST / "papel_alfa.png"))
+    for name in ("papel.jpg", "papel_alfa.png"):
+        print(f"{name:22} {w}x{h}  {(DST / name).stat().st_size // 1024} KB")
+    old = DST / "papel.png"
+    if old.exists():
+        old.unlink()
 
 
 ICONS = ("lupa", "pluma", "engranaje", "atomo", "matraz", "rollo", "sol", "luna")

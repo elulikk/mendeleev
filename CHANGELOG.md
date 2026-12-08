@@ -59,6 +59,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🧊 Botón **Ver en 3D** siempre visible junto a las pestañas (y en Elemento), con atajo F3, además del doble clic en la tabla.
 
 ### 🔧 Cambiado
+- 🪶 Imágenes más livianas: el papel del pergamino pasa de 940 KB a 110 KB (color en JPG y transparencia aparte) y el fondo usa un tile de 1024 px hecho con la imagen entera, así no se nota que se repite. El arranque no cambia.
 - 🏷️ La **leyenda de colores** pasa a su propia franja debajo de los actínidos (categorías en dos filas; estado y mapa de calor con el título a la izquierda) y deja libre el hueco de arriba para la casilla explicada. En Vista → «Sobre la tabla», «Leyenda abajo» la devuelve al hueco de arriba; se recuerda.
 - ↥ Cuando sobra mucho alto (por ejemplo, comparando, con la tabla angosta) la tabla sube y queda a la altura del panel en vez de flotar en el medio.
 - 🌡️ Los atajos de temperatura (Cero absoluto, Ambiente, Agua hierve…) son papelitos como los botones grandes, con hover y apretado.
@@ -77,6 +78,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - 🔧 Las preferencias pasan a `HKCU\Software\Tiniebla\Mendeleev` (se migran solas desde la ubicación anterior) y todo el código usa la misma identidad de QSettings.
 
 ### 🐛 Corregido
+- 🖼️ En el `.exe`, la splash no mostraba la ilustración de la mesa del alquimista: faltaba el lector de JPG, que se quitaba para pesar menos.
 - Pergamino del elemento en ventanas chicas: se angosta (hasta 352 px), pasa las fichas a una columna, achica el nombre y arranca debajo del lacre, así nada queda cortado a la derecha. En pantallas grandes se ve igual que antes.
 - Pergamino del elemento: desaparece el **corte recto** debajo de la vara de arriba; la franja de papel de la vara ahora se funde con el papel.
 - 📜 Con la tabla chica (por ejemplo, comparando) la casilla explicada de la lámina ya no se amontona ilegible: se oculta y vuelve la leyenda completa.

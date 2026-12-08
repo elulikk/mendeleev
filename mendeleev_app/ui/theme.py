@@ -232,8 +232,28 @@ def asset(name: str):
     if name not in _ASSETS:
         from PySide6.QtGui import QPixmap
 
-        _ASSETS[name] = QPixmap(asset_path(name))
+        pm = QPixmap(asset_path(name))
+        if pm.isNull() and name.endswith(".png"):
+            pm = _split_asset(name[:-4])
+        _ASSETS[name] = pm
     return _ASSETS[name]
+
+
+def _split_asset(stem: str):
+    """Imagen guardada en dos partes livianas: `<stem>.jpg` (color) + `<stem>_alfa.png` (alfa en gris)."""
+    from pathlib import Path
+
+    from PySide6.QtGui import QImage, QPixmap
+
+    color, alpha = asset_path(f"{stem}.jpg"), asset_path(f"{stem}_alfa.png")
+    if not (Path(color).exists() and Path(alpha).exists()):
+        return QPixmap()
+    im = QImage(color).convertToFormat(QImage.Format_ARGB32)
+    mask = QImage(alpha).convertToFormat(QImage.Format_Grayscale8)
+    if im.isNull() or mask.size() != im.size():
+        return QPixmap()
+    im.setAlphaChannel(mask)
+    return QPixmap.fromImage(im)
 
 
 def paper_texture(base: str = "#e3d5b8", size: int = 256):
@@ -252,10 +272,12 @@ def paper_texture(base: str = "#e3d5b8", size: int = 256):
     from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QImage, QPainter, QPen, QPixmap
 
-    path = Path(tempfile.gettempdir()) / "mendeleev-ui-icons" / f"pergamino-{base.lstrip('#')}-{size}-v2.png"
+    path = Path(tempfile.gettempdir()) / "mendeleev-ui-icons" / f"pergamino-{base.lstrip('#')}-{size}-v3.jpg"
     path.parent.mkdir(exist_ok=True)
     img = QImage()
-    detail = QImage(asset_path("textura_detalle.png"))
+    detail = QImage(asset_path("textura_detalle.jpg"))   # tile de 1024 sin costura
+    if detail.isNull():
+        detail = QImage(asset_path("textura_detalle.png"))
     if not (path.exists() and img.load(str(path))) and not detail.isNull():
         # papel de verdad: el color del tema y encima las manchas de la imagen (gris 128 = sin cambio)
         img = QImage(detail.size(), QImage.Format_RGB32)
@@ -264,7 +286,7 @@ def paper_texture(base: str = "#e3d5b8", size: int = 256):
         p.setCompositionMode(QPainter.CompositionMode_Overlay)
         p.drawImage(0, 0, detail)
         p.end()
-        img.save(str(path))
+        img.save(str(path), quality=92)
     elif not (path.exists() and img.load(str(path))):
         rnd = random.Random(1869)   # el año de la tabla de Mendeléiev: siempre la misma textura
         b = QColor(base)
