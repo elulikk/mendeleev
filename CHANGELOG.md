@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- 🗂️ **Cinta colapsada por defecto**: arranca solo con las pestañas y la tabla ocupa casi toda la ventana. Un clic en una pestaña despliega la cinta encima (se cierra con un clic afuera o Esc); el botón ⌄/⌃ al lado de las pestañas, o doble clic en una pestaña, la fija abierta o la vuelve a colapsar, y la elección se recuerda.
 - ✋ El pergamino del elemento se puede **mover**: arrastralo desde cualquiera de las varas y se queda donde lo dejaste aunque elijas otro elemento; doble clic en una vara lo vuelve a su lugar.
 - 🖼️ **Pergamino con imágenes pintadas**: el pergamino del elemento usa varas de madera y papel ilustrados, el botón de cerrar es un sello de lacre, el fondo es papel de verdad (teñido con el color del tema y sin costuras) y la splash muestra la mesa de un alquimista. `tools/prepare_ui_assets.py` achica los originales (que quedan fuera del repo, en `arte/`) a `ui/assets/pergamino/`. Si falta alguna imagen, se dibuja como antes.
 - 🪶 Botones grandes de la cinta hechos de papel rasgado, íconos dibujados a pluma (buscar, 3D, exportar, ficha) y filigranas en las esquinas del pergamino.

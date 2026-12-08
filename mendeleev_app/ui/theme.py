@@ -344,7 +344,9 @@ QWidget#ToolBar {{ background: {t.surface}; border-bottom: 1px solid {t.border};
 QWidget#TempBar {{ background: transparent; }}
 QWidget#Ribbon {{ {paper_surface} border-bottom: 1px solid {t.border}; }}
 QWidget#RibbonHead {{ background: transparent; }}
-QWidget#RibbonBody {{ background: {t.surface_alt}; border-top: 1px solid {t.border}; }}
+QWidget#RibbonBody {{ background: {t.surface_alt}; border-top: 1px solid {t.border}; border-bottom: 1px solid {t.border}; }}
+QToolButton#RibbonPin {{ background: transparent; border: none; color: {t.text_muted}; font-size: 12pt; padding: 0 6px; }}
+QToolButton#RibbonPin:hover {{ color: {t.accent}; }}
 QWidget#RibbonBody > QWidget {{ background: transparent; }}
 QTabBar#RibbonTabs::tab {{ padding: 6px 16px; margin-right: 2px; color: {t.text_muted}; font-weight: 600;
     border: 1px solid transparent; border-bottom: none; border-top-left-radius: 7px; border-top-right-radius: 7px; }}

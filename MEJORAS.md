@@ -35,3 +35,4 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 ## Hecho
 - 2026-12-08 — Pergamino emparejado (proporciones de la imagen), lacre con ✕ visible y pergamino movible desde las varas. Por qué: las piezas no calzaban y el sello no se leía como «cerrar».
 - 2026-12-08 — Arreglado el parpadeo al abrir el 3D: la ventana principal era padre del visor OpenGL y Qt la recreaba. Ahora el visor no tiene padre, pero sí la principal como dueña (se mantiene delante). Se descartó preparar la principal para OpenGL al arrancar porque sumaba ~400 ms.
+- 2026-12-08 — Cinta colapsada por defecto, con despliegue encima de la tabla y botón para fijarla. Por qué: la tabla se lee mejor casi a pantalla completa. Hecho solo en `ribbon.py` para no pisar cambios de otra sesión en `window.py`.
