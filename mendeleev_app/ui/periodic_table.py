@@ -22,6 +22,7 @@ from . import theme as th
 GAP_ROWS = 0.38       # espacio entre el período 7 y la fila de lantánidos
 LEFT_MARGIN = 0.42    # columna de números de período (en casillas)
 TOP_MARGIN = 0.10
+LEGEND_STRIP = 0.95   # alto de la franja de la leyenda debajo de los actínidos (en casillas)
 
 CATEGORY_ORDER = tuple(CATEGORIES)
 LINE_ASPECT = 0.14    # alto extra de la casilla por cada dato más allá del primero
@@ -77,6 +78,10 @@ class PeriodicTable(QWidget):
         self._explain_rect = QRectF()
         self._show_legend = True     # leyenda de colores arriba al centro
         self._show_explain = True    # casilla explicada (solo con la lámina)
+        self._legend_below = True    # leyenda en su franja, abajo (si no, en el hueco de arriba)
+        self._title_rect = QRectF()  # título de la leyenda de estado / mapa de calor
+        self._title_align = Qt.AlignLeft | Qt.AlignVCenter
+        self._missing_pt = QPointF() # muestra de «sin dato» del mapa de calor
 
         self._anim = QVariantAnimation(self, duration=160, easingCurve=QEasingCurve.OutCubic)
         self._anim.valueChanged.connect(self._on_dim)
@@ -149,8 +154,11 @@ class PeriodicTable(QWidget):
     def cell_keys(self) -> tuple[str, ...]:
         return self._cell_keys
 
-    def set_overlays(self, *, legend: bool | None = None, explain: bool | None = None) -> None:
-        """Muestra u oculta la leyenda y la casilla explicada (la zona libre arriba al centro)."""
+    def set_overlays(self, *, legend: bool | None = None, explain: bool | None = None,
+                     below: bool | None = None) -> None:
+        """Muestra u oculta la leyenda y la casilla explicada, y elige dónde va la leyenda."""
+        if below is not None:
+            self._legend_below = below
         if legend is not None:
             self._show_legend = legend
         if explain is not None:
@@ -161,6 +169,9 @@ class PeriodicTable(QWidget):
 
     def overlays(self) -> tuple[bool, bool]:
         return self._show_legend, self._show_explain
+
+    def _strip_units(self) -> float:
+        return LEGEND_STRIP if self._show_legend and self._legend_below else 0.0
 
     def is_lamina(self) -> bool:
         """Casilla con la disposición de las láminas escolares (ver ui/lamina.py)."""
@@ -284,10 +295,11 @@ class PeriodicTable(QWidget):
         # La casilla crece en alto según los datos, pero sin achicar la tabla a menos de
         # ~80 % de lo que daría con casillas cuadradas (si no, no se lee nada).
         rows = 7 + GAP_ROWS + 2
-        s_sq = min((w - 24) / units_w, (h - 20) / (TOP_MARGIN + rows + 0.1))
-        asp_max = ((h - 20) / (0.8 * s_sq) - TOP_MARGIN - 0.1) / rows
+        strip = self._strip_units()
+        s_sq = min((w - 24) / units_w, (h - 20) / (TOP_MARGIN + rows + strip + 0.1))
+        asp_max = ((h - 20) / (0.8 * s_sq) - TOP_MARGIN - strip - 0.1) / rows
         asp = self._asp = max(1.0, min(self._asp_want, asp_max))
-        units_h = TOP_MARGIN + rows * asp + 0.1
+        units_h = TOP_MARGIN + rows * asp + strip + 0.1
         s = max(8.0, min((w - 24) / units_w, (h - 20) / units_h))
         self._s = s
         sy = s * asp          # alto de una fila de casillas
@@ -335,7 +347,8 @@ class PeriodicTable(QWidget):
         cols, rows = 3, 4
         # con la tabla chica (p. ej. comparando) los rótulos de la casilla explicada no se leen: no va
         explain = self.is_lamina() and self._show_explain and s >= 44
-        if explain and not self._show_legend:
+        below = strip > 0
+        if explain and (below or not self._show_legend):
             self._explain_rect = QRectF(lr)    # sola, ocupa toda la zona
         elif explain:
             # a la izquierda, la casilla explicada; la leyenda se corre a la derecha
@@ -343,25 +356,51 @@ class PeriodicTable(QWidget):
             self._explain_rect = QRectF(lr.left(), lr.top(), ew, lr.height())
             lr = QRectF(lr.left() + ew + s * 0.1, lr.top(), lr.width() - ew - s * 0.1, lr.height())
             cols, rows = 2, 6
+        if below:
+            # franja propia debajo de los actínidos, a todo el ancho de la tabla
+            top = oy + (_row_offset(10) + 1) * sy + s * 0.12
+            lr = QRectF(ox, top, 18 * s, strip * s - s * 0.12)
+            cols, rows = 6, 2
         self._legend_rect = lr
         self._chips: list[tuple[QRectF, str]] = []
         cw, ch = lr.width() / cols, min(lr.height() / (rows + 0.2), s * 0.55)
         y0 = lr.top() + (lr.height() - ch * rows) / 2
+        if below:   # en la franja van fila por fila (en el hueco, columna por columna)
+            rows_first = True
+        else:
+            rows_first = False
         for i, cat in enumerate(CATEGORY_ORDER if self._show_legend else ()):
-            c, r = i // rows, i % rows
+            c, r = (i % cols, i // cols) if rows_first else (i // rows, i % rows)
             rect = QRectF(lr.left() + c * cw, y0 + r * ch, cw - s * 0.1, ch - s * 0.06)
             self._chips.append((rect, cat))
             if self._mode == "category":
                 extra.append((rect, ("category", cat)))
-        self._grad_rect = QRectF(lr.left() + s * 0.2, lr.top() + lr.height() * 0.42,
-                                 lr.width() - s * 0.4, max(6.0, s * 0.30))
         self._phase_chips: list[tuple[QRectF, str]] = []
-        n_pc = 2 if cols == 2 else 4     # leyenda angosta al lado de la casilla explicada
-        pw = lr.width() / n_pc
-        ph = min(s * 0.5, lr.height() * 0.2)
-        py = lr.top() + lr.height() * 0.42
+        if below:
+            # título a la izquierda; a la derecha la barra de colores o las muestras de estado
+            tw = 6 * s
+            self._title_rect = QRectF(lr.left(), lr.top(), tw - s * 0.2, lr.height() * 0.55)
+            self._title_align = Qt.AlignLeft | Qt.AlignVCenter
+            right = QRectF(lr.left() + tw, lr.top(), lr.width() - tw, lr.height())
+            self._grad_rect = QRectF(right.left() + s * 0.2, right.top() + right.height() * 0.22,
+                                     right.width() - s * 0.4, max(6.0, s * 0.26))
+            self._missing_pt = QPointF(lr.left(), lr.top() + lr.height() * 0.62)
+            n_pc, pw = 4, right.width() / 4
+            ph = min(s * 0.5, right.height() * 0.6)
+            px0, py = right.left(), right.center().y() - ph / 2
+        else:
+            self._grad_rect = QRectF(lr.left() + s * 0.2, lr.top() + lr.height() * 0.42,
+                                     lr.width() - s * 0.4, max(6.0, s * 0.30))
+            gr = self._grad_rect
+            self._title_rect = QRectF(gr.left(), lr.top(), gr.width(), gr.top() - lr.top() - 4)
+            self._title_align = Qt.AlignLeft | Qt.AlignBottom
+            self._missing_pt = QPointF()   # centrada debajo de la barra (se calcula al pintar)
+            n_pc = 2 if cols == 2 else 4     # leyenda angosta al lado de la casilla explicada
+            pw = lr.width() / n_pc
+            ph = min(s * 0.5, lr.height() * 0.2)
+            px0, py = lr.left(), lr.top() + lr.height() * 0.42
         for i, key in enumerate((temp.SOLID, temp.LIQUID, temp.GAS, temp.UNKNOWN) if self._show_legend else ()):
-            rect = QRectF(lr.left() + (i % n_pc) * pw, py + (i // n_pc) * ph * 1.15, pw - s * 0.1, ph)
+            rect = QRectF(px0 + (i % n_pc) * pw, py + (i // n_pc) * ph * 1.15, pw - s * 0.1, ph)
             self._phase_chips.append((rect, key))
             if self._mode == "temp" and key != temp.UNKNOWN:
                 extra.append((rect, ("phase", key)))
@@ -554,8 +593,9 @@ class PeriodicTable(QWidget):
         k = self._temp_k
         c = repo.format_value("melting_point", temp.to_celsius(k), with_unit=False)
         title = f"Estado a {c} °C  ·  {f'{round(k):,}'.replace(',', '.')} K"
-        p.drawText(QRectF(lr.left(), lr.top() + self._s * 0.1, lr.width(), self._s * 0.5),
-                   Qt.AlignLeft | Qt.AlignVCenter, title)
+        tr = (QRectF(self._title_rect.left(), lr.top(), self._title_rect.width(), lr.height()) if self._legend_below
+              else QRectF(lr.left(), lr.top() + self._s * 0.1, lr.width(), self._s * 0.5))
+        p.drawText(tr, Qt.AlignLeft | Qt.AlignVCenter, title)
         p.setFont(F["legend"])
         for rect, key in self._phase_chips:
             sw = min(rect.height() * 0.5, self._s * 0.34)
@@ -579,8 +619,9 @@ class PeriodicTable(QWidget):
             title += "  · escala logarítmica"
         p.setFont(F["title"])
         p.setPen(QColor(t.text))
-        p.drawText(QRectF(gr.left(), self._legend_rect.top(), gr.width(), gr.top() - self._legend_rect.top() - 4),
-                   Qt.AlignLeft | Qt.AlignBottom, title)
+        fm = QFontMetricsF(F["title"])
+        p.drawText(self._title_rect, self._title_align,
+                   fm.elidedText(title, Qt.ElideRight, self._title_rect.width()))
         g = QLinearGradient(gr.topLeft(), gr.topRight())
         for pos, col in th.HEAT_STOPS:
             g.setColorAt(pos, col)
@@ -597,7 +638,10 @@ class PeriodicTable(QWidget):
         # muestra de "sin dato"
         n_missing = sum(1 for e in self._els if self._norm(e.get(self._heat_key)) is None)
         sw = self._s * 0.24
-        sq = QRectF(gr.center().x() - sw * 2.6, lab.bottom() + sw * 0.25, sw, sw)
+        if self._missing_pt.isNull():
+            sq = QRectF(gr.center().x() - sw * 2.6, lab.bottom() + sw * 0.25, sw, sw)
+        else:
+            sq = QRectF(self._missing_pt.x(), self._missing_pt.y(), sw, sw)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(t.missing))
         p.drawRoundedRect(sq, 3, 3)

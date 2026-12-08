@@ -272,14 +272,19 @@ class MainWindow(QWidget):
         self.panel_btn.setCheckable(True)
         self.panel_btn.clicked.connect(lambda on: self.set_side_panel(on))
         self.legend_check = QCheckBox("Leyenda")
-        self.legend_check.setToolTip("Mostrar la leyenda de colores arriba al centro de la tabla")
+        self.legend_check.setToolTip("Mostrar la leyenda de colores de la tabla")
+        self.legend_below_check = QCheckBox("Leyenda abajo")
+        self.legend_below_check.setToolTip("La leyenda va en su propia franja debajo de la tabla; "
+                                           "si no, en el hueco de arriba al centro")
         self.explain_check = QCheckBox("Casilla explicada")
         self.explain_check.setToolTip("Con la casilla «Lámina»: la casilla grande con flechas que explica cada dato")
         self.legend_check.toggled.connect(lambda on: self._set_overlays(legend=on))
         self.explain_check.toggled.connect(lambda on: self._set_overlays(explain=on))
+        self.legend_below_check.toggled.connect(lambda on: self._set_overlays(below=on))
         ov = QVBoxLayout()
         ov.setSpacing(6)
         ov.addWidget(self.legend_check)
+        ov.addWidget(self.legend_below_check)
         ov.addWidget(self.explain_check)
         rb.add_tab("Vista", RibbonGroup("Colorear por", seg), self.heat_group, self.cell_group,
                    RibbonGroup("Sobre la tabla", ov),
@@ -351,11 +356,12 @@ class MainWindow(QWidget):
             st.put_list("table/cell_keys", saved)
         self._set_cell_keys(saved, save=False)
         legend, explain = st.get_bool("table/show_legend", True), st.get_bool("table/show_explain", True)
-        for box, on in ((self.legend_check, legend), (self.explain_check, explain)):
+        below = st.get_bool("table/legend_below", True)
+        for box, on in ((self.legend_check, legend), (self.explain_check, explain), (self.legend_below_check, below)):
             box.blockSignals(True)
             box.setChecked(on)
             box.blockSignals(False)
-        self.table.set_overlays(legend=legend, explain=explain)
+        self.table.set_overlays(legend=legend, explain=explain, below=below)
         self.temp_bar.set_unit(st.get_str("table/temp_unit", "C"))
         self.temp_bar.set_kelvin(float(st.get_str("table/temp_k", "298.15") or 298.15))
         self.set_mode(st.get_str("table/mode", "category"), save=False)
@@ -381,8 +387,11 @@ class MainWindow(QWidget):
         self._panel_before_compare: bool | None = None
         self.set_side_panel(st.get_bool("ui/side_panel", False), save=False)
 
-    def _set_overlays(self, *, legend: bool | None = None, explain: bool | None = None) -> None:
-        self.table.set_overlays(legend=legend, explain=explain)
+    def _set_overlays(self, *, legend: bool | None = None, explain: bool | None = None,
+                      below: bool | None = None) -> None:
+        self.table.set_overlays(legend=legend, explain=explain, below=below)
+        if below is not None:
+            st.put("table/legend_below", below)
         if legend is not None:
             st.put("table/show_legend", legend)
         if explain is not None:

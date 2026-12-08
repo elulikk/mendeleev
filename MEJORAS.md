@@ -12,7 +12,7 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
   - El lacre de cerrar flota suelto, chico y sin alinear con el margen del texto ni con la vara.
   - Arreglo: medir en la imagen dónde arrancan y terminan el papel y la vara, y dibujar todo con las mismas proporciones (la vara un poco más ancha que el papel y centrada, con margen fijo hasta el panel). Anclar el lacre a la esquina del papel, debajo de la vara, más grande y con la ✕ encima.
 - **Cinta colapsada por defecto**: arrancar solo con las pestañas, así la tabla se ve casi a pantalla completa; clic en una pestaña la despliega encima y se vuelve a cerrar al elegir. Recordar la preferencia.
-- **Leyenda de categorías** superpuesta a la tabla (arriba, entre el grupo 2 y el 13): con la cinta colapsada hay más lugar; evaluar moverla a una franja propia o achicarla.
+- ✅ *(hecho: franja propia debajo de los actínidos; «Leyenda abajo» en Vista)* **Leyenda de categorías** superpuesta a la tabla (arriba, entre el grupo 2 y el 13): con la cinta colapsada hay más lugar; evaluar moverla a una franja propia o achicarla.
 - **Casilla explicativa (la de Fe arriba)** tapa parte del espacio libre: que se pueda ocultar o que aparezca solo en «Ayuda».
 - **Pergamino del elemento**: tapa columnas de la tabla. Opciones: hacerlo más angosto en pantallas chicas, o correr la tabla al abrirlo.
 - **Contraste**: el ícono del átomo casi no se ve sobre el botón rojo «Ver en 3D»; hace falta una versión clara.
