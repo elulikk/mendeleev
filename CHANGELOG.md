@@ -6,6 +6,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- ☢️ **Radiactividad** (pestaña nueva de la cinta o Ctrl+R): una ventana para hacer decaer isótopos y ver pasar el tiempo. Arranca con el elemento elegido en la tabla y lo sigue; también buscás cualquier isótopo («U-238», «Rn-222», «carbono 14») o arrastrás casillas desde la tabla.
+  - **Decaimiento**: 400 átomos que cambian de color al decaer, con destellos α (coral), β (azul) y γ (violeta). Play/pausa, velocidades (tiempo real o recorriendo décadas por segundo), deslizador logarítmico de microsegundos a miles de millones de años y «+ 1 vida media». Elegís la cantidad (gramos, moles o átomos) y ves el gráfico de toda la cadena, la actividad en Bq, la masa que queda, el producto final y un **contador Geiger** con aguja y luz (clic sonoro opcional, apagado de entrada).
+  - **Cadenas**: la serie dibujada sobre la carta de nucleidos N–Z con flechas α y β, la vida media en cada casilla y las ramas con su porcentaje (²³⁸U → ²⁰⁶Pb, ²³⁵U → ²⁰⁷Pb, ²³²Th → ²⁰⁸Pb, ²³⁷Np…). Un clic en una casilla la elige.
+  - **Radiación**: una fuente α, β, γ (o la del isótopo elegido), hasta tres blindajes (papel, piel, agua, aluminio, hormigón, plomo) con su espesor y la distancia; las partículas vuelan y se frenan donde corresponde, y ves qué porcentaje llega al detector.
+  - **Datación**: radiocarbono (cuánto C-14 queda → edad) y uranio–plomo (Pb/U → edad), con ejemplos y la curva para cliquear.
+  - **Rutherford**: la pestaña queda lista para el experimento de la lámina de oro.
+  - Datos nuevos de decaimiento (`data/decay.json`, de `tools/build_decay.py`) y motor propio sin dependencias (`core/decay.py`: Bateman con ramas, Monte Carlo exacto, blindaje), con pruebas (`python -m pytest tests`).
 - ⚗️ **Laboratorio** (pestaña nueva de la cinta o Ctrl+L): una mesa donde mezclás elementos y compuestos comunes (agua, vinagre, bicarbonato, ácido clorhídrico, sulfato de cobre, nitrato de plata…) y ves qué pasa. Elegís la cantidad de cada uno, la temperatura, la presión, si hay catalizador o una chispa, y apretás **Mezclar**:
   - Un **matraz animado** muestra la reacción: llama (naranja, violeta, carmín o azul según el elemento), explosión con destello y sacudón, burbujas, espuma que desborda, humo, chispas, precipitado que se asienta, cambio de color o luz enceguecedora.
   - La **ficha del resultado** trae el producto, la ecuación balanceada, el tipo de reacción, cuánta energía libera o absorbe, el **reactivo limitante** y cuánto producto sale (en mol y gramos), su estado a la temperatura elegida, para qué sirve, una curiosidad y el **aviso de peligro** (nunca una receta).

@@ -36,7 +36,9 @@ def _forget() -> None:
         return
     main = w.main
     if main is not None:
-        main.table.drag_enabled = False
+        from .. import radio
+
+        main.table.drag_enabled = radio.is_open()   # la ventana de radiactividad también recibe casillas
         try:
             main.table.elementSelected.disconnect(w.update_selected)
         except (RuntimeError, TypeError):

@@ -32,7 +32,7 @@ CELL_PRESETS: dict[str, tuple[str, ...]] = {
 
 GRIP = 6  # px del borde para redimensionar
 
-TAB_VISTA, TAB_TEMP, TAB_ELEMENTO, TAB_LAB, TAB_EXPORTAR = range(5)
+TAB_VISTA, TAB_TEMP, TAB_ELEMENTO, TAB_LAB, TAB_RADIO, TAB_EXPORTAR = range(6)
 
 NUMERIC_PROPS = [p for p in PROPERTIES if p.kind is Kind.NUM and p.key != "z"]
 
@@ -212,6 +212,7 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("Ctrl+Shift+C"), self, activated=self.card.copy_image)
         QShortcut(QKeySequence("Ctrl+E"), self, activated=self._export)
         QShortcut(QKeySequence("Ctrl+L"), self, activated=self.open_lab)
+        QShortcut(QKeySequence("Ctrl+R"), self, activated=self.open_radio)
         QShortcut(QKeySequence("Ctrl+I"), self, activated=lambda: self.set_side_panel(not self.stack.isVisible()))
         copy = QShortcut(QKeySequence.Copy, self.table, activated=self.card.copy_text)
         copy.setContext(Qt.WidgetShortcut)
@@ -336,6 +337,15 @@ class MainWindow(QWidget):
                           "Con el\nlaboratorio abierto, arrastrá casillas de la tabla.")
         lab_hint.setObjectName("Muted")
         rb.add_tab("Laboratorio", RibbonGroup("Mesa de mezcla", self.lab_btn), RibbonGroup("Cómo se usa", lab_hint))
+
+        # --- Radiactividad
+        self.radio_btn = big_button("☢", "Abrir radiactividad",
+                                    "Decaimiento, cadenas, blindaje, datación y Rutherford (Ctrl+R)", accent=True)
+        self.radio_btn.clicked.connect(self.open_radio)
+        radio_hint = QLabel("Hacé decaer un isótopo y mirá pasar el tiempo,\nsus cadenas hasta el plomo, "
+                            "qué frena a α, β y γ\ny cómo se fecha con carbono-14 o uranio–plomo.")
+        radio_hint.setObjectName("Muted")
+        rb.add_tab("Radiactividad", RibbonGroup("Isótopos", self.radio_btn), RibbonGroup("Qué hay", radio_hint))
 
         # --- Exportar
         self.export_btn = big_button("🖨", "Exportar tabla…", "Exportar la tabla a PDF o PNG (Ctrl+E)", accent=True)
@@ -670,6 +680,12 @@ class MainWindow(QWidget):
         from .lab import open_lab
 
         open_lab(self)
+
+    def open_radio(self) -> None:
+        """Radiactividad (módulo cargado recién acá, no suma al arranque)."""
+        from .radio import open_radio
+
+        open_radio(self)
 
     def _export(self) -> None:
         try:

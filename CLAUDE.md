@@ -9,6 +9,8 @@ A futuro: vistas 3D (átomo, estructura cristalina), así que no cerrar puertas 
 - Venv en `.venv/` (`py -3.13 -m venv .venv`, `pip install -r requirements-dev.txt`).
 - Correr: `.venv/Scripts/python main.py`.
 - Regenerar datos: `.venv/Scripts/python tools/build_dataset.py`.
+- Regenerar los datos de decaimiento: `.venv/Scripts/python tools/build_decay.py` (→ `data/decay.json`).
+- Pruebas: `.venv/Scripts/python -m pytest tests`.
 - Regenerar el catálogo del laboratorio: `.venv/Scripts/python tools/build_reactions.py` (valida el balanceo).
 - Las subsesiones en worktree crean su propio venv o usan `D:\PROYECTOS\Mendeleev\.venv\Scripts\python.exe`
   con `PYTHONPATH` apuntando a su worktree.
