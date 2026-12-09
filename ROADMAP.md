@@ -22,6 +22,11 @@
 - [ ] Íconos a pluma para Copiar texto/imagen y Comparar: faltan dibujos que encajen (cámara o marco para «imagen», balanza para «comparar», hoja con texto para «copiar texto»).
 - [x] El ícono del átomo pierde contraste sobre el botón rojo «Ver en 3D»: versión clara.
 
+### Radiactividad
+
+- [x] **Experimento de Rutherford** (lámina de oro): animación, modelos Rutherford/Thomson, zoom al núcleo e histograma contra la teoría.
+- [ ] Rutherford: dispersión en 3D con azimut real y lámina de espesor variable (dispersión múltiple).
+
 ### Laboratorio (idea)
 
 Una mesa de laboratorio donde elegís elementos (o compuestos), los mezclás y ves qué reacción pasa.
