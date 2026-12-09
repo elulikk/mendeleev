@@ -1923,6 +1923,135 @@
    "id": "AgNO3+Cu"
   },
   {
+   "ecuacion": "CuSO4 + 2 NaOH -> Cu(OH)2↓ + Na2SO4",
+   "texto": "CuSO₄ + 2 NaOH → Cu(OH)₂↓ + Na₂SO₄",
+   "reactivos": [
+    "CuSO4",
+    "NaOH"
+   ],
+   "producto": "Hidróxido de cobre (II)",
+   "formula": "Cu(OH)2",
+   "tipo": "Precipitación (doble desplazamiento)",
+   "dh": -62,
+   "anim": "precipitado",
+   "color": "#2f7fc0",
+   "final": "#6fb4e0",
+   "estado": "Sólido (precipitado celeste)",
+   "usos": "Pigmento y fungicida; es el reactivo de Fehling para detectar azúcares.",
+   "peligro": 2,
+   "aviso": "La soda cáustica es corrosiva y el cobre es tóxico.",
+   "nota": "Al instante aparece una gelatina celeste que se hunde. Si la calentás se vuelve negra (óxido de cobre).",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "CuSO4"
+    ],
+    [
+     2,
+     "NaOH"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "Cu(OH)2"
+    ],
+    [
+     1,
+     "Na2SO4"
+    ]
+   ],
+   "id": "CuSO4+NaOH"
+  },
+  {
+   "ecuacion": "AgNO3 + HCl -> AgCl↓ + HNO3",
+   "texto": "AgNO₃ + HCl → AgCl↓ + HNO₃",
+   "reactivos": [
+    "AgNO3",
+    "HCl"
+   ],
+   "producto": "Cloruro de plata",
+   "formula": "AgCl",
+   "tipo": "Precipitación (doble desplazamiento)",
+   "dh": -65,
+   "anim": "precipitado",
+   "color": "#f4f4f2",
+   "final": "#dfe4e6",
+   "estado": "Sólido (precipitado blanco)",
+   "fus": 455,
+   "eb": 1547,
+   "usos": "Prueba clásica para reconocer cloruros en una solución.",
+   "peligro": 2,
+   "aviso": "Ambos reactivos manchan y queman la piel.",
+   "nota": "Es la misma nube blanca que con la sal, porque lo que precipita es siempre el cloruro de plata.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "AgNO3"
+    ],
+    [
+     1,
+     "HCl"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "AgCl"
+    ],
+    [
+     1,
+     "HNO3"
+    ]
+   ],
+   "id": "AgNO3+HCl"
+  },
+  {
+   "ecuacion": "CH3COOH + NaOH -> CH3COONa + H2O",
+   "texto": "CH₃COOH + NaOH → CH₃COONa + H₂O",
+   "reactivos": [
+    "CH3COOH",
+    "NaOH"
+   ],
+   "producto": "Acetato de sodio",
+   "formula": "CH3COONa",
+   "tipo": "Neutralización (ácido-base)",
+   "dh": -55.2,
+   "anim": "color",
+   "color": "#d8c9b0",
+   "final": "#dfe8ec",
+   "estado": "Solución",
+   "fus": 324,
+   "usos": "Calentadores de manos reutilizables, conservante.",
+   "peligro": 1,
+   "aviso": "La soda cáustica es corrosiva; la mezcla se calienta.",
+   "nota": "El vinagre pierde su acidez al encontrar la base: queda una sal.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "CH3COOH"
+    ],
+    [
+     1,
+     "NaOH"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CH3COONa"
+    ],
+    [
+     1,
+     "H2O"
+    ]
+   ],
+   "id": "CH3COOH+NaOH"
+  },
+  {
    "ecuacion": "HCl + NaOH -> NaCl + H2O",
    "texto": "HCl + NaOH → NaCl + H₂O",
    "reactivos": [

@@ -44,6 +44,7 @@ Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_ass
 - El papel del pergamino se reescala en cada cuadro de la animación de apertura: cachear una versión ya escalada al ancho.
 
 ## Hecho
+- 2026-12-09 — Laboratorio: 3 reacciones nuevas en el catálogo (sulfato de cobre + soda cáustica → hidróxido de cobre celeste, nitrato de plata + HCl → cloruro de plata, vinagre + soda cáustica → acetato de sodio). Por qué: el roadmap pedía más precipitados y neutralizaciones, y antes esas mezclas solo se estimaban. Ya son 59 reacciones; todas balanceadas (lo valida `tools/build_reactions.py`).
 - 2026-12-08 — Laboratorio (Ctrl+L): estante, matraz animado, condiciones, ficha con estequiometría, cuaderno y arrastre desde la tabla. Catálogo curado de 56 reacciones en `tools/build_reactions.py` (valida que todas estén balanceadas) y estimación por reglas para el resto. Por qué: era la idea grande pendiente del roadmap. Se hizo en una ventana aparte (no flotante sobre la tabla) para poder arrastrar casillas hacia ella.
 - 2026-12-08 — Pergamino emparejado (proporciones de la imagen), lacre con ✕ visible y pergamino movible desde las varas. Por qué: las piezas no calzaban y el sello no se leía como «cerrar».
 - 2026-12-08 — Arreglado el parpadeo al abrir el 3D: la ventana principal era padre del visor OpenGL y Qt la recreaba. Ahora el visor no tiene padre, pero sí la principal como dueña (se mantiene delante). Se descartó preparar la principal para OpenGL al arrancar porque sumaba ~400 ms.

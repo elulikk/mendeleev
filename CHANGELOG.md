@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### ✨ Agregado
+- ⚗️ **Laboratorio: 3 reacciones nuevas** en el catálogo: sulfato de cobre + soda cáustica (precipitado celeste de hidróxido de cobre), nitrato de plata + ácido clorhídrico (cloruro de plata) y vinagre + soda cáustica (acetato de sodio). Ahora son 59 reacciones reales, con su ecuación balanceada, energía y aviso de peligro.
 - ☢️ **Radiactividad** (pestaña nueva de la cinta o Ctrl+R): una ventana para hacer decaer isótopos y ver pasar el tiempo. Arranca con el elemento elegido en la tabla y lo sigue; también buscás cualquier isótopo («U-238», «Rn-222», «carbono 14») o arrastrás casillas desde la tabla.
   - **Decaimiento**: 400 átomos que cambian de color al decaer, con destellos α (coral), β (azul) y γ (violeta). Play/pausa, velocidades (tiempo real o recorriendo décadas por segundo), deslizador logarítmico de microsegundos a miles de millones de años y «+ 1 vida media». Elegís la cantidad (gramos, moles o átomos) y ves el gráfico de toda la cadena, la actividad en Bq, la masa que queda, el producto final y un **contador Geiger** con aguja y luz (clic sonoro opcional, apagado de entrada).
   - **Cadenas**: la serie dibujada sobre la carta de nucleidos N–Z con flechas α y β, la vida media en cada casilla y las ramas con su porcentaje (²³⁸U → ²⁰⁶Pb, ²³⁵U → ²⁰⁷Pb, ²³²Th → ²⁰⁸Pb, ²³⁷Np…). Un clic en una casilla la elige.
