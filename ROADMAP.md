@@ -35,6 +35,17 @@ Una mesa de laboratorio donde elegís elementos (o compuestos), los mezclás y v
 - [ ] Mezclas de más de dos reactivos fuera del catálogo (hoy solo se estiman pares).
 - [ ] A futuro: ver las moléculas del producto en el visor 3D.
 
+### Radiactividad
+
+Una ventana propia (pestaña de la cinta o Ctrl+R) para hacer decaer materiales y ver pasar el tiempo.
+
+- [x] **Datos de decaimiento** (`tools/build_decay.py` → `data/decay.json`): modos con su fracción y el hijo de cada uno para 2.858 nucleidos radiactivos (α, β⁻, β⁺, CE, emisiones de partículas, racimos; la fisión espontánea sin hijo único).
+- [x] **Motor** (`core/decay.py`, con pruebas en `tests/test_decay.py`): λ, actividad, cadenas hasta el isótopo estable con ramas, Bateman analítico estable, Monte Carlo exacto por átomo, datación C-14 y U–Pb, blindaje α/β/γ por material y ley de la inversa del cuadrado.
+- [x] **Decaimiento**: muestra de átomos animada con destellos α/β/γ, play/pausa con velocidades (tiempo real o décadas por segundo), deslizador logarítmico de s a miles de millones de años, «+ 1 vida media», N(t) de toda la cadena, actividad, masa y contador Geiger (clic sonoro opcional).
+- [x] **Cadenas** sobre la carta de nucleidos N–Z, **Radiación** (fuente, blindajes, distancia), **Datación** (radiocarbono y uranio–plomo).
+- [ ] **Rutherford**: la pestaña ya está; el panel lo trae otra pieza (`ui/radio/rutherford.py`).
+- [ ] Ideas: equilibrio secular explicado en la pestaña Decaimiento, dosis en sievert con factores de ponderación, energías reales de cada emisión (hoy α 5 MeV, β 1 MeV, γ 1 MeV), isómeros nucleares (TI).
+
 ### Actualizaciones automáticas estilo ERIK
 
 Que la app avise sola cuando hay versión nueva y se actualice sin cortar el uso, como ERIK. Si algo falla, queda como estaba.
