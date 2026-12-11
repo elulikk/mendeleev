@@ -36,7 +36,7 @@ Una mesa de laboratorio donde elegís elementos (o compuestos), los mezclás y v
 - [x] **Animación de la reacción**: burbujas, cambio de color, llama, precipitado o explosión según el caso; sin amarillo (llamas en naranja/ámbar oscuro).
 - [x] **Ficha del resultado** en pergamino: producto, fórmula, estado a esa temperatura, usos y avisos de peligro (las mezclas peligrosas se muestran con advertencia, nunca como receta).
 - [x] **Historial / cuaderno** de experimentos guardado entre sesiones.
-- [ ] Más reacciones en el catálogo (`tools/build_reactions.py`; ya sumados hidróxido de cobre celeste, AgCl con HCl y acetato de sodio; faltan): combustión de compuestos orgánicos (metano, alcohol), más precipitados de colores (yoduro de plomo es amarillo: no va; hidróxido de cobre celeste, sulfuro de cobre negro), electrólisis.
+- [ ] Más reacciones en el catálogo (`tools/build_reactions.py`; ya sumados hidróxido de cobre celeste, AgCl con HCl, acetato de sodio y la combustión de metano, propano y alcohol; faltan): más precipitados de colores (yoduro de plomo es amarillo: no va; hidróxido de cobre celeste, sulfuro de cobre negro), electrólisis.
 - [ ] Mezclas de más de dos reactivos fuera del catálogo (hoy solo se estiman pares).
 - [ ] A futuro: ver las moléculas del producto en el visor 3D.
 

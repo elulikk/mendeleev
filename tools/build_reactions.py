@@ -50,6 +50,9 @@ COMPUESTOS = {
                   nota="Azul intenso: se usa en piletas y viñedos."),
     "NaCl": dict(nombre="Sal de mesa (cloruro de sodio)", color="#f3f1ec", estado="Sólido", nota="La de la cocina."),
     "CO2": dict(nombre="Dióxido de carbono", color="#cfd6da", estado="Gas", nota="El gas de las burbujas de la soda."),
+    "CH4": dict(nombre="Gas natural (metano)", color="#b9c7d0", estado="Gas", nota="El gas de red de la cocina."),
+    "C3H8": dict(nombre="Gas envasado (propano)", color="#c4ccd2", estado="Gas", nota="El de la garrafa."),
+    "C2H5OH": dict(nombre="Alcohol etílico", color="#dfe6ea", estado="Líquido", nota="El alcohol fino de la farmacia."),
 }
 
 
@@ -164,6 +167,21 @@ REACCIONES = [
       usos="Fertilizantes: alimenta a la mitad de la humanidad. También limpiadores.",
       peligro=2, aviso="Gas irritante y tóxico en concentración alta.",
       nota="Necesita alta presión, calor y catalizador: por eso valió un Nobel."),
+    R("CH4 + 2 O2 -> CO2 + 2 H2O", "Dióxido de carbono y agua", "CO2", "Combustión", -890.3, "llama", "#3f6fd0",
+      None, t_min=580, chispa=True, estado="Gas", fus=-78.5, eb=-78.5,
+      usos="Cocinar, calefaccionar y generar electricidad con el gas de red.", peligro=2,
+      aviso="Con poco aire da monóxido de carbono, que mata sin olor: los artefactos necesitan ventilación.",
+      nota="La llama de la hornalla es azul cuando quema bien; si se pone naranja, le falta aire."),
+    R("C3H8 + 5 O2 -> 3 CO2 + 4 H2O", "Dióxido de carbono y agua", "CO2", "Combustión", -2219.9, "llama",
+      "#3f6fd0", None, t_min=470, chispa=True, estado="Gas", fus=-78.5, eb=-78.5,
+      usos="Garrafas, estufas y anafes donde no llega el gas de red; autoelevadores.", peligro=2,
+      aviso="Es más pesado que el aire: una pérdida se junta abajo y puede explotar con una chispa.",
+      nota="Rinde más del doble de calor por molécula que el metano, porque tiene más carbonos."),
+    R("C2H5OH + 3 O2 -> 2 CO2 + 3 H2O", "Dióxido de carbono y agua", "CO2", "Combustión", -1366.8, "llama",
+      "#4a63d0", None, t_min=365, chispa=True, estado="Gas", fus=-78.5, eb=-78.5,
+      usos="Mecheros de alcohol, bioetanol en la nafta, calentadores de fondue.", peligro=2,
+      aviso="La llama casi no se ve a la luz del día: es fácil quemarse sin darse cuenta.",
+      nota="Arde con una llama azul pálida y limpia, casi sin humo."),
     R("Si + O2 -> SiO2", "Dióxido de silicio", "SiO2", "Combustión", -910.7, "brillo", "#f2efe8", "#efece6",
       t_min=1000, fus=1713, eb=2950, usos="Es la arena y el cuarzo: vidrio, fibra óptica.", peligro=1),
     # ---------------------------------------------------------------- metal + azufre

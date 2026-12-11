@@ -523,7 +523,7 @@ QToolButton#LabStep {{ padding: 0; min-width: 22px; max-width: 22px; min-height:
         t = th.current()
         ideas = "".join(f"<li><a href='mix:{','.join(m)}' style='color:{t.accent}'>{mix_label(m)}</a></li>"
                         for m in (["Na", "Cl"], ["H", "O"], ["NaHCO3", "CH3COOH"], ["Cu", "AgNO3"], ["Fe", "CuSO4"],
-                                  ["K", "H2O"], ["N", "H"]))
+                                  ["K", "H2O"], ["N", "H"], ["CH4", "O"]))
         self.card.setHtml(f"""
 <div style='color:{t.text}'>
 <p style='font-size:15pt; font-weight:700; margin:4px 0'>¿Qué pasa si…?</p>

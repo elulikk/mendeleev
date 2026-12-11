@@ -75,6 +75,24 @@
    "color": "#cfd6da",
    "estado": "Gas",
    "nota": "El gas de las burbujas de la soda."
+  },
+  "CH4": {
+   "nombre": "Gas natural (metano)",
+   "color": "#b9c7d0",
+   "estado": "Gas",
+   "nota": "El gas de red de la cocina."
+  },
+  "C3H8": {
+   "nombre": "Gas envasado (propano)",
+   "color": "#c4ccd2",
+   "estado": "Gas",
+   "nota": "El de la garrafa."
+  },
+  "C2H5OH": {
+   "nombre": "Alcohol etílico",
+   "color": "#dfe6ea",
+   "estado": "Líquido",
+   "nota": "El alcohol fino de la farmacia."
   }
  },
  "reacciones": [
@@ -1045,6 +1063,141 @@
     ]
    ],
    "id": "H+N"
+  },
+  {
+   "ecuacion": "CH4 + 2 O2 -> CO2 + 2 H2O",
+   "texto": "CH₄ + 2 O₂ → CO₂ + 2 H₂O",
+   "reactivos": [
+    "CH4",
+    "O"
+   ],
+   "producto": "Dióxido de carbono y agua",
+   "formula": "CO2",
+   "tipo": "Combustión",
+   "dh": -890.3,
+   "anim": "llama",
+   "color": "#3f6fd0",
+   "t_min": 580,
+   "chispa": true,
+   "estado": "Gas",
+   "fus": -78.5,
+   "eb": -78.5,
+   "usos": "Cocinar, calefaccionar y generar electricidad con el gas de red.",
+   "peligro": 2,
+   "aviso": "Con poco aire da monóxido de carbono, que mata sin olor: los artefactos necesitan ventilación.",
+   "nota": "La llama de la hornalla es azul cuando quema bien; si se pone naranja, le falta aire.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "CH4"
+    ],
+    [
+     2,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     1,
+     "CO2"
+    ],
+    [
+     2,
+     "H2O"
+    ]
+   ],
+   "id": "CH4+O"
+  },
+  {
+   "ecuacion": "C3H8 + 5 O2 -> 3 CO2 + 4 H2O",
+   "texto": "C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O",
+   "reactivos": [
+    "C3H8",
+    "O"
+   ],
+   "producto": "Dióxido de carbono y agua",
+   "formula": "CO2",
+   "tipo": "Combustión",
+   "dh": -2219.9,
+   "anim": "llama",
+   "color": "#3f6fd0",
+   "t_min": 470,
+   "chispa": true,
+   "estado": "Gas",
+   "fus": -78.5,
+   "eb": -78.5,
+   "usos": "Garrafas, estufas y anafes donde no llega el gas de red; autoelevadores.",
+   "peligro": 2,
+   "aviso": "Es más pesado que el aire: una pérdida se junta abajo y puede explotar con una chispa.",
+   "nota": "Rinde más del doble de calor por molécula que el metano, porque tiene más carbonos.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "C3H8"
+    ],
+    [
+     5,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     3,
+     "CO2"
+    ],
+    [
+     4,
+     "H2O"
+    ]
+   ],
+   "id": "C3H8+O"
+  },
+  {
+   "ecuacion": "C2H5OH + 3 O2 -> 2 CO2 + 3 H2O",
+   "texto": "C₂H₅OH + 3 O₂ → 2 CO₂ + 3 H₂O",
+   "reactivos": [
+    "C2H5OH",
+    "O"
+   ],
+   "producto": "Dióxido de carbono y agua",
+   "formula": "CO2",
+   "tipo": "Combustión",
+   "dh": -1366.8,
+   "anim": "llama",
+   "color": "#4a63d0",
+   "t_min": 365,
+   "chispa": true,
+   "estado": "Gas",
+   "fus": -78.5,
+   "eb": -78.5,
+   "usos": "Mecheros de alcohol, bioetanol en la nafta, calentadores de fondue.",
+   "peligro": 2,
+   "aviso": "La llama casi no se ve a la luz del día: es fácil quemarse sin darse cuenta.",
+   "nota": "Arde con una llama azul pálida y limpia, casi sin humo.",
+   "reacciona": true,
+   "izq": [
+    [
+     1,
+     "C2H5OH"
+    ],
+    [
+     3,
+     "O2"
+    ]
+   ],
+   "der": [
+    [
+     2,
+     "CO2"
+    ],
+    [
+     3,
+     "H2O"
+    ]
+   ],
+   "id": "C2H5OH+O"
   },
   {
    "ecuacion": "Si + O2 -> SiO2",
