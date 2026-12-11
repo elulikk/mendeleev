@@ -550,6 +550,29 @@ def shield(kind: str, layers: list[tuple[str, float]], distance_cm: float = 0.0,
     return {"shield": f, "air": air, "geometry": geo, "total": f * geo}
 
 
+# Factores de ponderación de la radiación (ICRP 103): un gray de α daña como 20 de β o γ.
+RADIATION_WEIGHT = {"alpha": 20.0, "beta": 1.0, "gamma": 1.0}
+RADIATION_ENERGY = {"alpha": ALPHA_E, "beta": BETA_E, "gamma": GAMMA_E}
+DEAD_SKIN_CM = 0.007        # capa córnea de la piel (~70 µm de células muertas)
+
+
+def equivalent_dose_shares(arriving: dict[str, float], inside: bool = False) -> dict[str, float]:
+    """Reparto (0-1) de la dosis equivalente entre α, β y γ.
+
+    `arriving` es la fracción de cada tipo que llega al cuerpo (o la que emite la fuente).
+    Afuera del cuerpo, las α tienen que cruzar la piel muerta (casi nunca lo logran);
+    adentro (respirada o tragada) cada partícula deja toda su energía en tejido vivo.
+    Cuenta energía típica × w_R: es una comparación, no una dosis absoluta."""
+    raw = {}
+    for kind, frac in arriving.items():
+        f = max(0.0, frac)
+        if kind == "alpha" and not inside:
+            f *= transmission("alpha", MATERIALS["piel"], DEAD_SKIN_CM)
+        raw[kind] = f * RADIATION_ENERGY.get(kind, 1.0) * RADIATION_WEIGHT.get(kind, 1.0)
+    total = sum(raw.values())
+    return {k: (v / total if total > 0 else 0.0) for k, v in raw.items()}
+
+
 def inverse_square(distance_cm: float, ref_distance_cm: float = 10.0) -> float:
     """Intensidad relativa a la de `ref_distance_cm` (≤ 1 dentro de esa distancia se satura)."""
     d = max(distance_cm, 1e-6)

@@ -49,7 +49,8 @@ Una ventana propia (pestaña de la cinta o Ctrl+R) para hacer decaer materiales 
 - [x] **Decaimiento**: muestra de átomos animada con destellos α/β/γ, play/pausa con velocidades (tiempo real o décadas por segundo), deslizador logarítmico de s a miles de millones de años, «+ 1 vida media», N(t) de toda la cadena, actividad, masa y contador Geiger (clic sonoro opcional).
 - [x] **Cadenas** sobre la carta de nucleidos N–Z, **Radiación** (fuente, blindajes, distancia), **Datación** (radiocarbono y uranio–plomo).
 - [ ] **Rutherford**: la pestaña ya está; el panel lo trae otra pieza (`ui/radio/rutherford.py`).
-- [ ] Ideas: equilibrio secular explicado en la pestaña Decaimiento, dosis en sievert con factores de ponderación, energías reales de cada emisión (hoy α 5 MeV, β 1 MeV, γ 1 MeV), isómeros nucleares (TI).
+- [x] **Dosis equivalente** en la pestaña Radiación: reparto en sievert entre α, β y γ con los factores w_R (α ×20), fuente afuera (la piel muerta frena las α) o respirada/tragada.
+- [ ] Ideas: equilibrio secular explicado en la pestaña Decaimiento, dosis absoluta (µSv/h según actividad), energías reales de cada emisión (hoy α 5 MeV, β 1 MeV, γ 1 MeV), isómeros nucleares (TI).
 
 ### Actualizaciones automáticas estilo ERIK
 

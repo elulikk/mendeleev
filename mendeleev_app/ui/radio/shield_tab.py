@@ -6,9 +6,9 @@ import random
 import time
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QSlider,
+    QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QSlider,
     QVBoxLayout, QWidget,
 )
 
@@ -190,6 +190,40 @@ class ShieldView(QWidget):
         p.end()
 
 
+class DoseBar(QWidget):
+    """Barra apilada con el reparto de la dosis equivalente entre α, β y γ."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.shares: dict[str, float] = {}
+        self.setFixedHeight(th.px(14))
+
+    def set_shares(self, shares: dict[str, float]) -> None:
+        self.shares = shares
+        self.update()
+
+    def paintEvent(self, ev) -> None:
+        t = th.current()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(0.5, 0.5, self.width() - 1, self.height() - 1)
+        p.setPen(QPen(QColor(t.border), 1))
+        p.setBrush(QColor(t.surface_alt))
+        p.drawRoundedRect(r, 5, 5)
+        clip = QPainterPath()
+        clip.addRoundedRect(r, 5, 5)
+        p.setClipPath(clip)
+        p.setPen(Qt.NoPen)
+        x = r.left()
+        for k in KINDS:
+            w = r.width() * self.shares.get(k, 0.0)
+            if w > 0:
+                p.setBrush(rad_color(k))
+                p.drawRect(QRectF(x, r.top(), w, r.height()))
+                x += w
+        p.end()
+
+
 def _mm(cm: float) -> str:
     mm = cm * 10
     if mm >= 10:
@@ -294,6 +328,28 @@ class ShieldTab(QWidget):
             g.addWidget(b, i * 2 + 1, 0, 1, 2)
             self.out[k] = (a, b)
         sl.addLayout(g)
+
+        cap = QLabel("DAÑO EN EL CUERPO (SIEVERT)")
+        cap.setObjectName("RadioCaption")
+        sl.addSpacing(6)
+        sl.addWidget(cap)
+        self.where = QComboBox()
+        self.where.addItem("Fuente afuera, en el detector", False)
+        self.where.addItem("Respirada o tragada (adentro)", True)
+        self.where.setToolTip("Adentro del cuerpo no hay blindaje ni distancia: cada partícula "
+                              "deja toda su energía en tejido vivo")
+        self.where.currentIndexChanged.connect(self._apply)
+        sl.addWidget(self.where)
+        self.dose_bar = DoseBar()
+        sl.addWidget(self.dose_bar)
+        self.dose_lbl = QLabel()
+        self.dose_lbl.setTextFormat(Qt.RichText)
+        self.dose_lbl.setWordWrap(True)
+        sl.addWidget(self.dose_lbl)
+        self.dose_note = QLabel()
+        self.dose_note.setObjectName("Muted")
+        self.dose_note.setWordWrap(True)
+        sl.addWidget(self.dose_note)
         sl.addStretch(1)
         expl = QLabel("α (núcleos de helio) se frenan con una hoja de papel o unos centímetros de aire. "
                       "β (electrones) atraviesan el papel pero no unos milímetros de aluminio. "
@@ -303,8 +359,16 @@ class ShieldTab(QWidget):
         expl.setObjectName("Faint")
         expl.setWordWrap(True)
         sl.addWidget(expl)
-        side.setFixedWidth(th.px(340))
-        root.addWidget(side)
+        # el panel crece con la letra grande: si no entra a lo alto, se desplaza
+        scroll = QScrollArea()
+        scroll.setWidget(side)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setStyleSheet("QScrollArea { background: transparent; }")
+        scroll.viewport().setAutoFillBackground(False)
+        scroll.setFixedWidth(th.px(356))
+        root.addWidget(scroll)
 
         self.view = ShieldView()
         root.addWidget(self.view, 1)
@@ -340,6 +404,7 @@ class ShieldTab(QWidget):
         d = self._distance_cm()
         self.dist_lbl.setText(_cm(d))
         self.view.configure(kinds, layers, d)
+        arriving = {k: 0.0 for k in KINDS}
         for k in KINDS:
             r = dk.shield(k, layers, d)
             a, b = self.out[k]
@@ -350,6 +415,36 @@ class ShieldTab(QWidget):
             a.setText(_pct(r["total"]))
             b.setText(f"blindaje {_pct(r['shield'] / max(r['air'], 1e-300))} · aire {_pct(r['air'])} · "
                       f"distancia {_pct(r['geometry'])}")
+            arriving[k] = r["total"]
+        self._update_dose(kinds, arriving)
+
+    def _update_dose(self, kinds: dict[str, bool], arriving: dict[str, float]) -> None:
+        """Reparto de la dosis equivalente (energía × factor w_R) entre lo que llega."""
+        inside = bool(self.where.currentData())
+        source = {k: (1.0 if kinds[k] else 0.0) for k in KINDS} if inside else arriving
+        shares = dk.equivalent_dose_shares(source, inside=inside)
+        self.dose_bar.set_shares(shares)
+        if not any(shares.values()):
+            self.dose_lbl.setText("Con este blindaje no llega nada que cuente.")
+            self.dose_note.setText("")
+            return
+        parts = []
+        for k in KINDS:
+            if kinds[k]:
+                col = rad_color(k).name()
+                parts.append(f"<span style='color:{col}; font-weight:700'>{RAD_GLYPH[k]}</span> "
+                             f"{_pct(shares[k])}")
+        top = max(KINDS, key=lambda k: shares[k])
+        self.dose_lbl.setText(" · ".join(parts) + f"<br>Lo que más daña acá: <b>{RAD_NAME[top].lower()}</b>")
+        w = dk.RADIATION_WEIGHT
+        if inside:
+            self.dose_note.setText(
+                f"Cada gray de α cuenta ×{repo.format_number(w['alpha'], 0)} en sievert (β y γ, ×1): "
+                "por eso el radón o el polonio son tan peligrosos si se respiran o se tragan.")
+        else:
+            self.dose_note.setText(
+                "Afuera, las α casi nunca cruzan la capa de piel muerta; lo que preocupa es β y γ. "
+                "Reparto aproximado con energías típicas, no una dosis absoluta.")
 
 
 def _pct(v: float) -> str:

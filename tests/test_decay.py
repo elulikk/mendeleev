@@ -107,6 +107,17 @@ def test_blindaje():
     assert 0 < r["total"] < r["shield"] < 1
 
 
+def test_dosis_equivalente():
+    todo = {"alpha": 1.0, "beta": 1.0, "gamma": 1.0}
+    adentro = dk.equivalent_dose_shares(todo, inside=True)
+    assert adentro["alpha"] > 0.95                            # α ×20 y 5 MeV: domina adentro
+    afuera = dk.equivalent_dose_shares(todo)
+    assert afuera["alpha"] < 0.01                             # afuera no pasa la piel muerta
+    assert math.isclose(sum(afuera.values()), 1.0)
+    assert dk.equivalent_dose_shares({"alpha": 0.0, "beta": 0.0, "gamma": 0.0}) == \
+        {"alpha": 0.0, "beta": 0.0, "gamma": 0.0}
+
+
 def test_formatos():
     assert dk.format_duration(30) == "30 s"
     assert dk.format_duration(4.468e9 * YEAR) == "4,47 mil millones de años"
