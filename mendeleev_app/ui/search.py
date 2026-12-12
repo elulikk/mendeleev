@@ -1,4 +1,4 @@
-"""Buscador Ctrl+K: paleta flotante por nombre, símbolo o Z (sin importar tildes)."""
+"""Buscador Ctrl+K: paleta flotante por nombre, símbolo, Z o datos del elemento (sin importar tildes)."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
@@ -7,45 +7,14 @@ from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget,
 )
 
-from ..core import repository as repo
+from ..core.finder import find
 from ..core.schema import CATEGORIES
 from . import settings as st
 from . import theme as th
-from .element_card import fold
 
 
-def _index() -> list[tuple[dict, str, str, str]]:
-    return [(e, fold(e["name"]), fold(e.get("name_en") or ""), e["symbol"].lower()) for e in repo.load()]
-
-
-def search(query: str, limit: int = 9) -> list[dict]:
-    q = fold(query.strip())
-    if not q:
-        return []
-    if q.isdigit():
-        z = int(q)
-        return [repo.by_z(z)] if 1 <= z <= len(repo.load()) else []
-    scored = []
-    for e, name, en, sym in _index():
-        if sym == q:
-            score = 0
-        elif name == q:
-            score = 1
-        elif name.startswith(q):
-            score = 2
-        elif sym.startswith(q):
-            score = 3
-        elif en.startswith(q):
-            score = 4
-        elif q in name:
-            score = 5
-        elif q in en:
-            score = 6
-        else:
-            continue
-        scored.append((score, e["z"], e))
-    scored.sort(key=lambda t: (t[0], t[1]))
-    return [e for *_, e in scored[:limit]]
+# ejemplos que se ofrecen con la búsqueda vacía (un clic los escribe)
+EXAMPLES = ("aurum", "gas noble", "líquido", "Marie Curie", "grupo 17", "1898")
 
 
 def _swatch(cat: str) -> QIcon:
@@ -102,7 +71,7 @@ class SearchPalette(QWidget):
         self.close_btn.clicked.connect(self.close_palette)
         hl.addWidget(self.close_btn)
         lay.addWidget(self.head)
-        self.input = QLineEdit(placeholderText="Buscá por nombre, símbolo o número atómico…")
+        self.input = QLineEdit(placeholderText="Nombre, símbolo, categoría, año…")
         self.input.setObjectName("PaletteInput")
         self.input.textChanged.connect(self._refresh)
         self.input.installEventFilter(self)
@@ -110,7 +79,8 @@ class SearchPalette(QWidget):
         self.list = QListWidget()
         self.list.setObjectName("PaletteList")
         self.list.setIconSize(QSize(14, 14))
-        self.list.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.ElideRight)
         self.list.itemActivated.connect(self._activate)
         self.list.itemClicked.connect(self._activate)
         lay.addWidget(self.list)
@@ -118,13 +88,22 @@ class SearchPalette(QWidget):
         self.empty.setObjectName("Muted")
         self.empty.setAlignment(Qt.AlignCenter)
         lay.addWidget(self.empty)
-        self.tip = QLabel("↑ ↓ para moverte · Enter para ir · Esc para cerrar")
+        self.examples = QLabel()
+        self.examples.setObjectName("Muted")
+        self.examples.setWordWrap(True)
+        self.examples.setFocusPolicy(Qt.NoFocus)
+        self.examples.linkActivated.connect(self._try_example)
+        lay.addWidget(self.examples)
+        self.tip = QLabel(alignment=Qt.AlignCenter)
         self.tip.setObjectName("Faint")
         lay.addWidget(self.tip)
 
     def open(self) -> None:
         self.setGeometry(self.parentWidget().rect())
         self.input.clear()
+        accent = th.current().accent
+        self.examples.setText("Probá con: " + " · ".join(
+            f'<a href="{x}" style="color:{accent}; text-decoration:none;">{x}</a>' for x in EXAMPLES))
         self._refresh("")
         self.show()
         self.raise_()
@@ -156,19 +135,27 @@ class SearchPalette(QWidget):
 
     def _refresh(self, text: str) -> None:
         self.list.clear()
-        results = search(text)
-        for e in results:
+        results = find(text)
+        for e, why in results:
             cat = e.get("category") or "unknown"
-            it = QListWidgetItem(_swatch(cat), f"{e['z']:>3}   {e['symbol']:<3}  {e['name']}   ·   {CATEGORIES.get(cat, '')}")
+            it = QListWidgetItem(_swatch(cat), f"{e['z']:>3}   {e['symbol']:<3}  {e['name']}   ·   {CATEGORIES.get(cat, '')}"
+                                 + (f"   ·   {why}" if why else ""))
             it.setData(Qt.UserRole, e["z"])
             self.list.addItem(it)
         if results:
             self.list.setCurrentRow(0)
         self.list.setVisible(bool(results))
         self.empty.setVisible(bool(text.strip()) and not results)
+        self.examples.setVisible(not text.strip())
+        n = len(results)
+        self.tip.setText((f"{n} elementos · " if n > 1 else "") + "↑ ↓ para moverte · Enter para ir · Esc para cerrar")
         row_h = self.list.sizeHintForRow(0) if results else 0
         self.list.setFixedHeight(min(9, len(results)) * (row_h + 2) + 12)
         self.frame.adjustSize()
+
+    def _try_example(self, text: str) -> None:
+        self.input.setText(text)
+        self.input.setFocus()
 
     def _activate(self, item: QListWidgetItem) -> None:
         z = item.data(Qt.UserRole)

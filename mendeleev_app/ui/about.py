@@ -50,7 +50,7 @@ SHORTCUTS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("F11", "Maximizar o restaurar la ventana"),
     )),
     ("Herramientas", (
-        ("Ctrl+K · Ctrl+F", "Buscar un elemento por nombre, símbolo o número"),
+        ("Ctrl+K · Ctrl+F", "Buscar un elemento por nombre, símbolo, categoría, descubridor, año…"),
         ("Ctrl+L", "Abrir el laboratorio"),
         ("Ctrl+Enter", "Mezclar (dentro del laboratorio)"),
         ("Ctrl+E", "Exportar la tabla a PDF, PNG o SVG"),

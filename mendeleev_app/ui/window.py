@@ -321,7 +321,7 @@ class MainWindow(QWidget):
         self.clear_cmp_btn.clicked.connect(self.clear_compare)
         hint = QLabel("Ctrl+clic en 2 a 4 elementos\npara compararlos lado a lado")
         hint.setObjectName("Muted")
-        self.search_btn = big_button("⌕", "Buscar", "Buscar por nombre, símbolo o número (Ctrl+K)")
+        self.search_btn = big_button("⌕", "Buscar", "Buscar por nombre, símbolo, categoría, descubridor, año… (Ctrl+K)")
         self.search_btn.clicked.connect(lambda: self.palette.open())
         rb.add_tab("Elemento",
                    RibbonGroup("Muestra", self.view3d_btn),

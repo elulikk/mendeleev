@@ -362,7 +362,7 @@ QToolButton#LabStep {{ padding: 0; min-width: 22px; max-width: 22px; min-height:
 
     # ------------------------------------------------------------ estante
     def _refresh_shelf(self, text: str) -> None:
-        from ..search import search
+        from ...core.finder import search
 
         self.shelf.clear()
         q = fold(text.strip())

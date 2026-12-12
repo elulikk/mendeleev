@@ -8,8 +8,6 @@
 """
 from __future__ import annotations
 
-import unicodedata
-
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QGuiApplication, QLinearGradient, QPainter, QPixmap
 from PySide6.QtWidgets import (
@@ -18,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core import repository as repo
+from ..core.finder import fold
 from ..core.schema import CATEGORIES, GROUPS, PROP_BY_KEY, PROPERTIES
 from . import settings as st
 from . import theme as th
@@ -39,12 +38,6 @@ PRESETS: dict[str, tuple[str, ...]] = {
 CUSTOM = "Mi selección"
 DEFAULT_PRESET = "Completo"
 PRESET_NAMES = (*PRESETS, CUSTOM)
-
-
-def fold(text: str) -> str:
-    """Minúsculas sin tildes (para buscar)."""
-    nfkd = unicodedata.normalize("NFKD", text.lower())
-    return "".join(c for c in nfkd if not unicodedata.combining(c))
 
 
 def ordered(keys) -> list[str]:
