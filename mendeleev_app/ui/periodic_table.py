@@ -13,6 +13,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QLinearGradient, QPainte
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from ..core import repository as repo
+from ..core import standing
 from ..core import temperature as temp
 from ..core.schema import CATEGORIES, PROP_BY_KEY
 from . import lamina
@@ -137,8 +138,7 @@ class PeriodicTable(QWidget):
 
     @staticmethod
     def suggest_log(key: str) -> bool:
-        r = repo.numeric_range(key)
-        return bool(r and r[0] > 0 and r[1] / r[0] > 1000)
+        return standing.suggest_log(key)
 
     def set_value_key(self, key: str) -> None:
         self.set_cell_keys([key])
