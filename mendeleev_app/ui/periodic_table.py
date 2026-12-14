@@ -69,6 +69,9 @@ class PeriodicTable(QWidget):
         self._hl: tuple[str, object] | None = None   # ("group"|"period"|"category", valor)
         self._hl_set: frozenset[int] = frozenset()
         self._dim = 0.0
+        self._span: tuple[float, float] | None = None   # tramo elegido en la barra del mapa de calor (0 a 1)
+        self._span_anchor: float | None = None          # punta fija mientras se arrastra
+        self._span_press: tuple[float, bool] | None = None   # (x donde se apretó, ¿ya se arrastró?)
         self._cache: QPixmap | None = None
         self._temp_k = 298.15
         self._states: dict[int, str] = temp.states_at(self._temp_k)
@@ -98,6 +101,7 @@ class PeriodicTable(QWidget):
 
     def set_mode(self, mode: str) -> None:
         if mode != self._mode:
+            self.clear_span()
             self._mode = mode
             if self._rects:
                 self._layout()  # los blancos de hover dependen del modo
@@ -122,6 +126,7 @@ class PeriodicTable(QWidget):
         return self._mode
 
     def set_heat_key(self, key: str, log: bool | None = None) -> None:
+        self.clear_span()
         self._heat_key = key
         self._range = repo.numeric_range(key)
         if log is None:
@@ -133,6 +138,7 @@ class PeriodicTable(QWidget):
         return self._heat_key
 
     def set_log(self, on: bool) -> None:
+        self.clear_span()
         self._log = on
         self.invalidate()
 
@@ -163,6 +169,8 @@ class PeriodicTable(QWidget):
             self._legend_below = below
         if legend is not None:
             self._show_legend = legend
+            if not legend:
+                self.clear_span()    # sin barra a la vista no habría cómo sacar el filtro
         if explain is not None:
             self._show_explain = explain
         if self._rects:
@@ -217,6 +225,29 @@ class PeriodicTable(QWidget):
         self._anim.setEndValue(1.0 if new else 0.0)
         self._anim.start()
 
+    def set_span(self, a: float, b: float) -> None:
+        """Deja resaltados solo los elementos cuyo valor cae en ese tramo de la barra (0 a 1)."""
+        a, b = sorted((max(0.0, min(1.0, a)), max(0.0, min(1.0, b))))
+        self._span = (a, b)
+        self.set_highlight("span", self._span)
+        self.update()
+
+    def clear_span(self) -> bool:
+        """Saca el filtro de la barra. Devuelve si había uno."""
+        had = self._span is not None
+        self._span = self._span_anchor = self._span_press = None
+        if had:
+            self.set_highlight(None)
+            self.update()
+        return had
+
+    def span(self) -> tuple[float, float] | None:
+        return self._span
+
+    def _rest_highlight(self) -> tuple:
+        """Lo que queda resaltado cuando el mouse no está sobre una cabecera."""
+        return ("span", self._span) if self._span else (None, None)
+
     def invalidate(self) -> None:
         self._cache = None
         self.update()
@@ -235,6 +266,9 @@ class PeriodicTable(QWidget):
     def _in_highlight(self, e: dict, kind: str, value) -> bool:
         if kind == "phase":
             return self._states.get(e["z"]) == value
+        if kind == "span":
+            t = self._norm(e.get(self._heat_key))
+            return t is not None and value[0] - 1e-9 <= t <= value[1] + 1e-9
         return self._matches(e, kind, value)
 
     def _on_dim(self, v) -> None:
@@ -701,6 +735,9 @@ class PeriodicTable(QWidget):
                         p.setPen(QPen(QColor(t.accent), 1.5))
                         p.drawRoundedRect(rect, 6, 6)
 
+        if self._mode == "heat" and self._show_legend and self._range:
+            self._paint_span(p)
+
         # hover: levanta la casilla con borde claro
         if self._hover and self._hover in self._rects:
             r = self._rects[self._hover]
@@ -770,6 +807,46 @@ class PeriodicTable(QWidget):
             self._explain_cache = (key, pm)
         p.drawPixmap(er.topLeft(), self._explain_cache[1])
 
+    def _span_text(self) -> str:
+        a, b = (standing.value_at(self._heat_key, t, self._log) for t in self._span)
+        if all(isinstance(v, int) for v in self._range):   # años, cantidades: sin decimales
+            a, b = math.ceil(a - 1e-6), math.floor(b + 1e-6)
+        n = sum(1 for e in self._els if self._in_highlight(e, "span", self._span))
+        lo = repo.format_value(self._heat_key, a, with_unit=False)
+        return f"{lo} a {repo.format_value(self._heat_key, b)}  ·  {n} elemento{'' if n == 1 else 's'}"
+
+    def _paint_span(self, p: QPainter) -> None:
+        """Tramo elegido sobre la barra y, debajo, qué abarca (o la pista de cómo se usa)."""
+        t = th.current()
+        gr = self._grad_rect
+        font = self._layout_fonts["legend"]
+        fm = QFontMetricsF(font)
+        ends = [fm.horizontalAdvance(repo.format_value(self._heat_key, v)) for v in self._range]
+        room = QRectF(gr.left() + ends[0] + 10, gr.bottom() + 3, gr.width() - sum(ends) - 20, self._s * 0.34)
+        p.setFont(font)
+        if self._span is None:
+            hint = "Arrastrá sobre la barra para ver solo ese rango"
+            if fm.horizontalAdvance(hint) <= room.width():
+                p.setPen(QColor(t.text_faint))
+                p.drawText(room, Qt.AlignHCenter | Qt.AlignTop, hint)
+            return
+        x0, x1 = (gr.left() + v * gr.width() for v in self._span)
+        veil = QColor(t.window)
+        veil.setAlphaF(0.78)
+        p.setPen(Qt.NoPen)
+        p.setBrush(veil)
+        p.drawRect(QRectF(gr.left(), gr.top(), x0 - gr.left(), gr.height()))
+        p.drawRect(QRectF(x1, gr.top(), gr.right() - x1, gr.height()))
+        p.setBrush(QColor(t.text))
+        for x in (x0, x1):     # manijas
+            p.drawRoundedRect(QRectF(x - 2, gr.top() - 3, 4, gr.height() + 6), 2, 2)
+        text = self._span_text()
+        if fm.horizontalAdvance(text) > room.width():
+            text = text.rsplit("  ·  ", 1)[1]     # leyenda angosta: al menos cuántos son
+        if fm.horizontalAdvance(text) <= room.width():
+            p.setPen(QColor(t.text))
+            p.drawText(room, Qt.AlignHCenter | Qt.AlignTop, text)
+
     def _paint_heat_marker(self, p: QPainter, z: int, faint: bool = False) -> None:
         t = self._norm(self._els[z - 1].get(self._heat_key))
         if t is None or not self._show_legend:
@@ -800,8 +877,37 @@ class PeriodicTable(QWidget):
                 return what
         return None
 
+    def _on_bar(self, pos: QPointF) -> bool:
+        return (self._mode == "heat" and self._show_legend and self._range is not None
+                and self._grad_rect.adjusted(-6, -6, 6, 6).contains(pos))
+
+    def _bar_t(self, x: float) -> float:
+        gr = self._grad_rect
+        return max(0.0, min(1.0, (x - gr.left()) / max(1.0, gr.width())))
+
+    def _press_bar(self, x: float) -> None:
+        """Empieza un tramo nuevo, o agarra la manija que esté cerca para correrla."""
+        gr = self._grad_rect
+        self._span_anchor = self._bar_t(x)
+        self._span_press = (x, False)
+        if self._span:
+            a, b = self._span
+            da, db = (abs(gr.left() + v * gr.width() - x) for v in (a, b))
+            if min(da, db) <= 7:
+                self._span_anchor = b if da < db else a
+
+    def _drag_bar(self, x: float) -> None:
+        x0, moved = self._span_press
+        if not moved and abs(x - x0) < 4:
+            return
+        self._span_press = (x0, True)
+        self.set_span(self._span_anchor, self._bar_t(x))
+
     def mouseMoveEvent(self, ev) -> None:
         pos = ev.position()
+        if self._span_press is not None and ev.buttons() & Qt.LeftButton:
+            self._drag_bar(pos.x())
+            return
         if self._press is not None and ev.buttons() & Qt.LeftButton and self.drag_enabled:
             from PySide6.QtWidgets import QApplication
 
@@ -816,18 +922,24 @@ class PeriodicTable(QWidget):
             self.hoverChanged.emit(z)
             self.update()
         extra = None if z else self._hit_extra_at(pos)
-        self.setCursor(Qt.PointingHandCursor if (z or extra) else Qt.ArrowCursor)
-        self.set_highlight(*(extra if extra else (None, None)))
+        if self._on_bar(pos):
+            self.setCursor(Qt.SizeHorCursor)
+        else:
+            self.setCursor(Qt.PointingHandCursor if (z or extra) else Qt.ArrowCursor)
+        self.set_highlight(*(extra or self._rest_highlight()))
 
     def leaveEvent(self, ev) -> None:
         if self._hover:
             self._hover = 0
             self.hoverChanged.emit(0)
-        self.set_highlight(None)
+        self.set_highlight(*self._rest_highlight())
         self.update()
 
     def mousePressEvent(self, ev) -> None:
         if ev.button() != Qt.LeftButton:
+            return
+        if self._on_bar(ev.position()):
+            self._press_bar(ev.position().x())
             return
         z = self._hit(ev.position())
         if not z:
@@ -843,6 +955,11 @@ class PeriodicTable(QWidget):
 
     def mouseReleaseEvent(self, ev) -> None:
         self._press = None
+        if self._span_press is not None and ev.button() == Qt.LeftButton:
+            moved = self._span_press[1]
+            self._span_press = self._span_anchor = None
+            if not moved:
+                self.clear_span()     # un clic suelto en la barra saca el filtro
         super().mouseReleaseEvent(ev)
 
     def _start_drag(self, z: int) -> None:

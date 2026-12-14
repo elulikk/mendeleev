@@ -64,6 +64,16 @@ def run(win, out_dir: str) -> None:
         win.set_mode("heat", save=False)
         win.table.select(8)
         shot("mapa_calor.png")
+        win.heat_combo.blockSignals(True)
+        win.heat_combo.setCurrentIndex(win.heat_combo.findData("density"))
+        win.heat_combo.blockSignals(False)
+        win.table.set_heat_key("density", False)
+        win.table.set_span(0.45, 1.0)     # solo los más densos
+        QTimer.singleShot(400, step2b)
+
+    def step2b():
+        shot("mapa_calor_rango.png")
+        win.table.clear_span()
         QTimer.singleShot(150, step3)
 
     def step3():

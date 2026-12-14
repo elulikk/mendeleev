@@ -44,6 +44,7 @@ SHORTCUTS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     )),
     ("Vista", (
         ("Ctrl+1 · Ctrl+2 · Ctrl+3", "Colorear por categoría, mapa de calor o temperatura"),
+        ("Arrastrar en la barra de colores", "Mapa de calor: ver solo los elementos de ese rango (clic o Esc lo saca)"),
         ("Ctrl+T", "Cambiar de tema: pergamino, oscuro y claro"),
         ("Ctrl+más · Ctrl+menos", "Agrandar o achicar la letra"),
         ("Ctrl+I", "Mostrar u ocultar la ficha lateral"),

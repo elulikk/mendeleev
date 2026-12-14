@@ -671,7 +671,7 @@ class MainWindow(QWidget):
             self.scroll.close_scroll()
         elif self._compare:
             self.clear_compare()
-        else:
+        elif not self.table.clear_span():
             self.table.set_highlight(None)
 
     # ------------------------------------------------------------ varios

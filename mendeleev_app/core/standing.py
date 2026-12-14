@@ -45,6 +45,19 @@ def position(key: str, value) -> float | None:
     return max(0.0, min(1.0, (value - lo) / (hi - lo)))
 
 
+def value_at(key: str, t: float, log: bool) -> float | None:
+    """Inversa de la escala: qué valor cae en el lugar t (0 = mínimo, 1 = máximo)."""
+    r = repo.numeric_range(key)
+    if r is None:
+        return None
+    lo, hi = r
+    if t <= 0 or t >= 1:      # las puntas, exactas
+        return lo if t <= 0 else hi
+    if log and lo > 0:
+        return 10 ** (math.log10(lo) + t * (math.log10(hi) - math.log10(lo)))
+    return lo + t * (hi - lo)
+
+
 def rank(key: str, value) -> tuple[int, int] | None:
     """(puesto de mayor a menor, cantidad de elementos con dato). Los empates comparten puesto."""
     if not is_number(value):
