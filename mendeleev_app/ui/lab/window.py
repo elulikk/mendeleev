@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...core import chem
+from ...core import explain
 from ...core import lab
 from ...core import repository as repo
 from .. import settings as st
@@ -23,6 +24,7 @@ MIME = "application/x-mendeleev-z"
 MAX_REAGENTS = 4
 HISTORY_KEY = "lab/cuaderno"
 HISTORY_MAX = 60
+CHEM_KEY = "lab/ver_quimica"   # el desplegable «Ver la química» recuerda si lo abriste
 COMMON = ("H", "C", "N", "O", "Na", "Mg", "Al", "S", "Cl", "K", "Ca", "Fe", "Cu", "Zn", "Ag", "I")
 DANGER = ("Riesgo bajo", "Cuidado", "Peligroso", "Muy peligroso")
 AR = QLocale(QLocale.Spanish, QLocale.Argentina)
@@ -139,6 +141,7 @@ class LabWindow(QDialog):
         self.setAcceptDrops(True)
         self._chips: list[ReagentChip] = []
         self._last: lab.Outcome | None = None
+        self._out_ids: list[str] = []
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 12, 16, 14)
@@ -501,6 +504,7 @@ QToolButton#LabStep {{ padding: 0; min-width: 22px; max-width: 22px; min-height:
         cond = self._cond()
         out = lab.react(mix, cond)
         self._last = out
+        self._out_ids = [rid for rid, _q in mix]
         fizzle = not out.reacts or bool(out.missing)
         final_state = state_of(out.state25) if out.final else "gas"
         label = chem.pretty(out.formula) if out.reacts and not fizzle and out.formula else mix_label(self.ids())
@@ -552,8 +556,46 @@ no las repitas sin un laboratorio y supervisión.</p></div>""")
             parts.append(f"<p style='font-size:17pt; font-weight:700; margin:2px 0'>{head}</p>")
             if out.missing:
                 parts.append(f"<p style='color:{accent}'>{out.missing}</p>")
+        simple = explain.explain(self._out_ids, out)
+        said = [f"<b>{simple.what}</b>", simple.why]
+        said += [x for x in (simple.see, simple.energy) if x and out.reacts and not out.missing]
+        parts.append(f"<p style='font-size:11.5pt; margin-top:10px'>{'<br>'.join(said[:2])}</p>")
+        if len(said) > 2:
+            parts.append(f"<p style='margin-top:6px'><b>Qué ves.</b> {' '.join(said[2:])}</p>")
+        if out.uses and out.reacts:
+            parts.append(f"<p style='margin-top:8px'><b>Para qué sirve.</b> {out.uses}</p>")
+        if out.note and not out.estimated:
+            parts.append(f"<p style='margin-top:8px'><i>{out.note}</i></p>")
+        science = self._science(out, c, muted)
+        if science:
+            open_ = st.get_bool(CHEM_KEY, False)
+            arrow = "▾ Ocultar la química" if open_ else "▸ Ver la química"
+            parts.append(f"<p style='margin-top:12px'><a href='toggle:quimica' style='color:{accent}; "
+                         f"text-decoration:none; font-weight:700'>{arrow}</a>"
+                         + ("" if open_ else f" <span style='color:{faint}'>· ecuación, energía y "
+                            "cantidades</span>") + "</p>")
+            if open_:
+                bg = th.mix(QColor(accent), QColor(t.surface), 0.93).name()
+                parts.append(f"<table width='100%' cellpadding='8' style='background:{bg}'><tr><td>"
+                             f"{science}</td></tr></table>")
+        if out.danger or out.warning:
+            dcol = t.danger if out.danger >= 2 else accent
+            bg = th.mix(QColor(dcol), QColor(t.surface), 0.86).name()
+            parts.append(f"<table width='100%' cellpadding='8' style='margin-top:10px; background:{bg}'><tr><td>"
+                         f"<b style='color:{dcol}'>⚠ {DANGER[out.danger]}</b><br>{out.warning or ''}</td></tr></table>")
+        if out.ideas:
+            ideas = "".join(f"<li><a href='mix:{','.join(m)}' style='color:{accent}'>{mix_label(m)}</a></li>"
+                            for m in out.ideas)
+            parts.append(f"<p style='font-weight:700; margin-top:12px'>Ideas para probar</p><ul>{ideas}</ul>")
+        parts.append(f"<p style='color:{faint}; font-size:9pt; margin-top:12px'>Simulación educativa: no la repitas "
+                     "sin un laboratorio y supervisión.</p></div>")
+        self.card.setHtml("".join(parts))
+
+    def _science(self, out: lab.Outcome, c: lab.Conditions, muted: str) -> str:
+        """Lo técnico de la ficha, para el desplegable «Ver la química»."""
+        parts = []
         if out.equation:
-            parts.append(f"<p style='font-size:12.5pt; margin:10px 0 2px 0'><b>{out.equation}</b></p>")
+            parts.append(f"<p style='font-size:12.5pt; margin:0 0 2px 0'><b>{out.equation}</b></p>")
         if out.kind:
             parts.append(f"<p style='color:{muted}; margin:0'>{out.kind}</p>")
         rows = []
@@ -587,25 +629,20 @@ no las repitas sin un laboratorio y supervisión.</p></div>""")
             for k, v in rows:
                 parts.append(f"<tr><td style='color:{muted}; padding-right:10px'>{k}</td><td>{v}</td></tr>")
             parts.append("</table>")
-        if out.uses and out.reacts:
-            parts.append(f"<p style='margin-top:10px'><b>Para qué sirve.</b> {out.uses}</p>")
-        if out.note:
+        if out.note and out.estimated:
             parts.append(f"<p style='margin-top:8px'><i>{out.note}</i></p>")
-        if out.danger or out.warning:
-            dcol = t.danger if out.danger >= 2 else accent
-            bg = th.mix(QColor(dcol), QColor(t.surface), 0.86).name()
-            parts.append(f"<table width='100%' cellpadding='8' style='margin-top:10px; background:{bg}'><tr><td>"
-                         f"<b style='color:{dcol}'>⚠ {DANGER[out.danger]}</b><br>{out.warning or ''}</td></tr></table>")
-        if out.ideas:
-            ideas = "".join(f"<li><a href='mix:{','.join(m)}' style='color:{accent}'>{mix_label(m)}</a></li>"
-                            for m in out.ideas)
-            parts.append(f"<p style='font-weight:700; margin-top:12px'>Ideas para probar</p><ul>{ideas}</ul>")
-        parts.append(f"<p style='color:{faint}; font-size:9pt; margin-top:12px'>Simulación educativa: no la repitas "
-                     "sin un laboratorio y supervisión.</p></div>")
-        self.card.setHtml("".join(parts))
+        return "".join(parts)
 
     def _on_link(self, url: QUrl) -> None:
         s = url.toString()
+        if s == "toggle:quimica":
+            st.put(CHEM_KEY, not st.get_bool(CHEM_KEY, False))
+            if self._last is not None:
+                bar = self.card.verticalScrollBar()
+                pos = bar.value()
+                self._render(self._last)
+                bar.setValue(pos)
+            return
         if s.startswith("mix:"):
             self.load_mix([(rid, 1.0) for rid in s[4:].split(",") if rid])
             self._fit_amounts()

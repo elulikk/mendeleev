@@ -59,9 +59,12 @@ Hoy el Laboratorio y la Radiactividad hablan como un libro de química: quien no
 analogías; las ecuaciones, fórmulas y números quedan, pero **escondidos en un desplegable** («Ver la
 química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste).
 
-- [ ] **Capa simple primero en cada ficha**: una frase de qué pasó en palabras de todos los días («Mezclaste
+- [x] **Capa simple primero en cada ficha**: una frase de qué pasó en palabras de todos los días («Mezclaste
   esto con esto y te dio esto»), el porqué con una analogía y qué ves en la vida real. Debajo, el
   desplegable con la ecuación balanceada, estequiometría, entalpía, tipo de reacción, etc.
+  Hecho en el Laboratorio (2026-12-15): `core/explain.py` arma la frase, la analogía por tipo de reacción
+  (plantillas, sirven también para las estimadas), qué se ve y el calor; «▸ Ver la química» guarda el estado en
+  `lab/ver_quimica`. Las fichas de Radiactividad tienen su propio ítem más abajo.
 - [ ] **Laboratorio**: texto simple + analogía para las 62 reacciones del catálogo, guardado en
   `data/reactions.json` (campos nuevos en `tools/build_reactions.py`, que valide que ninguna quede sin
   texto). Para las estimadas, una plantilla según el tipo (síntesis: «se juntan y forman algo nuevo, como
