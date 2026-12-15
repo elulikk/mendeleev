@@ -27,6 +27,8 @@ Ideas y detalles vistos usando la app. Lo que se decide hacer pasa a `ROADMAP.md
 
 ## Funciones nuevas
 - **Laboratorio**: un lugar para mezclar elementos y ver sus reacciones (producto, ecuación, animación). Pasado a `ROADMAP.md` → «Laboratorio (idea)».
+- **Explicado para cualquiera** (2026-12-15): el Laboratorio y la Radiactividad se entienden a medias sin saber química. Todo con analogías y empezando simple («mezclá esto con esto y pasa esto»), que lo entienda un chico de 10 años; ecuaciones y matemática en un desplegable. Pasado a `ROADMAP.md` → «Explicado para cualquiera». Prioridad de la tarea diaria.
+- **Átomos en 3D** (2026-12-15): átomo con protones, neutrones y electrones girando; 3 o 4 átomos a elección que vibran, reaccionan, y un uranio que de repente larga una partícula. Pasado a `ROADMAP.md` → «Átomos en 3D (idea)». Prioridad de la tarea diaria.
 
 ## Imágenes por generar (Seedream 5.5, 1:1 salvo que diga otra cosa)
 Se dejan en `arte/pergamino/` con estos nombres y se corre `tools/prepare_ui_assets.py` (hay que sumar el corte).

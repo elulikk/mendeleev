@@ -52,6 +52,62 @@ Una ventana propia (pestaña de la cinta o Ctrl+R) para hacer decaer materiales 
 - [x] **Dosis equivalente** en la pestaña Radiación: reparto en sievert entre α, β y γ con los factores w_R (α ×20), fuente afuera (la piel muerta frena las α) o respirada/tragada.
 - [ ] Ideas: equilibrio secular explicado en la pestaña Decaimiento, dosis absoluta (µSv/h según actividad), energías reales de cada emisión (hoy α 5 MeV, β 1 MeV, γ 1 MeV), isómeros nucleares (TI).
 
+### Explicado para cualquiera (Laboratorio y Radiactividad)
+
+Hoy el Laboratorio y la Radiactividad hablan como un libro de química: quien no sabe química entiende un
+20–30 %. Meta: que lo entienda un chico de 10 años, sin perder nada de lo que hay. Primero lo simple y con
+analogías; las ecuaciones, fórmulas y números quedan, pero **escondidos en un desplegable** («Ver la
+química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste).
+
+- [ ] **Capa simple primero en cada ficha**: una frase de qué pasó en palabras de todos los días («Mezclaste
+  esto con esto y te dio esto»), el porqué con una analogía y qué ves en la vida real. Debajo, el
+  desplegable con la ecuación balanceada, estequiometría, entalpía, tipo de reacción, etc.
+- [ ] **Laboratorio**: texto simple + analogía para las 62 reacciones del catálogo, guardado en
+  `data/reactions.json` (campos nuevos en `tools/build_reactions.py`, que valide que ninguna quede sin
+  texto). Para las estimadas, una plantilla según el tipo (síntesis: «se juntan y forman algo nuevo, como
+  piezas de Lego que encajan»; combustión: «se queman con el oxígeno del aire y largan calor»;
+  ácido-base: «se anulan entre ellos, como el agua apaga el fuego»…).
+- [ ] **Radiactividad**, cada pestaña con su versión simple: decaimiento (vida media = «cada tanto tiempo
+  se va la mitad, como un pochoclo que explota de a uno sin saber cuál sigue»), cadenas («una escalera que
+  el átomo baja hasta quedar tranquilo»), radiación (α = «pelota de bowling: pega fuerte pero la frena un
+  papel»; β = «bolita»; γ = «luz que atraviesa casi todo»), datación, sievert y Rutherford («tirar pelotas
+  de ping-pong contra una pared de papel y que alguna rebote»). Las fórmulas (λ, Bateman, 1/sin⁴(θ/2),
+  w_R…) pasan al desplegable.
+- [ ] **Glosario con un clic**: las palabras difíciles (isótopo, mol, ion, catalizador, núcleo, entalpía)
+  subrayadas; al pasar el mouse, una explicación de una línea.
+- [ ] **Modo de explicación** en la cinta o el menú: «Simple» (de entrada) / «Completo» (abre todos los
+  desplegables), recordado entre sesiones.
+- [ ] Revisar los textos con alguien que no sepa química (el usuario hace de testeo: si no se entiende a la
+  primera, se reescribe).
+
+### Átomos en 3D (idea)
+
+Una escena 3D donde ponés 3 o 4 átomos de los elementos que quieras y los ves «vivos»: núcleo con protones
+y neutrones, electrones girando, y cómo reaccionan, vibran o decaen. Se apoya en el visor OpenGL que ya
+existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D`.
+
+- [ ] **Átomo en 3D**: núcleo armado con esferitas (protones rojos, neutrones grises) según Z y N del
+  isótopo, y electrones girando en sus capas (modelo de Bohr: es el que se entiende, aclarando en el
+  desplegable que en realidad son nubes/orbitales; opción para ver las nubes). Cámara orbital, zoom y
+  velocidad de giro. Para núcleos grandes (uranio: 238 partículas) armar el empaquetado una sola vez y
+  dibujar con instancias para que no pese.
+- [ ] **Escena con 3 o 4 átomos**: elegirlos desde la tabla (arrastrar casillas, como en el Laboratorio) o
+  con un buscador; cada uno con su etiqueta. Botón para sacarlos o cambiar el isótopo.
+- [ ] **Vibrar con la temperatura**: el deslizador de temperatura hace que los átomos se agiten más o menos
+  (y se explica en simple: «el calor es que las cosas se muevan»).
+- [ ] **Reaccionar**: si los átomos elegidos forman algo del catálogo del Laboratorio, se acercan, comparten
+  o pasan electrones (enlace covalente o iónico animado) y quedan pegados como molécula (H₂O, NaCl,
+  CO₂…). Usa el motor de `core/lab.py`; lo que no reacciona rebota.
+- [ ] **Decaimiento en vivo**: con un átomo radiactivo (uranio, radón, carbono 14) en la escena, cada tanto
+  (al azar, con la vida media acelerada) el núcleo larga una partícula: α (2 protones + 2 neutrones que
+  salen volando), β (un electrón y un neutrón que pasa a protón) o un destello γ; el átomo cambia de
+  elemento y la etiqueta lo dice («Uranio-238 → Torio-234»). Usa `data/decay.json` y `core/decay.py`.
+  Botón «Forzar decaimiento» para no esperar.
+- [ ] **Explicación simple** de todo lo que pasa en la escena (ver «Explicado para cualquiera»), con los
+  números en el desplegable.
+- [ ] Rendimiento: abrir rápido (cargar OpenGL recién al abrir la escena, como hoy el visor) y no trabar la
+  interfaz con 4 átomos pesados girando.
+
 ### Actualizaciones automáticas estilo ERIK
 
 Que la app avise sola cuando hay versión nueva y se actualice sin cortar el uso, como ERIK. Si algo falla, queda como estaba.
