@@ -121,4 +121,4 @@ def explain(ids: list[str], out: lab.Outcome) -> Simple:
     if out.dh is not None:
         energy = ("Suelta calor: el recipiente se calienta." if out.dh < 0
                   else "Chupa calor: el recipiente se enfría, o hay que darle calor para que siga.")
-    return Simple(what, analogy(out.kind), SEE.get(out.anim, ""), energy)
+    return Simple(what, out.simple or analogy(out.kind), SEE.get(out.anim, ""), energy)

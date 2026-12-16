@@ -70,6 +70,11 @@ química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste
   texto). Para las estimadas, una plantilla según el tipo (síntesis: «se juntan y forman algo nuevo, como
   piezas de Lego que encajan»; combustión: «se queman con el oxígeno del aire y largan calor»;
   ácido-base: «se anulan entre ellos, como el agua apaga el fuego»…).
+  Avance (2026-12-16): campo `simple` en el JSON, que la app usa antes que la plantilla; hechas las **15
+  síntesis**. Faltan 44, por tipo: metales con agua o ácido (12),
+  combustiones (12), oxidaciones (6), desplazamiento simple (3), precipitación (3), neutralización y ácido-base
+  (4), descomposición y redox (3) y la disolución (1).
+  `build_reactions.py` imprime cuántas faltan.
 - [ ] **Radiactividad**, cada pestaña con su versión simple: decaimiento (vida media = «cada tanto tiempo
   se va la mitad, como un pochoclo que explota de a uno sin saber cuál sigue»), cadenas («una escalera que
   el átomo baja hasta quedar tranquilo»), radiación (α = «pelota de bowling: pega fuerte pero la frena un

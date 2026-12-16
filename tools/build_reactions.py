@@ -60,13 +60,14 @@ def R(ecuacion: str | None, producto: str, formula: str, tipo: str, dh: float | 
       final: str | None, *, reactivos: list[str] | None = None, texto: str | None = None,
       t_min: float | None = None, chispa: bool = False, catalizador: str | None = None, p_min: float | None = None,
       estado: str = "Sólido", fus: float | None = None, eb: float | None = None, usos: str = "",
-      peligro: int = 0, aviso: str = "", nota: str = "", reacciona: bool = True) -> dict:
+      peligro: int = 0, aviso: str = "", nota: str = "", reacciona: bool = True, simple: str = "") -> dict:
     """Una reacción del catálogo. `chispa=True`: una chispa o llama alcanza para arrancarla
-    aunque la temperatura sea menor a `t_min`."""
+    aunque la temperatura sea menor a `t_min`. `simple`: qué pasó y por qué, con una analogía, para un
+    chico de 10 años (sin fórmulas); si falta, la app usa la plantilla del tipo de reacción."""
     return dict(ecuacion=ecuacion, texto=texto, reactivos=reactivos, producto=producto, formula=formula, tipo=tipo,
                 dh=dh, anim=anim, color=color, final=final, t_min=t_min, chispa=chispa, catalizador=catalizador,
                 p_min=p_min, estado=estado, fus=fus, eb=eb, usos=usos, peligro=peligro, aviso=aviso, nota=nota,
-                reacciona=reacciona)
+                reacciona=reacciona, simple=simple)
 
 
 FLAMA = "#e8742a"      # naranja
@@ -79,36 +80,60 @@ REACCIONES = [
     R("2 Na + Cl2 -> 2 NaCl", "Cloruro de sodio", "NaCl", "Síntesis (redox)", -822, "llama", FLAMA, "#f3f1ec",
       fus=801, eb=1465, usos="Es la sal de mesa: conserva alimentos, da sabor, derrite el hielo de las rutas.",
       peligro=3, aviso="El sodio arde y el cloro es un gas tóxico: juntos dan una llama violenta.",
-      nota="Dos sustancias peligrosas forman algo que comemos todos los días."),
+      nota="Dos sustancias peligrosas forman algo que comemos todos los días.",
+      simple=("El sodio tiene un pedacito de más (un electrón) que le sobra y el cloro anda desesperado por "
+              "conseguir uno: el sodio se lo regala y quedan pegados como dos imanes. Lo increíble: dos cosas "
+              "peligrosas forman la sal que le ponés a la comida.")),
     R("2 K + Cl2 -> 2 KCl", "Cloruro de potasio", "KCl", "Síntesis (redox)", -873, "llama", "#9b59d0", "#f1eef2",
       fus=770, eb=1420, usos="Fertilizante, sustituto de la sal para dietas con poco sodio.",
-      peligro=3, aviso="Reacción violenta con llama violeta; el cloro es tóxico."),
+      peligro=3, aviso="Reacción violenta con llama violeta; el cloro es tóxico.",
+      simple=("Es como el sodio con el cloro, pero más apurado: el potasio suelta su electrón todavía más fácil, "
+              "por eso la llama es más fuerte y sale violeta. Lo que queda es una sal parecida a la de mesa, un "
+              "poco amarga.")),
     R("H2 + Cl2 -> 2 HCl", "Cloruro de hidrógeno", "HCl", "Síntesis (redox)", -184.6, "explosion", FLAMA, None,
       t_min=250, chispa=True, estado="Gas", fus=-114, eb=-85,
       usos="Disuelto en agua es el ácido clorhídrico (o muriático).",
       peligro=3, aviso="La mezcla explota con una chispa o con luz fuerte; el gas que sale es corrosivo.",
-      nota="Con luz solar directa la mezcla puede explotar sola."),
+      nota="Con luz solar directa la mezcla puede explotar sola.",
+      simple=("El hidrógeno y el cloro pueden estar juntos tranquilos en la oscuridad, como fichas de dominó "
+              "paradas en fila. Una chispa o un rayo de sol empuja la primera y caen todas de golpe: ¡pum!")),
     R("H2 + F2 -> 2 HF", "Fluoruro de hidrógeno", "HF", "Síntesis (redox)", -546.6, "explosion", ROJO, None,
       estado="Gas", fus=-83.6, eb=19.5, usos="Grabar vidrio, fabricar teflón y refrigerantes.",
       peligro=3, aviso="Explota incluso en la oscuridad y a −200 °C; el producto ataca hueso y vidrio.",
-      nota="El flúor es el elemento más reactivo que hay."),
+      nota="El flúor es el elemento más reactivo que hay.",
+      simple=("El flúor es el más ansioso de todos los elementos: le arranca un electrón a cualquiera. Con el "
+              "hidrógeno ni siquiera necesita un empujón: se juntan de golpe apenas se tocan, aunque esté oscuro y "
+              "helado.")),
     R("2 Al + 3 Br2 -> 2 AlBr3", "Bromuro de aluminio", "AlBr3", "Síntesis (redox)", -1054, "chispas", AMBAR,
       "#e9e2d6", fus=97.5, eb=255, usos="Catalizador en química orgánica.",
-      peligro=3, aviso="Chispas y humo marrón de bromo: tóxico y corrosivo."),
+      peligro=3, aviso="Chispas y humo marrón de bromo: tóxico y corrosivo.",
+      simple=("El aluminio y el bromo se tienen tantas ganas que no esperan nada: apenas se tocan saltan chispas, "
+              "como dos imanes fuertes que se pegan de un golpe y hacen ruido.")),
     R("2 Al + 3 I2 -> 2 AlI3", "Yoduro de aluminio", "AlI3", "Síntesis (redox)", -627.6, "humo", "#7a3f9a",
       "#d9cfc4", catalizador="unas gotas de agua", fus=188, eb=382, usos="Química orgánica (romper éteres).",
       peligro=2, aviso="Sale una nube violeta de vapor de yodo, irritante.",
-      nota="El agua no participa: solo la arranca. Por eso es un catalizador."),
+      nota="El agua no participa: solo la arranca. Por eso es un catalizador.",
+      simple=("El aluminio y el yodo en polvo están juntos sin hacer nada, como dos chicos que no se animan a "
+              "hablarse. Una gota de agua los presenta y arrancan; el agua no se queda con nada. Se calientan tanto"
+              " que el yodo que sobra se escapa como humo violeta.")),
     R("Cu + Cl2 -> CuCl2", "Cloruro de cobre (II)", "CuCl2", "Síntesis (redox)", -220.1, "humo", "#3f9f6f",
       "#5b8f6a", t_min=300, chispa=True, fus=498, eb=993, usos="Pirotecnia (llamas verde-azuladas), tintes.",
-      peligro=2, aviso="El cloro es tóxico."),
+      peligro=2, aviso="El cloro es tóxico.",
+      simple=("Con calor, el cloro le saca dos electrones a cada átomo de cobre y quedan pegados. Se forma un polvo"
+              " verde azulado: ese mismo compuesto es el que pinta de verde los fuegos artificiales.")),
     R("2 Fe + 3 Cl2 -> 2 FeCl3", "Cloruro de hierro (III)", "FeCl3", "Síntesis (redox)", -799, "humo", "#7a4a2a",
       "#6e3b22", t_min=250, chispa=True, fus=307.6, eb=316,
-      usos="Grabar plaquetas de circuitos, potabilizar agua.", peligro=2, aviso="Humo marrón; el cloro es tóxico."),
+      usos="Grabar plaquetas de circuitos, potabilizar agua.", peligro=2, aviso="Humo marrón; el cloro es tóxico.",
+      simple=("El hierro caliente, metido en cloro, se pone a brillar como una brasa y larga un humo marrón. Ese "
+              "humo es una sal nueva que se usa para «comerse» el cobre y dibujar los caminitos de las plaquetas de"
+              " los aparatos.")),
     R("Xe + F2 -> XeF2", "Difluoruro de xenón", "XeF2", "Síntesis (redox)", -108, "brillo", "#8fa6d9", "#f2f2f4",
       t_min=400, fus=128.6, eb=None, usos="Grabado de chips de silicio.",
       peligro=3, aviso="El flúor es extremadamente corrosivo y tóxico.",
-      nota="Hasta 1962 se creía que los gases nobles no formaban compuestos."),
+      nota="Hasta 1962 se creía que los gases nobles no formaban compuestos.",
+      simple=("El xenón es un gas noble: no se junta con nadie, como el chico que nunca quiere jugar. Pero el flúor"
+              " es tan insistente que, con calor, lo convence. Fue una sorpresa enorme: hasta 1962 se creía que era"
+              " imposible.")),
     # ---------------------------------------------------------------- combustiones y óxidos
     R("2 H2 + O2 -> 2 H2O", "Agua", "H2O", "Combustión (síntesis)", -571.6, "explosion", FLAMA, "#6fa8d6",
       t_min=500, chispa=True, estado="Líquido", fus=0, eb=100,
@@ -161,12 +186,18 @@ REACCIONES = [
     R("N2 + O2 -> 2 NO", "Monóxido de nitrógeno", "NO", "Síntesis (endotérmica)", 182.6, "chispas", "#8fa6d9", None,
       t_min=2000, estado="Gas", fus=-164, eb=-152, usos="Señal química en el cuerpo (dilata los vasos sanguíneos).",
       peligro=2, aviso="Gas tóxico; con aire pasa a dióxido de nitrógeno, marrón.",
-      nota="Pasa en los rayos y en los motores: hace falta muchísima energía."),
+      nota="Pasa en los rayos y en los motores: hace falta muchísima energía.",
+      simple=("El nitrógeno y el oxígeno del aire viven juntos sin pelearse, porque el nitrógeno está muy bien "
+              "agarrado a sí mismo. Hace falta un golpe enorme de energía, como un rayo o el interior de un motor, "
+              "para que se junte con el oxígeno. Por eso esta reacción chupa calor en vez de soltarlo.")),
     R("N2 + 3 H2 -> 2 NH3", "Amoníaco", "NH3", "Síntesis (proceso Haber-Bosch)", -91.8, "humo", "#b9c4cc", None,
       t_min=400, p_min=150, catalizador="hierro en polvo", estado="Gas", fus=-77.7, eb=-33.3,
       usos="Fertilizantes: alimenta a la mitad de la humanidad. También limpiadores.",
       peligro=2, aviso="Gas irritante y tóxico en concentración alta.",
-      nota="Necesita alta presión, calor y catalizador: por eso valió un Nobel."),
+      nota="Necesita alta presión, calor y catalizador: por eso valió un Nobel.",
+      simple=("El nitrógeno del aire es como un candado doble: muy difícil de abrir. Para juntarlo con el hidrógeno"
+              " hay que apretar fuerte (presión), calentar y tener un ayudante (el hierro, que es el catalizador). "
+              "Así se hace el amoníaco, que se vuelve el abono de las plantas que comemos.")),
     R("CH4 + 2 O2 -> CO2 + 2 H2O", "Dióxido de carbono y agua", "CO2", "Combustión", -890.3, "llama", "#3f6fd0",
       None, t_min=580, chispa=True, estado="Gas", fus=-78.5, eb=-78.5,
       usos="Cocinar, calefaccionar y generar electricidad con el gas de red.", peligro=2,
@@ -188,18 +219,29 @@ REACCIONES = [
     R("Fe + S -> FeS", "Sulfuro de hierro (II)", "FeS", "Síntesis (redox)", -100, "brillo", AMBAR, "#3a332e",
       t_min=500, chispa=True, fus=1194, usos="Fabricar ácido sulfhídrico en laboratorio.", peligro=1,
       aviso="Si se calienta de más, sale dióxido de azufre.",
-      nota="Antes de calentar es una mezcla: el hierro se separa con un imán. Después ya no."),
+      nota="Antes de calentar es una mezcla: el hierro se separa con un imán. Después ya no.",
+      simple=("Al principio es una mezcla: con un imán separás el hierro del azufre. Con calor se agarran tan "
+              "fuerte que forman algo nuevo y negro que el imán ya no levanta. Es la diferencia entre una ensalada "
+              "(cada cosa sigue siendo lo que era) y una torta horneada.")),
     R("Zn + S -> ZnS", "Sulfuro de cinc", "ZnS", "Síntesis (redox)", -206, "llama", "#5a8f9a", "#f1f0ea",
       t_min=450, chispa=True, fus=1850, usos="Pinturas que brillan en la oscuridad, pantallas viejas.",
-      peligro=2, aviso="Reacción violenta con mucho humo."),
+      peligro=2, aviso="Reacción violenta con mucho humo.",
+      simple=("El cinc y el azufre en polvo, con un poco de calor, reaccionan como una ola en la cancha: uno "
+              "arranca y contagia al de al lado, hasta que todo pasa a la vez. Por eso sale una llamarada con mucho"
+              " humo.")),
     R("2 Cu + S -> Cu2S", "Sulfuro de cobre (I)", "Cu2S", "Síntesis (redox)", -79.5, "brillo", AMBAR, "#2a2a2c",
-      t_min=400, fus=1130, usos="Es un mineral del que se saca cobre (calcosina).", peligro=1),
+      t_min=400, fus=1130, usos="Es un mineral del que se saca cobre (calcosina).", peligro=1,
+      simple=("El cobre caliente se junta con el azufre y se pone negro. Es como fabricar una piedra a propósito: "
+              "lo que sale es el mismo mineral que sacan de las minas para conseguir cobre.")),
     R("2 Ag + S -> Ag2S", "Sulfuro de plata", "Ag2S", "Oxidación lenta", -32.6, "lento", "#2c2a2a", "#2c2a2a",
       fus=836, usos="Es lo negro que oscurece la platería vieja.", peligro=0,
       nota="Tarda semanas con el azufre del aire (la animación va acelerada)."),
     R("Hg + S -> HgS", "Sulfuro de mercurio (bermellón)", "HgS", "Síntesis", -58.2, "color", "#b0281e", "#b0281e",
       fus=580, usos="Pigmento rojo bermellón de pinturas antiguas.", peligro=3,
-      aviso="El mercurio es muy tóxico.", nota="Se usa azufre para juntar el mercurio derramado."),
+      aviso="El mercurio es muy tóxico.", nota="Se usa azufre para juntar el mercurio derramado.",
+      simple=("El mercurio es un metal líquido y el azufre en polvo lo atrapa: se pegan y forman un polvo rojo, "
+              "como cuando tirás harina sobre una gota de miel. Por eso se echa azufre para juntar el mercurio de "
+              "un termómetro roto.")),
     # ---------------------------------------------------------------- metales + agua
     R("2 Li + 2 H2O -> 2 LiOH + H2", "Hidróxido de litio", "LiOH", "Desplazamiento (redox)", -445.4, "burbujas",
       "#c0304a", "#d4e4ee", estado="Solución", fus=462, usos="Absorbe CO₂ en submarinos y naves espaciales.",
@@ -339,6 +381,8 @@ def main() -> None:
         if key in seen:
             errors.append(f"reactivos repetidos: {sorted(key)}")
         seen.add(key)
+        if r["simple"] and (len(r["simple"]) > 360 or not r["simple"].endswith((".", "!"))):
+            errors.append(f"texto simple muy largo o sin punto final en {r['producto']}")
         if r["peligro"] not in (0, 1, 2, 3):
             errors.append(f"peligro fuera de rango en {r['producto']}")
         r["id"] = "+".join(sorted(r["reactivos"]))
@@ -349,6 +393,9 @@ def main() -> None:
     payload = {"species": SPECIES, "compuestos": COMPUESTOS, "reacciones": out}
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(out)} reacciones y {len(COMPUESTOS)} compuestos -> {OUT.relative_to(ROOT)}")
+    sin_texto = [r["id"] for r in out if r["reacciona"] and not r.get("simple")]
+    if sin_texto:
+        print(f"{len(sin_texto)} reacciones todavía usan la plantilla simple del tipo (falta su texto propio).")
 
 
 if __name__ == "__main__":

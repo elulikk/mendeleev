@@ -118,6 +118,7 @@
    "aviso": "El sodio arde y el cloro es un gas tóxico: juntos dan una llama violenta.",
    "nota": "Dos sustancias peligrosas forman algo que comemos todos los días.",
    "reacciona": true,
+   "simple": "El sodio tiene un pedacito de más (un electrón) que le sobra y el cloro anda desesperado por conseguir uno: el sodio se lo regala y quedan pegados como dos imanes. Lo increíble: dos cosas peligrosas forman la sal que le ponés a la comida.",
    "izq": [
     [
      2,
@@ -157,6 +158,7 @@
    "peligro": 3,
    "aviso": "Reacción violenta con llama violeta; el cloro es tóxico.",
    "reacciona": true,
+   "simple": "Es como el sodio con el cloro, pero más apurado: el potasio suelta su electrón todavía más fácil, por eso la llama es más fuerte y sale violeta. Lo que queda es una sal parecida a la de mesa, un poco amarga.",
    "izq": [
     [
      2,
@@ -198,6 +200,7 @@
    "aviso": "La mezcla explota con una chispa o con luz fuerte; el gas que sale es corrosivo.",
    "nota": "Con luz solar directa la mezcla puede explotar sola.",
    "reacciona": true,
+   "simple": "El hidrógeno y el cloro pueden estar juntos tranquilos en la oscuridad, como fichas de dominó paradas en fila. Una chispa o un rayo de sol empuja la primera y caen todas de golpe: ¡pum!",
    "izq": [
     [
      1,
@@ -237,6 +240,7 @@
    "aviso": "Explota incluso en la oscuridad y a −200 °C; el producto ataca hueso y vidrio.",
    "nota": "El flúor es el elemento más reactivo que hay.",
    "reacciona": true,
+   "simple": "El flúor es el más ansioso de todos los elementos: le arranca un electrón a cualquiera. Con el hidrógeno ni siquiera necesita un empujón: se juntan de golpe apenas se tocan, aunque esté oscuro y helado.",
    "izq": [
     [
      1,
@@ -276,6 +280,7 @@
    "peligro": 3,
    "aviso": "Chispas y humo marrón de bromo: tóxico y corrosivo.",
    "reacciona": true,
+   "simple": "El aluminio y el bromo se tienen tantas ganas que no esperan nada: apenas se tocan saltan chispas, como dos imanes fuertes que se pegan de un golpe y hacen ruido.",
    "izq": [
     [
      2,
@@ -317,6 +322,7 @@
    "aviso": "Sale una nube violeta de vapor de yodo, irritante.",
    "nota": "El agua no participa: solo la arranca. Por eso es un catalizador.",
    "reacciona": true,
+   "simple": "El aluminio y el yodo en polvo están juntos sin hacer nada, como dos chicos que no se animan a hablarse. Una gota de agua los presenta y arrancan; el agua no se queda con nada. Se calientan tanto que el yodo que sobra se escapa como humo violeta.",
    "izq": [
     [
      2,
@@ -358,6 +364,7 @@
    "peligro": 2,
    "aviso": "El cloro es tóxico.",
    "reacciona": true,
+   "simple": "Con calor, el cloro le saca dos electrones a cada átomo de cobre y quedan pegados. Se forma un polvo verde azulado: ese mismo compuesto es el que pinta de verde los fuegos artificiales.",
    "izq": [
     [
      1,
@@ -399,6 +406,7 @@
    "peligro": 2,
    "aviso": "Humo marrón; el cloro es tóxico.",
    "reacciona": true,
+   "simple": "El hierro caliente, metido en cloro, se pone a brillar como una brasa y larga un humo marrón. Ese humo es una sal nueva que se usa para «comerse» el cobre y dibujar los caminitos de las plaquetas de los aparatos.",
    "izq": [
     [
      2,
@@ -439,6 +447,7 @@
    "aviso": "El flúor es extremadamente corrosivo y tóxico.",
    "nota": "Hasta 1962 se creía que los gases nobles no formaban compuestos.",
    "reacciona": true,
+   "simple": "El xenón es un gas noble: no se junta con nadie, como el chico que nunca quiere jugar. Pero el flúor es tan insistente que, con calor, lo convence. Fue una sorpresa enorme: hasta 1962 se creía que era imposible.",
    "izq": [
     [
      1,
@@ -1004,6 +1013,7 @@
    "aviso": "Gas tóxico; con aire pasa a dióxido de nitrógeno, marrón.",
    "nota": "Pasa en los rayos y en los motores: hace falta muchísima energía.",
    "reacciona": true,
+   "simple": "El nitrógeno y el oxígeno del aire viven juntos sin pelearse, porque el nitrógeno está muy bien agarrado a sí mismo. Hace falta un golpe enorme de energía, como un rayo o el interior de un motor, para que se junte con el oxígeno. Por eso esta reacción chupa calor en vez de soltarlo.",
    "izq": [
     [
      1,
@@ -1046,6 +1056,7 @@
    "aviso": "Gas irritante y tóxico en concentración alta.",
    "nota": "Necesita alta presión, calor y catalizador: por eso valió un Nobel.",
    "reacciona": true,
+   "simple": "El nitrógeno del aire es como un candado doble: muy difícil de abrir. Para juntarlo con el hidrógeno hay que apretar fuerte (presión), calentar y tener un ayudante (el hierro, que es el catalizador). Así se hace el amoníaco, que se vuelve el abono de las plantas que comemos.",
    "izq": [
     [
      1,
@@ -1261,6 +1272,7 @@
    "aviso": "Si se calienta de más, sale dióxido de azufre.",
    "nota": "Antes de calentar es una mezcla: el hierro se separa con un imán. Después ya no.",
    "reacciona": true,
+   "simple": "Al principio es una mezcla: con un imán separás el hierro del azufre. Con calor se agarran tan fuerte que forman algo nuevo y negro que el imán ya no levanta. Es la diferencia entre una ensalada (cada cosa sigue siendo lo que era) y una torta horneada.",
    "izq": [
     [
      1,
@@ -1301,6 +1313,7 @@
    "peligro": 2,
    "aviso": "Reacción violenta con mucho humo.",
    "reacciona": true,
+   "simple": "El cinc y el azufre en polvo, con un poco de calor, reaccionan como una ola en la cancha: uno arranca y contagia al de al lado, hasta que todo pasa a la vez. Por eso sale una llamarada con mucho humo.",
    "izq": [
     [
      1,
@@ -1339,6 +1352,7 @@
    "usos": "Es un mineral del que se saca cobre (calcosina).",
    "peligro": 1,
    "reacciona": true,
+   "simple": "El cobre caliente se junta con el azufre y se pone negro. Es como fabricar una piedra a propósito: lo que sale es el mismo mineral que sacan de las minas para conseguir cobre.",
    "izq": [
     [
      2,
@@ -1415,6 +1429,7 @@
    "aviso": "El mercurio es muy tóxico.",
    "nota": "Se usa azufre para juntar el mercurio derramado.",
    "reacciona": true,
+   "simple": "El mercurio es un metal líquido y el azufre en polvo lo atrapa: se pegan y forman un polvo rojo, como cuando tirás harina sobre una gota de miel. Por eso se echa azufre para juntar el mercurio de un termómetro roto.",
    "izq": [
     [
      1,

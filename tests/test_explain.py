@@ -20,7 +20,8 @@ def test_frase_de_todos_los_dias():
     out = lab.react([("Na", 2), ("Cl", 1)])
     s = explain.explain(["Na", "Cl"], out)
     assert s.what == "Mezclaste el sodio con el cloro y te dio cloruro de sodio."
-    assert "Lego" in s.why and "calor" in s.energy
+    assert "imanes" in s.why and "calor" in s.energy
+    assert "Lego" in explain.analogy("Síntesis")
 
 
 def test_nombres_amigables():
@@ -33,3 +34,13 @@ def test_falta_condicion_y_sin_reaccion():
     assert "todavía no arrancó" in explain.explain(["H", "O"], out).what
     out = lab.react([("He", 1), ("Ne", 1)])
     assert "no pasó nada" in explain.explain(["He", "Ne"], out).what
+
+
+def test_las_sintesis_tienen_su_propia_explicacion():
+    sintesis = [r for r in json.loads(DATA.read_text(encoding="utf-8"))["reacciones"]
+                if r["tipo"].startswith("Síntesis")]
+    assert len(sintesis) >= 15
+    for r in sintesis:
+        assert r.get("simple"), r["id"]
+    out = lab.react([("Fe", 1), ("S", 1)], lab.Conditions(temp_c=600))
+    assert "ensalada" in explain.explain(["Fe", "S"], out).why

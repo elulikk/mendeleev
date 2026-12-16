@@ -126,6 +126,7 @@ class Outcome:
     danger: int = 0
     warning: str = ""
     note: str = ""
+    simple: str = ""                # explicación simple propia de la reacción (si no, plantilla del tipo)
     estimated: bool = False
     missing: str = ""               # condición que falta (si no arranca)
     amounts: list[str] = field(default_factory=list)
@@ -180,7 +181,7 @@ def _from_catalog(r: dict, cond: Conditions) -> Outcome:
         equation=r.get("texto", ""), dh=r.get("dh"), anim=r["anim"], color=r["color"], final=r.get("final"),
         state25=r.get("estado", ""), melt=r.get("fus"), boil=r.get("eb"), uses=r.get("usos", ""),
         danger=r.get("peligro", 0), warning=r.get("aviso", ""), note=r.get("nota", ""),
-        left=r.get("izq", []), right=r.get("der", []),
+        simple=r.get("simple", ""), left=r.get("izq", []), right=r.get("der", []),
     )
     if not out.reacts:
         out.title = "No reacciona"
