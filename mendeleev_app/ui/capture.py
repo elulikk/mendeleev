@@ -88,8 +88,27 @@ def run(win, out_dir: str) -> None:
             win.ribbon.set_current(0, silent=True)
             shot("cinta_vista.png")
             win.ribbon.set_collapsed(True, save=False)
+        win.clear_compare()
+        QTimer.singleShot(150, step4)
+
+    def step4():
+        from .viewer3d import open_viewer
+        dlg = open_viewer(win, 8)
+        dlg.resize(1080, 700)
+        dlg.show_view("atom")
+        dlg.current_view().canvas.freeze(1.3)
+        settle()
+        dlg.grab().save(str(out / "atomo_oxigeno.png"))
+        print(f"[captura] {out / 'atomo_oxigeno.png'}")
+        dlg.show_element(92)
+        dlg.current_view().canvas.freeze(2.1)
+        settle()
+        dlg.grab().save(str(out / "atomo_uranio.png"))
+        print(f"[captura] {out / 'atomo_uranio.png'}")
+        dlg.show_view("sample")
+        dlg.close()
         if last is not None:
             st.put("element/last", last)
-        QTimer.singleShot(100, app.quit)
+        QTimer.singleShot(150, app.quit)
 
     QTimer.singleShot(300, step1)

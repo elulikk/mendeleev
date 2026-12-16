@@ -1,4 +1,4 @@
-"""Vistas 3D de Mendeleev (hoy: la muestra del elemento; después, átomo y cristal).
+"""Vistas 3D de Mendeleev (hoy: la muestra del elemento y el átomo; después, el cristal).
 
 Este módulo no importa nada pesado: Qt OpenGL, el shader y los widgets se cargan recién
 cuando se abre la primera vista (doble clic en un elemento). `materials` es Python puro.

@@ -1,5 +1,5 @@
-"""Registro de vistas 3D. Hoy hay una («Muestra»); el átomo y la estructura cristalina
-se suman registrando otra `ViewSpec` sin tocar el diálogo ni la tabla.
+"""Registro de vistas 3D. Hoy hay dos («Muestra» y «Átomo»); la estructura cristalina
+se suma registrando otra `ViewSpec` sin tocar el diálogo ni la tabla.
 
 Una vista es un QWidget que implementa:
     set_element(e: dict, t_k: float) -> None     # el elemento (dict de elements.json) y la temperatura
@@ -39,5 +39,10 @@ def _register_builtin() -> None:
         from .sample_view import SampleView
         return SampleView()
 
+    def atom() -> QWidget:
+        from .atom_view import AtomView
+        return AtomView()
+
     register(ViewSpec("sample", "Muestra", sample))
-    # Próximas: register(ViewSpec("atom", "Átomo", ...)), register(ViewSpec("crystal", "Cristal", ...))
+    register(ViewSpec("atom", "Átomo", atom))
+    # Próxima: register(ViewSpec("crystal", "Cristal", ...))

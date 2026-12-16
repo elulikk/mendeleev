@@ -89,11 +89,18 @@ Una escena 3D donde ponés 3 o 4 átomos de los elementos que quieras y los ves 
 y neutrones, electrones girando, y cómo reaccionan, vibran o decaen. Se apoya en el visor OpenGL que ya
 existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D`.
 
-- [ ] **Átomo en 3D**: núcleo armado con esferitas (protones rojos, neutrones grises) según Z y N del
+- [x] **Átomo en 3D**: núcleo armado con esferitas (protones rojos, neutrones grises) según Z y N del
   isótopo, y electrones girando en sus capas (modelo de Bohr: es el que se entiende, aclarando en el
   desplegable que en realidad son nubes/orbitales; opción para ver las nubes). Cámara orbital, zoom y
   velocidad de giro. Para núcleos grandes (uranio: 238 partículas) armar el empaquetado una sola vez y
   dibujar con instancias para que no pese.
+  Hecho (2026-12-15): pestaña «Átomo» del visor 3D (`ui/viewer3d/atom_view.py`), dibujada con QPainter
+  (perspectiva + orden por profundidad + esferitas pre-renderizadas: el uranio son ~330 `drawPixmap` por
+  cuadro, liviano; no hizo falta OpenGL con instancias). Modelo en `core/atom.py` (isótopo típico, capas
+  desde la configuración, núcleo empaquetado una vez y memoizado), con pruebas. Explicación simple +
+  «▸ Ver la física» (`viewer3d/ver_fisica`). Falta:
+  - [ ] Opción para ver las nubes (orbitales s, p, d, f) en vez de las órbitas de Bohr.
+  - [ ] Elegir el isótopo (hoy muestra el número másico más cercano a la masa atómica).
 - [ ] **Escena con 3 o 4 átomos**: elegirlos desde la tabla (arrastrar casillas, como en el Laboratorio) o
   con un buscador; cada uno con su etiqueta. Botón para sacarlos o cambiar el isótopo.
 - [ ] **Vibrar con la temperatura**: el deslizador de temperatura hace que los átomos se agiten más o menos
