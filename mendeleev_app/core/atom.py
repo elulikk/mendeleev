@@ -4,6 +4,7 @@
 - `shells(e)`: electrones por capa (modelo de Bohr), sacados de la configuración electrónica.
 - `pack_nucleus(z, n)`: posiciones de protones y neutrones en una bola compacta. Se calcula una vez por
   isótopo (memoizado), así girar no cuesta nada.
+- `subshells(e)` y `cloud(e, radii)`: subcapas ocupadas y puntos de las nubes de los orbitales (s, p, d, f).
 - `shell_radii(count, nucleus_r)`: radios de las órbitas (no a escala: el átomo real es ~100.000 veces el
   núcleo; acá se achica para que entre en la pantalla).
 """
@@ -108,3 +109,98 @@ def shell_tilt(i: int) -> tuple[float, float]:
 def shell_speed(i: int) -> float:
     """Vueltas por segundo de la capa i (las de adentro, más rápido)."""
     return 0.32 / (1.0 + 0.55 * i)
+
+
+# ---------------------------------------------------------------- nubes (orbitales s, p, d, f)
+_L = {"s": 0, "p": 1, "d": 2, "f": 3, "g": 4}
+_SUB = re.compile(r"(\d+)([spdfg])(\d+)")
+CLOUD_BUDGET = 5200        # puntos en total (Python puro: proyectarlos cada cuadro tiene que ser barato)
+_PTS_PER_E = 480           # puntos por electrón en átomos chicos
+
+
+def _ang(l: int, m: int, x: float, y: float, z: float) -> float:
+    """Parte angular real (sin normalizar) del orbital (l, m) en la dirección unitaria (x, y, z)."""
+    if l == 0:
+        return 1.0
+    if l == 1:
+        return (x, y, z)[m]
+    if l == 2:
+        return (x * y, y * z, x * z, x * x - y * y, 3 * z * z - 1)[m]
+    return (z * (5 * z * z - 3), x * (5 * z * z - 1), y * (5 * z * z - 1), z * (x * x - y * y),
+            2 * x * y * z, x * (x * x - 3 * y * y), y * (3 * x * x - y * y))[m]
+
+
+_ANG_MAX = {(0, 0): 1.0}
+
+
+def _ang_max(l: int, m: int) -> float:
+    """Máximo de _ang² sobre la esfera (para el muestreo por rechazo), buscado una vez."""
+    key = (l, m)
+    if key not in _ANG_MAX:
+        best, k = 0.0, 4000
+        for i in range(k):
+            y = 1.0 - 2.0 * (i + 0.5) / k
+            ring = math.sqrt(1.0 - y * y)
+            phi = i * 2.399963229728653
+            best = max(best, _ang(l, m, ring * math.cos(phi), y, ring * math.sin(phi)) ** 2)
+        _ANG_MAX[key] = best * 1.02
+    return _ANG_MAX[key]
+
+
+def subshells(e: dict) -> list[tuple[int, int, int]]:
+    """(n, l, electrones) de cada subcapa ocupada: '1s2 2s2 2p4' → [(1,0,2), (2,0,2), (2,1,4)]."""
+    out = [(int(n), _L[t], int(k)) for n, t, k in _SUB.findall(e.get("electron_config_full") or "")]
+    if out and sum(k for *_, k in out) == int(e["z"]):
+        return [s for s in out if s[2] > 0]
+    # sin configuración: una nube s por capa de Bohr (aproximado, pero dibuja algo)
+    return [(i + 1, 0, c) for i, c in enumerate(shells(e)) if c]
+
+
+def orbital_fill(l: int, count: int) -> list[int]:
+    """Electrones en cada orbital de la subcapa (regla de Hund: primero uno en cada uno, después pares)."""
+    m = 2 * l + 1
+    return [(1 if i < count else 0) + (1 if i < count - m else 0) for i in range(m)]
+
+
+@lru_cache(maxsize=16)
+def _cloud(config: str, z: int, radii: tuple[float, ...], seed: int):
+    import random
+
+    rnd = random.Random(seed)
+    subs = subshells({"z": z, "electron_config_full": config})
+    n_max = max((n for n, *_ in subs), default=1)
+    is_core = [n < n_max and count == 2 * (2 * l + 1) for n, l, count in subs]
+    # los de afuera (y las subcapas a medio llenar) se llevan más puntos: son las formas que importan
+    weight = sum((0.35 if c else 1.0) * k for c, (*_, k) in zip(is_core, subs))
+    per_e = min(_PTS_PER_E, CLOUD_BUDGET / max(1.0, weight))
+    pts = []
+    for (n, l, count), core in zip(subs, is_core):
+        r_n = radii[min(n, len(radii)) - 1] if radii else 1.0
+        # forma radial: gamma con moda en la órbita de Bohr; las subcapas con más l, un poco más afuera
+        k = 16.0 + 2.0 * l
+        # la s queda más adentro y los lóbulos p, d, f salen hasta la órbita: si no, la bola s los tapa
+        scale = r_n * (0.6 if l == 0 else 0.86 + 0.04 * l) / (k - 1.0)
+        for m, ne in enumerate(orbital_fill(l, count)):
+            if not ne:
+                continue
+            top = _ang_max(l, m)
+            for _ in range(max(6, int(round(per_e * ne * (0.35 if core else 1.0))))):
+                while True:   # dirección con densidad ∝ ángulo⁴ (rechazo): ψ² con los lóbulos resaltados
+                    y = rnd.uniform(-1.0, 1.0)
+                    phi = rnd.uniform(0.0, 2.0 * math.pi)
+                    ring = math.sqrt(1.0 - y * y)
+                    x, zz = ring * math.cos(phi), ring * math.sin(phi)
+                    if rnd.random() * top * top <= _ang(l, m, x, y, zz) ** 4:
+                        break
+                r = rnd.gammavariate(k, scale)
+                pts.append((x * r, y * r, zz * r, l, m, core))
+    return tuple(pts)
+
+
+def cloud(e: dict, radii: list[float]) -> tuple[tuple[float, float, float, int, int, bool], ...]:
+    """Puntos (x, y, z, l, m, de_adentro) repartidos como la densidad de los electrones: más puntos donde es más probable
+    encontrar uno. Formas reales de los orbitales (s bola, p lóbulos, d tréboles, f flores), tamaño ajustado
+    a las órbitas de Bohr de la vista. `de_adentro` marca las subcapas llenas de capas internas (se dibujan
+    tenues: llenas son una bola pareja y taparían las formas de afuera). Determinista (semilla = Z) y memoizado: se arma una vez."""
+    return _cloud(e.get("electron_config_full") or "", int(e["z"]), tuple(round(r, 6) for r in radii),
+                  int(e["z"]))

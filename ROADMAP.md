@@ -104,7 +104,11 @@ existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D
   cuadro, liviano; no hizo falta OpenGL con instancias). Modelo en `core/atom.py` (isótopo típico, capas
   desde la configuración, núcleo empaquetado una vez y memoizado), con pruebas. Explicación simple +
   «▸ Ver la física» (`viewer3d/ver_fisica`). Falta:
-  - [ ] Opción para ver las nubes (orbitales s, p, d, f) en vez de las órbitas de Bohr.
+  - [x] Opción para ver las nubes (orbitales s, p, d, f) en vez de las órbitas de Bohr.
+    Hecho (2026-12-17): casilla «Ver las nubes» (se recuerda en `viewer3d/nubes`). `core/atom.py`
+    (`subshells`, `orbital_fill` con Hund, `cloud`) arma ~5.000 puntos con la forma angular real de cada
+    orbital y radio según la capa; las subcapas llenas de adentro van tenues. Aproximado: sin nodos radiales
+    y lóbulos resaltados (ángulo⁴); se aclara en «Ver la física».
   - [ ] Elegir el isótopo (hoy muestra el número másico más cercano a la masa atómica).
 - [ ] **Escena con 3 o 4 átomos**: elegirlos desde la tabla (arrastrar casillas, como en el Laboratorio) o
   con un buscador; cada uno con su etiqueta. Botón para sacarlos o cambiar el isótopo.

@@ -96,6 +96,9 @@ def run(win, out_dir: str) -> None:
         dlg = open_viewer(win, 8)
         dlg.resize(1080, 700)
         dlg.show_view("atom")
+        from .viewer3d.atom_view import CLOUD_KEY
+        clouds_prev = st.get_bool(CLOUD_KEY, False)
+        dlg.current_view().set_clouds(False)
         dlg.current_view().canvas.freeze(1.3)
         settle()
         dlg.grab().save(str(out / "atomo_oxigeno.png"))
@@ -105,6 +108,12 @@ def run(win, out_dir: str) -> None:
         settle()
         dlg.grab().save(str(out / "atomo_uranio.png"))
         print(f"[captura] {out / 'atomo_uranio.png'}")
+        dlg.show_element(6)                        # carbono: bola s adentro y lóbulos p afuera
+        dlg.current_view().set_clouds(True)
+        settle()
+        dlg.grab().save(str(out / "atomo_nubes.png"))
+        print(f"[captura] {out / 'atomo_nubes.png'}")
+        dlg.current_view().set_clouds(clouds_prev)
         dlg.show_view("sample")
         dlg.close()
         if last is not None:

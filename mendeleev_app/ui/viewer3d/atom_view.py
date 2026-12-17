@@ -18,9 +18,13 @@ from .. import settings as st
 from .. import theme as th
 
 PHYS_KEY = "viewer3d/ver_fisica"   # el desplegable «Ver la física» recuerda si lo abriste
+CLOUD_KEY = "viewer3d/nubes"       # «Ver las nubes» en vez de las órbitas de Bohr (se recuerda)
 PROTON = QColor("#d6453a")
 NEUTRON = QColor("#9aa1ab")
 ELECTRON = QColor("#3fa7f0")
+# nubes por tipo de orbital (nada de amarillo): s celeste, p magenta, d verde, f violeta
+CLOUD_COLORS = (QColor("#3fa7f0"), QColor("#d65bd0"), QColor("#3cc48e"), QColor("#8f7cf4"), QColor("#9aa1ab"))
+CLOUD_NAMES = ("s", "p", "d", "f", "g")
 ELECTRON_R = 0.026
 SPRITE = 96
 YAW0, PITCH0, ZOOM0 = 0.6, 0.38, 1.0
@@ -81,6 +85,8 @@ class AtomCanvas(QWidget):
         self._nuc: tuple = ()
         self._shells: list[int] = []
         self._radii: list[float] = []
+        self._clouds = False
+        self._cloud: tuple = ()
         self._yaw, self._pitch, self._zoom = YAW0, PITCH0, ZOOM0
         self._auto = True
         self._speed = 1.0
@@ -102,6 +108,14 @@ class AtomCanvas(QWidget):
         self._nuc = A.pack_nucleus(self._iso.z, self._iso.n)
         self._shells = A.shells(e)
         self._radii = A.shell_radii(len(self._shells), A.nucleus_radius(self._iso.a))
+        self._cloud = A.cloud(e, self._radii) if self._clouds else ()
+        self.update()
+
+    def set_clouds(self, on: bool) -> None:
+        """Nubes de probabilidad (orbitales) en vez de las órbitas con electrones."""
+        self._clouds = on
+        self._cloud = A.cloud(self._e, self._radii) if (on and self._e) else ()
+        self._sync_timer()
         self.update()
 
     def set_colors(self, top: QColor, bottom: QColor, ring: QColor, text: QColor, muted: QColor) -> None:
@@ -131,7 +145,8 @@ class AtomCanvas(QWidget):
 
     # ------------------------------------------------------------ animación
     def _sync_timer(self) -> None:
-        want = self.isVisible() and not self._frozen and (self._speed > 0 or self._auto)
+        moving = self._auto or (self._speed > 0 and not self._clouds)
+        want = self.isVisible() and not self._frozen and moving
         if want and not self._tick.isActive():
             self._last = time.monotonic()
             self._tick.start()
@@ -186,6 +201,11 @@ class AtomCanvas(QWidget):
         p.setBrush(glow)
         p.drawEllipse(QPointF(cx, cy), f * nr * 3.2, f * nr * 3.2)
 
+        if self._clouds:
+            self._paint_clouds(p, cx, cy, f)
+            self._paint_labels(p, W, H)
+            return
+
         # órbitas (partidas en atrás / adelante) y electrones
         back, front, spheres = [], [], []
         e_size = ELECTRON_R * (1.0 if self._iso.z <= 20 else max(0.7, 1.0 - (self._iso.z - 20) / 240))
@@ -226,6 +246,47 @@ class AtomCanvas(QWidget):
         rings(front, 120)
         self._paint_labels(p, W, H)
 
+    def _paint_clouds(self, p: QPainter, cx: float, cy: float, f: float) -> None:
+        """Puntos de las nubes partidos en atrás / adelante del núcleo, más tenues los de atrás."""
+        cy_, sy_ = math.cos(self._yaw), math.sin(self._yaw)
+        cp, sp = math.cos(self._pitch), math.sin(self._pitch)
+        groups: dict[tuple[int, int, bool, bool], list[QPointF]] = {}
+        for x, y, z, l, m, core in self._cloud:
+            x1, z1 = cy_ * x + sy_ * z, -sy_ * x + cy_ * z      # = _rot_y
+            y2, z2 = cp * y - sp * z1, sp * y + cp * z1        # = _rot_x
+            k = PERSP / (PERSP - z2)
+            groups.setdefault((l, m % 3, core, z2 > 0), []).append(QPointF(cx + x1 * f * k, cy - y2 * f * k))
+        width = max(2.0, min(4.0, 2.8 * self._zoom ** 0.5))
+        light = self._bg_top.lightness() > 128
+        shade = (lambda c: c, lambda c: c.darker(135), lambda c: c.lighter(135))   # un tono por orbital
+
+        def draw(front: bool) -> None:
+            for (l, v, core, fr), pts in groups.items():
+                if fr != front:
+                    continue
+                c = shade[v](QColor(CLOUD_COLORS[min(l, len(CLOUD_COLORS) - 1)]))
+                if light:
+                    c = c.darker(118)
+                a = (200 if front else 95) if not core else (70 if front else 35)
+                if l == 0 and not core:
+                    a = a * 3 // 4          # la bola s, un poco más tenue: deja ver las formas
+
+                c.setAlpha(a)
+                pen = QPen(c, width * (0.8 if core else 1.0))
+                pen.setCapStyle(Qt.RoundCap)
+                p.setPen(pen)
+                p.drawPoints(pts)
+
+        draw(False)
+        spheres = []
+        for x, y, z, is_p in self._nuc:
+            sx, sy, sz, k = self._project((x, y, z), cx, cy, f)
+            spheres.append((sz, "p" if is_p else "n", sx, sy, A.NUCLEON_R * f * k * 1.06))
+        spheres.sort(key=lambda s: s[0])
+        for _, kind, sx, sy, rad in spheres:
+            p.drawPixmap(QRectF(sx - rad, sy - rad, 2 * rad, 2 * rad), self._sprites[kind], QRectF(0, 0, SPRITE, SPRITE))
+        draw(True)
+
     def _paint_labels(self, p: QPainter, W: int, H: int) -> None:
         e, iso = self._e, self._iso
         font = QFont(self.font())
@@ -244,9 +305,23 @@ class AtomCanvas(QWidget):
                    "Electrones por capa: " + " · ".join(str(c) for c in self._shells))
         # leyenda abajo a la izquierda
         x, y = 16.0, H - 26.0
-        for kind, label in (("p", "Protón"), ("n", "Neutrón"), ("e", "Electrón")):
-            d = 22 if kind == "e" else 13
-            p.drawPixmap(QRectF(x + (13 - d) / 2, y - d / 2, d, d), self._sprites[kind], QRectF(0, 0, SPRITE, SPRITE))
+        items = [("p", "Protón"), ("n", "Neutrón")]
+        if self._clouds:
+            present = sorted({l for _, l, _ in A.subshells(e)} if e else set())
+            items += [(l, f"Nube {CLOUD_NAMES[l]}") for l in present]
+        else:
+            items.append(("e", "Electrón"))
+        for kind, label in items:
+            if isinstance(kind, int):
+                c = QColor(CLOUD_COLORS[min(kind, len(CLOUD_COLORS) - 1)])
+                p.setPen(Qt.NoPen)
+                for dx, dy, a in ((0, 0, 200), (-4, -3, 120), (4, -2, 120), (-3, 4, 120), (4, 3, 90)):
+                    c.setAlpha(a)
+                    p.setBrush(c)
+                    p.drawEllipse(QPointF(x + 6.5 + dx, y + dy), 1.7, 1.7)
+            else:
+                d = 22 if kind == "e" else 13
+                p.drawPixmap(QRectF(x + (13 - d) / 2, y - d / 2, d, d), self._sprites[kind], QRectF(0, 0, SPRITE, SPRITE))
             p.setPen(self._muted)
             p.drawText(QRectF(x + 19, y - 10, 90, 20), Qt.AlignLeft | Qt.AlignVCenter, label)
             x += 19 + p.fontMetrics().horizontalAdvance(label) + 18
@@ -297,6 +372,10 @@ class AtomView(QWidget):
         self.speed.setFixedWidth(170)
         self.speed.setToolTip("Del todo a la izquierda, los electrones se quedan quietos")
         self.speed.valueChanged.connect(lambda v: self.canvas.set_speed(v / 100.0))
+        self.clouds = QCheckBox("Ver las nubes")
+        self.clouds.setToolTip("Cómo son de verdad: nubes donde es probable encontrar cada electrón (orbitales s, p, d, f)")
+        self.clouds.setChecked(st.get_bool(CLOUD_KEY, False))
+        self.clouds.toggled.connect(self._on_clouds)
         self.auto = QCheckBox("Girar solo")
         self.auto.setChecked(True)
         self.auto.toggled.connect(self.canvas.set_auto_rotate)
@@ -305,6 +384,7 @@ class AtomView(QWidget):
         bl.addWidget(self.speed_label)
         bl.addWidget(self.speed)
         bl.addStretch(1)
+        bl.addWidget(self.clouds)
         bl.addWidget(self.auto)
         bl.addWidget(self.reset)
 
@@ -323,6 +403,8 @@ class AtomView(QWidget):
         lay.addWidget(self.hint)
         lay.addWidget(self.bar)
         lay.addWidget(self.text)
+        self.canvas.set_clouds(self.clouds.isChecked())
+        self._sync_speed()
         self.set_theme(th.current())
 
     # ------------------------------------------------------------ API de vista
@@ -340,6 +422,20 @@ class AtomView(QWidget):
         self.text.setStyleSheet(th.qss(f"color:{t.text}; font-size:10pt;"))
         self.bar.setStyleSheet(th.qss(f"QLabel, QCheckBox {{ color:{t.text_muted}; }}"))
         self._render_text()
+
+    def set_clouds(self, on: bool) -> None:
+        self.clouds.setChecked(on)   # dispara _on_clouds si cambia
+
+    def _on_clouds(self, on: bool) -> None:
+        st.put(CLOUD_KEY, on)
+        self.canvas.set_clouds(on)
+        self._sync_speed()
+        self._render_text()
+
+    def _sync_speed(self) -> None:
+        on = self.clouds.isChecked()
+        self.speed.setEnabled(not on)
+        self.speed_label.setEnabled(not on)
 
     def shutdown(self) -> None:
         self.canvas._tick.stop()
@@ -362,6 +458,18 @@ class AtomView(QWidget):
             f"<b>{iso.z} protones</b>: ese número es su DNI, lo que lo hace {name.lower()} y no otra cosa. "
             f"En la pista de más afuera tiene {outer} {el}: son los que se juntan con otros átomos para "
             "formar cosas.")
+        if self.clouds.isChecked():
+            simple = (
+                f"En el centro está el <b>núcleo</b>, con sus <b style='color:{PROTON.name()}'>protones</b> y "
+                f"<b style='color:{NEUTRON.darker(115).name()}'>neutrones</b>. Los electrones, en realidad, no "
+                "andan por pistas: se mueven tan rápido que nunca sabés dónde está cada uno, como las aspas de un "
+                "ventilador prendido, que se ven como una mancha. Estas <b>nubes</b> muestran dónde es más "
+                "probable encontrarlos: donde hay más puntitos, más seguido anda un electrón por ahí. Cada nube "
+                f"tiene su forma: las <b style='color:{CLOUD_COLORS[0].name()}'>s</b> son bolas, las "
+                f"<b style='color:{CLOUD_COLORS[1].name()}'>p</b> parecen globos atados de a dos, las "
+                f"<b style='color:{CLOUD_COLORS[2].name()}'>d</b> tréboles y las "
+                f"<b style='color:{CLOUD_COLORS[3].name()}'>f</b> flores más complicadas. El {name.lower()} "
+                f"tiene <b>{iso.z} electrones</b> repartidos en estas nubes.")
         open_ = st.get_bool(PHYS_KEY, False)
         arrow = "▾ Ocultar la física" if open_ else "▸ Ver la física"
         parts = [f"<p style='margin:0'>{simple}</p>",
@@ -374,8 +482,14 @@ class AtomView(QWidget):
             sup_a = str(iso.a).translate(_SUP)
             parts.append(
                 f"<p style='margin:6px 0 0 0; color:{t.text_muted}'>"
-                f"<b>Modelo de Bohr</b> (1913): sirve para entender, pero los electrones no giran en "
-                f"círculos; están repartidos en nubes de probabilidad llamadas <i>orbitales</i> (s, p, d, f)."
+                + (f"<b>Orbitales</b>: cada nube es |ψ|², la probabilidad de encontrar al electrón (Schrödinger, "
+                   f"1926). La forma sale de la parte angular (l = 0, 1, 2, 3 → s, p, d, f; 1, 3, 5 y 7 orbitales "
+                   f"con 2 electrones cada uno); el tamaño, de la capa n. Dibujo aproximado: el radio sigue "
+                   f"las órbitas de la vista y no muestra los nodos radiales. Se llenan con la regla de Hund."
+                   if self.clouds.isChecked() else
+                   f"<b>Modelo de Bohr</b> (1913): sirve para entender, pero los electrones no giran en "
+                   f"círculos; están repartidos en nubes de probabilidad llamadas <i>orbitales</i> (s, p, d, f). "
+                   f"Tildá «Ver las nubes» para verlas.") +
                 f"<br><b>Isótopo:</b> {sup_a}{e['symbol']} — A = Z + N = {iso.z} + {iso.n} = {iso.a} "
                 f"(el número másico más cercano a la masa atómica)."
                 f"<br><b>Configuración:</b> {cfg or '—'}"

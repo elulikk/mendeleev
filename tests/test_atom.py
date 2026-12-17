@@ -40,3 +40,29 @@ def test_orbitas_afuera_del_nucleo_y_hasta_1():
         assert r == sorted(r)
         assert r[0] > A.nucleus_radius(iso.a)
         assert r[-1] <= 1.0 + 1e-9
+
+
+def test_subcapas_y_hund():
+    assert A.subshells(BY_Z[8]) == [(1, 0, 2), (2, 0, 2), (2, 1, 4)]
+    for e in ELEMENTS:
+        assert sum(k for *_, k in A.subshells(e)) == e["z"], e["symbol"]
+    assert A.orbital_fill(1, 4) == [2, 1, 1]
+    assert A.orbital_fill(2, 6) == [2, 1, 1, 1, 1]
+    assert A.orbital_fill(0, 1) == [1]
+    assert sum(A.orbital_fill(3, 14)) == 14
+
+
+def test_nubes_formas_y_tamano():
+    e = BY_Z[26]
+    radii = A.shell_radii(len(A.shells(e)), 0.2)
+    pts = A.cloud(e, radii)
+    assert 0 < len(pts) <= A.CLOUD_BUDGET * 1.1
+    assert {q[3] for q in pts} == {0, 1, 2}
+    assert any(q[5] for q in pts) and not all(q[5] for q in pts)   # hay capas de adentro y de afuera
+    assert A.cloud(e, radii) is pts          # memoizado y determinista
+    # el oxígeno tiene nube p y el uranio no se sale de la pantalla
+    o = BY_Z[8]
+    px = [q for q in A.cloud(o, A.shell_radii(2, 0.1)) if q[3] == 1]
+    assert px
+    big = max(A.cloud(BY_Z[92], A.shell_radii(7, 0.3)), key=lambda q: q[0] ** 2 + q[1] ** 2 + q[2] ** 2)
+    assert math.sqrt(big[0] ** 2 + big[1] ** 2 + big[2] ** 2) < 3.0
