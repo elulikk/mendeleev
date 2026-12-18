@@ -44,3 +44,14 @@ def test_las_sintesis_tienen_su_propia_explicacion():
         assert r.get("simple"), r["id"]
     out = lab.react([("Fe", 1), ("S", 1)], lab.Conditions(temp_c=600))
     assert "ensalada" in explain.explain(["Fe", "S"], out).why
+
+
+def test_los_desplazamientos_tienen_su_propia_explicacion():
+    desplaz = [r for r in json.loads(DATA.read_text(encoding="utf-8"))["reacciones"]
+               if r["tipo"].startswith("Desplazamiento")]
+    assert len(desplaz) >= 15
+    for r in desplaz:
+        assert r.get("simple"), r["id"]
+    zn = next(r for r in desplaz if r["ecuacion"].startswith("Zn + 2 HCl"))
+    out = lab.react([(rid, 1.0) for rid in zn["reactivos"]])
+    assert "silla" in explain.explain(zn["reactivos"], out).why

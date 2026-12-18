@@ -246,55 +246,100 @@ REACCIONES = [
     R("2 Li + 2 H2O -> 2 LiOH + H2", "Hidróxido de litio", "LiOH", "Desplazamiento (redox)", -445.4, "burbujas",
       "#c0304a", "#d4e4ee", estado="Solución", fus=462, usos="Absorbe CO₂ en submarinos y naves espaciales.",
       peligro=2, aviso="Libera hidrógeno inflamable; la solución es corrosiva.",
-      nota="El litio flota en el agua y burbujea tranquilo."),
+      nota="El litio flota en el agua y burbujea tranquilo.",
+      simple=("El litio es el más tranquilo de su familia: lo tirás al agua, flota y le va sacando el oxígeno de a "
+              "poco, soltando burbujitas de hidrógeno. Es como un barquito que navega largando burbujas hasta "
+              "gastarse.")),
     R("2 Na + 2 H2O -> 2 NaOH + H2", "Hidróxido de sodio", "NaOH", "Desplazamiento (redox)", -368.6, "llama", FLAMA,
       "#d4e4ee", estado="Solución", fus=318, eb=1388, usos="Jabón, papel, destapacañerías.",
-      peligro=3, aviso="Corre por el agua, se enciende y puede estallar; la solución quema la piel."),
+      peligro=3, aviso="Corre por el agua, se enciende y puede estallar; la solución quema la piel.",
+      simple=("El sodio le roba al agua un pedazo (oxígeno con un hidrógeno) y suelta el otro hidrógeno como gas. "
+              "Lo hace tan rápido que se calienta, se derrite, corre por el agua como una bolita loca y el "
+              "hidrógeno puede prenderse fuego.")),
     R("2 K + 2 H2O -> 2 KOH + H2", "Hidróxido de potasio", "KOH", "Desplazamiento (redox)", -393.2, "explosion",
       "#9b59d0", "#d4e4ee", estado="Solución", fus=406, eb=1327, usos="Jabón blando, pilas alcalinas.",
-      peligro=3, aviso="Se enciende al instante con llama violeta y salpica soda cáustica."),
+      peligro=3, aviso="Se enciende al instante con llama violeta y salpica soda cáustica.",
+      simple=("El potasio es el hermano impaciente del sodio: suelta su electrón tan fácil que, apenas toca el "
+              "agua, el hidrógeno que libera se enciende solo con una llama violeta. Es lo mismo que el sodio, pero"
+              " con el volumen al máximo.")),
     R("2 Rb + 2 H2O -> 2 RbOH + H2", "Hidróxido de rubidio", "RbOH", "Desplazamiento (redox)", -390.8, "explosion",
-      "#b03a6a", "#d4e4ee", estado="Solución", fus=301, peligro=3, aviso="Explota al tocar el agua."),
+      "#b03a6a", "#d4e4ee", estado="Solución", fus=301, peligro=3, aviso="Explota al tocar el agua.",
+      simple=("Cuanto más abajo en la familia del sodio, más ganas de regalar su electrón. El rubidio ni espera: "
+              "toca el agua y explota. Es como una fila de chicos cada vez más inquietos: el rubidio ya no aguanta "
+              "quieto ni un segundo.")),
     R("2 Cs + 2 H2O -> 2 CsOH + H2", "Hidróxido de cesio", "CsOH", "Desplazamiento (redox)", -404.8, "explosion",
       FLAMA, "#d4e4ee", estado="Solución", fus=272, peligro=3,
-      aviso="Explosión inmediata: rompe el recipiente.", nota="Cuanto más abajo en el grupo 1, más violento."),
+      aviso="Explosión inmediata: rompe el recipiente.", nota="Cuanto más abajo en el grupo 1, más violento.",
+      simple=("El cesio es el último de la fila y el más desesperado por soltar su electrón: apenas roza el agua "
+              "explota tan fuerte que puede romper el vaso. Es la prueba de que en esta familia, cuanto más grande "
+              "el átomo, más violento.")),
     R("Ca + 2 H2O -> Ca(OH)2 + H2", "Hidróxido de calcio (cal apagada)", "Ca(OH)2", "Desplazamiento (redox)",
       -431.2, "burbujas", "#e8e4dc", "#e9eef0", estado="Solución (turbia)", fus=580,
       usos="Cal para revoques, tratar suelos ácidos, cal del agua.", peligro=1,
-      aviso="Libera hidrógeno; la solución irrita la piel."),
+      aviso="Libera hidrógeno; la solución irrita la piel.",
+      simple=("El calcio también le saca el oxígeno al agua, pero sin apuro: burbujea parejo, como una aspirina "
+              "efervescente, y el agua se pone blanca y turbia. Ese turbio es cal apagada, la misma de los revoques"
+              " de las paredes.")),
     R("Mg + 2 H2O -> Mg(OH)2 + H2", "Hidróxido de magnesio", "Mg(OH)2", "Desplazamiento (redox)", -353, "burbujas",
       "#e8e4dc", "#e6ecee", t_min=80, estado="Sólido (suspensión)", fus=350,
       usos="Leche de magnesia: antiácido y laxante.", peligro=1,
-      nota="En agua fría casi no pasa nada; en agua caliente burbujea."),
+      nota="En agua fría casi no pasa nada; en agua caliente burbujea.",
+      simple=("En agua fría el magnesio está casi dormido: no pasa nada. Calentá el agua y se despierta: empieza a "
+              "largar burbujitas de hidrógeno. Lo que queda es la leche de magnesia, el remedio blanco para la "
+              "acidez de estómago.")),
     # ---------------------------------------------------------------- metales + ácido
     R("Mg + 2 HCl -> MgCl2 + H2", "Cloruro de magnesio", "MgCl2", "Desplazamiento (redox)", -462.5, "burbujas",
       "#dfe8ec", "#cfe0e8", estado="Solución", fus=714, eb=1412, usos="Tofu (cuajo), suplemento de magnesio.",
-      peligro=1, aviso="Libera hidrógeno inflamable y se calienta."),
+      peligro=1, aviso="Libera hidrógeno inflamable y se calienta.",
+      simple=("El ácido es como un patio lleno de hidrógenos sueltos, y el magnesio, que tiene ganas de regalar "
+              "electrones, se los da: los hidrógenos se juntan de a dos y salen como burbujas. El magnesio se "
+              "disuelve hasta desaparecer y el vaso se calienta.")),
     R("Zn + 2 HCl -> ZnCl2 + H2", "Cloruro de cinc", "ZnCl2", "Desplazamiento (redox)", -153.8, "burbujas",
       "#dfe8ec", "#cfe0e8", estado="Solución", fus=290, eb=732, usos="Fundente para soldar con estaño.",
-      peligro=1, aviso="Libera hidrógeno inflamable.", nota="La forma clásica de hacer hidrógeno en el laboratorio."),
+      peligro=1, aviso="Libera hidrógeno inflamable.", nota="La forma clásica de hacer hidrógeno en el laboratorio.",
+      simple=("El cinc le cambia el lugar al hidrógeno del ácido: el cinc se queda en el líquido y el hidrógeno "
+              "sale en burbujas. Es el juego de la silla: el cinc se sienta y el hidrógeno queda afuera. Así se "
+              "hace hidrógeno en el laboratorio de la escuela.")),
     R("Fe + 2 HCl -> FeCl2 + H2", "Cloruro de hierro (II)", "FeCl2", "Desplazamiento (redox)", -89, "burbujas",
       "#9cc7a8", "#a8cdb0", estado="Solución (verde pálido)", fus=677, usos="Tratamiento de aguas residuales.",
-      peligro=1, aviso="Libera hidrógeno inflamable."),
+      peligro=1, aviso="Libera hidrógeno inflamable.",
+      simple=("El hierro también le gana el lugar al hidrógeno del ácido, pero más despacio: burbujea tranquilo y "
+              "el líquido se pone verde clarito. Ese verde es el hierro disuelto, como un caramelo que se deshace y"
+              " tiñe el agua.")),
     R("2 Al + 6 HCl -> 2 AlCl3 + 3 H2", "Cloruro de aluminio", "AlCl3", "Desplazamiento (redox)", -1062.8,
       "burbujas", "#dfe8ec", "#cfe0e8", estado="Solución", fus=192.4, usos="Antitranspirantes, catalizador.",
-      peligro=1, aviso="Arranca lento (por la capa de óxido) y después se acelera mucho."),
+      peligro=1, aviso="Arranca lento (por la capa de óxido) y después se acelera mucho.",
+      simple=("El aluminio tiene puesto un impermeable finito de óxido que lo protege. El ácido tarda en romperlo, "
+              "y por eso al principio no pasa nada; cuando lo rompe, el aluminio burbujea con todas sus ganas y se "
+              "calienta mucho.")),
     R("2 Na + 2 HCl -> 2 NaCl + H2", "Cloruro de sodio", "NaCl", "Desplazamiento (redox)", -480.2, "explosion",
       FLAMA, "#dfe8ec", estado="Solución", fus=801, eb=1465, usos="Sal común disuelta.",
-      peligro=3, aviso="Muchísimo más violento que con agua: puede explotar."),
+      peligro=3, aviso="Muchísimo más violento que con agua: puede explotar.",
+      simple=("Si con agua el sodio ya corría como loco, con ácido es peor: el ácido tiene muchos más hidrógenos "
+              "sueltos para recibir su electrón, así que todo pasa de golpe y puede explotar. Lo que queda es sal "
+              "disuelta en agua.")),
     # ---------------------------------------------------------------- desplazamiento en solución
     R("Fe + CuSO4 -> FeSO4 + Cu", "Cobre metálico (sobre el hierro)", "Cu", "Desplazamiento simple (redox)",
       -153.9, "color", "#2f7fc0", "#7fae8e", estado="Sólido", fus=1085, eb=2562,
       usos="Así se recupera cobre de soluciones en minería (cementación).", peligro=1,
       aviso="El sulfato de cobre es tóxico para peces y para tragar.",
-      nota="Un clavo se cubre de cobre rojizo y la solución pasa de azul a verde."),
+      nota="Un clavo se cubre de cobre rojizo y la solución pasa de azul a verde.",
+      simple=("Metés un clavo en un líquido azul y sale cubierto de cobre rojizo. El hierro tiene más ganas de "
+              "estar disuelto que el cobre, así que le cambia el lugar: el hierro se mete en el líquido (que se "
+              "pone verde) y el cobre se pega al clavo.")),
     R("Zn + CuSO4 -> ZnSO4 + Cu", "Cobre metálico", "Cu", "Desplazamiento simple (redox)", -218.7, "color",
       "#2f7fc0", "#e6ecee", estado="Sólido", fus=1085, eb=2562, usos="Es la base de la pila de Daniell.", peligro=1,
-      nota="La solución pierde el azul: el cobre se deposita como un polvo marrón."),
+      nota="La solución pierde el azul: el cobre se deposita como un polvo marrón.",
+      simple=("El cinc empuja al cobre fuera del líquido, como alguien que se sienta en tu silla y te deja parado. "
+              "El cobre cae como un polvo marrón y el líquido pierde el azul. Con este mismo cambio se armó una de "
+              "las primeras pilas eléctricas.")),
     R("Cu + 2 AgNO3 -> Cu(NO3)2 + 2 Ag", "Plata metálica (árbol de plata)", "Ag", "Desplazamiento simple (redox)",
       -146.4, "precipitado", "#c9ccd2", "#5d9ccc", estado="Sólido", fus=961.8, eb=2162,
       usos="Se usaba para platear espejos.", peligro=2, aviso="El nitrato de plata mancha y quema la piel.",
-      nota="Sobre el alambre de cobre crecen cristales de plata como ramitas, y el líquido se pone celeste."),
+      nota="Sobre el alambre de cobre crecen cristales de plata como ramitas, y el líquido se pone celeste.",
+      simple=("Ahora el que empuja es el cobre: tiene más ganas de estar disuelto que la plata, así que la saca del"
+              " líquido. La plata se pega al alambre y crece en ramitas brillantes, como un arbolito de Navidad, "
+              "mientras el líquido se pone celeste.")),
     # ---------------------------------------------------------------- en solución, sin metales sueltos
     R("CuSO4 + 2 NaOH -> Cu(OH)2↓ + Na2SO4", "Hidróxido de cobre (II)", "Cu(OH)2", "Precipitación (doble desplazamiento)",
       -62, "precipitado", "#2f7fc0", "#6fb4e0", estado="Sólido (precipitado celeste)",
