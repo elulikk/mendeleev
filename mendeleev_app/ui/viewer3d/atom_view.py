@@ -11,7 +11,7 @@ import time
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen, QPixmap, QRadialGradient
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
 
 from ...core import atom as A
 from .. import settings as st
@@ -102,9 +102,10 @@ class AtomCanvas(QWidget):
         self._tick = QTimer(self, interval=16, timeout=self._on_tick)
 
     # ------------------------------------------------------------ API
-    def set_element(self, e: dict) -> None:
+    def set_element(self, e: dict, a: int | None = None) -> None:
+        """Elemento e isótopo (número másico `a`; sin `a`, el típico)."""
         self._e = e
-        self._iso = A.isotope(e)
+        self._iso = A.isotope(e, a)
         self._nuc = A.pack_nucleus(self._iso.z, self._iso.n)
         self._shells = A.shells(e)
         self._radii = A.shell_radii(len(self._shells), A.nucleus_radius(self._iso.a))
@@ -359,12 +360,24 @@ class AtomView(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._e: dict | None = None
+        self._chosen: dict[int, int] = {}     # isótopo elegido por elemento (z → A), mientras dure la sesión
         self.canvas = AtomCanvas(self)
 
         self.bar = QWidget(self)
-        bl = QHBoxLayout(self.bar)
-        bl.setContentsMargins(0, 0, 0, 0)
-        bl.setSpacing(8)
+        rows = QVBoxLayout(self.bar)        # arriba qué átomo ves (isótopo, nubes); abajo cómo se mueve
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(6)
+        top, bl = QHBoxLayout(), QHBoxLayout()
+        for r in (top, bl):
+            r.setContentsMargins(0, 0, 0, 0)
+            r.setSpacing(8)
+            rows.addLayout(r)
+        self.iso_label = QLabel("Isótopo")
+        self.iso = QComboBox()
+        self.iso.setToolTip("Mismo elemento con más o menos neutrones: elegí cuál ver")
+        self.iso.setMinimumContentsLength(34)
+        self.iso.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.iso.currentIndexChanged.connect(self._on_iso)
         self.speed_label = QLabel("Velocidad de los electrones")
         self.speed = QSlider(Qt.Horizontal)
         self.speed.setRange(0, 300)
@@ -381,10 +394,13 @@ class AtomView(QWidget):
         self.auto.toggled.connect(self.canvas.set_auto_rotate)
         self.reset = QPushButton("Reiniciar vista")
         self.reset.clicked.connect(self.canvas.reset_view)
+        top.addWidget(self.iso_label)
+        top.addWidget(self.iso)
+        top.addStretch(1)
+        top.addWidget(self.clouds)
         bl.addWidget(self.speed_label)
         bl.addWidget(self.speed)
         bl.addStretch(1)
-        bl.addWidget(self.clouds)
         bl.addWidget(self.auto)
         bl.addWidget(self.reset)
 
@@ -411,8 +427,40 @@ class AtomView(QWidget):
     def set_element(self, e: dict, t_k: float) -> None:
         if self._e is not e:
             self._e = e
-            self.canvas.set_element(e)
+            typical = A.isotope(e).a
+            a = self._chosen.get(e["z"], typical)
+            self._fill_isotopes(e, typical, a)
+            self.canvas.set_element(e, a)
             self._render_text()
+
+    def set_isotope(self, a: int) -> None:
+        """Muestra el isótopo de número másico `a` del elemento actual (si está en la lista)."""
+        i = self.iso.findData(a)
+        if i >= 0:
+            self.iso.setCurrentIndex(i)   # dispara _on_iso
+
+    def _fill_isotopes(self, e: dict, typical: int, a: int) -> None:
+        opts = A.isotope_options(e["z"], typical)
+        self.iso.blockSignals(True)
+        self.iso.clear()
+        for n in opts:
+            tag = A.isotope_tag(n)
+            short = "estable" if tag.startswith("estable") else tag.split(" · ")[1].replace("vida media ", "dura ")
+            self.iso.addItem(f"{e['name']}-{n.a}  ·  {short}", n.a)
+            self.iso.setItemData(self.iso.count() - 1, tag[0].upper() + tag[1:], Qt.ToolTipRole)
+        if self.iso.findData(a) < 0 and a == typical:
+            self.iso.insertItem(0, f"{e['name']}-{a}", a)   # sin datos del núcleo: igual se muestra
+        self.iso.setCurrentIndex(max(0, self.iso.findData(a)))
+        self.iso.setEnabled(self.iso.count() > 1)
+        self.iso.blockSignals(False)
+
+    def _on_iso(self, i: int) -> None:
+        a = self.iso.itemData(i)
+        if self._e is None or a is None:
+            return
+        self._chosen[self._e["z"]] = int(a)
+        self.canvas.set_element(self._e, int(a))
+        self._render_text()
 
     def set_theme(self, t) -> None:
         self._t = t
@@ -446,7 +494,7 @@ class AtomView(QWidget):
         if not e:
             return
         t = self._t
-        iso = A.isotope(e)
+        iso = self.canvas._iso
         name = e["name"]
         outer = A.shells(e)[-1]
         el = "electrón" if outer == 1 else "electrones"
@@ -470,6 +518,7 @@ class AtomView(QWidget):
                 f"<b style='color:{CLOUD_COLORS[2].name()}'>d</b> tréboles y las "
                 f"<b style='color:{CLOUD_COLORS[3].name()}'>f</b> flores más complicadas. El {name.lower()} "
                 f"tiene <b>{iso.z} electrones</b> repartidos en estas nubes.")
+        simple += " " + self._isotope_sentence(e, iso)
         open_ = st.get_bool(PHYS_KEY, False)
         arrow = "▾ Ocultar la física" if open_ else "▸ Ver la física"
         parts = [f"<p style='margin:0'>{simple}</p>",
@@ -490,18 +539,53 @@ class AtomView(QWidget):
                    f"<b>Modelo de Bohr</b> (1913): sirve para entender, pero los electrones no giran en "
                    f"círculos; están repartidos en nubes de probabilidad llamadas <i>orbitales</i> (s, p, d, f). "
                    f"Tildá «Ver las nubes» para verlas.") +
-                f"<br><b>Isótopo:</b> {sup_a}{e['symbol']} — A = Z + N = {iso.z} + {iso.n} = {iso.a} "
-                f"(el número másico más cercano a la masa atómica)."
+                f"<br><b>Isótopo:</b> {sup_a}{e['symbol']} — A = Z + N = {iso.z} + {iso.n} = {iso.a}"
+                f"{self._isotope_detail(e, iso)}."
                 f"<br><b>Configuración:</b> {cfg or '—'}"
                 f"<br><b>Fuera de escala:</b> el átomo es unas 10.000 a 100.000 veces más grande que su núcleo; "
                 f"si el núcleo fuera una bolita de 1 cm, el átomo sería como una cancha de fútbol. "
                 f"Casi todo el átomo es vacío.</p>")
         self.text.setText("".join(parts))
 
+    def _nuclide(self, iso):
+        from ...core import decay as dk
+        return dk.nuclide(iso.z, iso.a)
+
+    def _isotope_sentence(self, e: dict, iso) -> str:
+        """Una frase simple sobre el isótopo que se está viendo."""
+        name = e["name"]
+        nuc = self._nuclide(iso)
+        ne = "neutrón" if iso.n == 1 else "neutrones"
+        s = (f"Este es el <b>{name.lower()}-{iso.a}</b>, con <b>{iso.n} {ne}</b>. Un mismo elemento puede "
+             "venir con más o menos neutrones, como hermanos que se parecen pero pesan distinto: son sus "
+             "<b>isótopos</b>, y podés elegir otro en «Isótopo».")
+        if nuc is not None and nuc.radioactive:
+            s += (" Este es <b>radiactivo</b>: su núcleo está desparejo y, tarde o temprano, se rompe solo "
+                  f"(la mitad de los átomos se rompe en {_dk_duration(nuc.half_life)}).")
+        elif nuc is not None and nuc.stable and nuc.abundance:
+            s += " Este es <b>estable</b>: su núcleo dura para siempre."
+        return s
+
+    def _isotope_detail(self, e: dict, iso) -> str:
+        nuc = self._nuclide(iso)
+        typ = " (el más cercano a la masa atómica)" if iso.a == A.isotope(e).a else ""
+        if nuc is None:
+            return typ
+        tag = A.isotope_tag(nuc)
+        main = nuc.main_mode() if nuc.radioactive else None
+        if main is not None:
+            tag += f" · decae por {main.long.lower()}"
+        return f"{typ}; {tag}"
+
     def _on_link(self, url: str) -> None:
         if url == "toggle:fisica":
             st.put(PHYS_KEY, not st.get_bool(PHYS_KEY, False))
             self._render_text()
+
+
+def _dk_duration(seconds: float) -> str:
+    from ...core import decay as dk
+    return dk.format_duration(seconds)
 
 
 def _sup(orbital: str) -> str:

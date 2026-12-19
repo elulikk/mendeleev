@@ -109,7 +109,10 @@ existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D
     (`subshells`, `orbital_fill` con Hund, `cloud`) arma ~5.000 puntos con la forma angular real de cada
     orbital y radio según la capa; las subcapas llenas de adentro van tenues. Aproximado: sin nodos radiales
     y lóbulos resaltados (ángulo⁴); se aclara en «Ver la física».
-  - [ ] Elegir el isótopo (hoy muestra el número másico más cercano a la masa atómica).
+  - [x] Elegir el isótopo (hoy muestra el número másico más cercano a la masa atómica).
+    Hecho (2026-12-19): desplegable «Isótopo» (`core/atom.py`: `isotope(e, a)`, `isotope_options`, `isotope_tag`, con
+    datos de `core/decay.py`): naturales + radiactivos de vida media ≥ 1 h, hasta 12. Se recuerda por elemento
+    solo en la sesión. Frase simple sobre isótopos y, en «Ver la física», vida media y modo de decaimiento.
 - [ ] **Escena con 3 o 4 átomos**: elegirlos desde la tabla (arrastrar casillas, como en el Laboratorio) o
   con un buscador; cada uno con su etiqueta. Botón para sacarlos o cambiar el isótopo.
 - [ ] **Vibrar con la temperatura**: el deslizador de temperatura hace que los átomos se agiten más o menos

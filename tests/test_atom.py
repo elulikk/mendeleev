@@ -66,3 +66,23 @@ def test_nubes_formas_y_tamano():
     assert px
     big = max(A.cloud(BY_Z[92], A.shell_radii(7, 0.3)), key=lambda q: q[0] ** 2 + q[1] ** 2 + q[2] ** 2)
     assert math.sqrt(big[0] ** 2 + big[1] ** 2 + big[2] ** 2) < 3.0
+
+
+def test_isotopo_elegido():
+    iso = A.isotope(BY_Z[6], 14)
+    assert (iso.z, iso.n, iso.a) == (6, 8, 14)
+    assert len(A.pack_nucleus(iso.z, iso.n)) == 14
+
+
+def test_opciones_de_isotopos():
+    c = [n.a for n in A.isotope_options(6, 12)]
+    assert c == [12, 13, 14]                       # sin los «estables» artificiales sin dato (C-21)
+    u = [n.a for n in A.isotope_options(92, 238)]
+    assert {234, 235, 238} <= set(u) and len(u) <= 12 and u == sorted(u)
+    for z in range(1, 119):                        # todos tienen al menos uno y el típico entra si existe
+        typ = A.isotope(BY_Z[z]).a
+        opts = A.isotope_options(z, typ)
+        assert opts, z
+        assert all(n.z == z for n in opts)
+    assert A.isotope_tag(next(n for n in A.isotope_options(6) if n.a == 12)).startswith("estable · 98,94")
+    assert "vida media" in A.isotope_tag(next(n for n in A.isotope_options(6) if n.a == 14))

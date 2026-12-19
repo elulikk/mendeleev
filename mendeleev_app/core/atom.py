@@ -1,6 +1,8 @@
 """Modelo del átomo para la vista 3D (Python puro, sin Qt).
 
-- `isotope(e)`: Z, N y A del isótopo que se muestra (el número másico más cercano a la masa atómica).
+- `isotope(e, a)`: Z, N y A del isótopo que se muestra (por defecto, el número másico más cercano a la
+  masa atómica). `isotope_options(z)` da la lista corta para elegir otro (estables, naturales y los
+  radiactivos que duran algo) y `isotope_tag(nuc)` lo describe en palabras («estable · 98,94 % del natural»).
 - `shells(e)`: electrones por capa (modelo de Bohr), sacados de la configuración electrónica.
 - `pack_nucleus(z, n)`: posiciones de protones y neutrones en una bola compacta. Se calcula una vez por
   isótopo (memoizado), así girar no cuesta nada.
@@ -30,12 +32,58 @@ class Isotope:
         return self.z + self.n
 
 
-def isotope(e: dict) -> Isotope:
-    """El isótopo «típico»: número másico = masa atómica redondeada (U → 238, C → 12, Cl → 35)."""
+def isotope(e: dict, a: int | None = None) -> Isotope:
+    """El isótopo con número másico `a`; sin `a`, el «típico»: masa atómica redondeada
+    (U → 238, C → 12, Cl → 35)."""
     z = int(e["z"])
-    w = e.get("atomic_weight")
-    a = int(round(float(w))) if w else int(round(z * 2.5))
-    return Isotope(z, max(0, a - z))
+    if a is None:
+        w = e.get("atomic_weight")
+        a = int(round(float(w))) if w else int(round(z * 2.5))
+    return Isotope(z, max(0, int(a) - z))
+
+
+ISO_MIN_HALF_LIFE = 3600.0   # los radiactivos que viven menos de 1 h no suman a la lista (son cientos)
+
+
+def isotope_options(z: int, typical: int | None = None, limit: int = 12) -> list:
+    """Isótopos para elegir en la vista (objetos `decay.Nuclide`, ordenados por A).
+
+    Entran todos los naturales (los estables de verdad son todos naturales: el dataset marca «estable»
+    a algunos artificiales sin vida media medida, como C-21 o Tc-83, y esos no van); después, los radiactivos que duran al menos una hora,
+    de la vida media más larga a la más corta, hasta `limit`. Si un elemento no tiene ninguno así (los
+    superpesados), los 3 que más duran. El típico (`typical`) entra siempre si existe."""
+    from . import decay as dk   # import tardío: la vista del átomo carga sin leer decay.json
+
+    every = dk.isotopes_of(z)
+    keep = [n for n in every if n.abundance]
+    others = sorted((n for n in every if n not in keep and n.half_life),
+                    key=lambda n: -n.half_life)
+    long_lived = [n for n in others if n.half_life >= ISO_MIN_HALF_LIFE]
+    keep += long_lived[: max(0, limit - len(keep))]
+    if not keep:
+        keep = others[:3]
+    if typical is not None and all(n.a != typical for n in keep):
+        extra = next((n for n in every if n.a == typical), None)
+        if extra is not None:
+            keep.append(extra)
+    return sorted(keep, key=lambda n: n.a)
+
+
+def isotope_tag(nuc) -> str:
+    """En palabras: «estable · 98,94 % del natural», «radiactivo · vida media 5.700 años»."""
+    from . import decay as dk
+    from . import repository as repo
+
+    if nuc.stable and nuc.abundance:
+        tag = "estable"
+    elif not nuc.half_life:
+        tag = "vida media desconocida"
+    else:
+        tag = f"radiactivo · vida media {dk.format_duration(nuc.half_life)}"
+    if nuc.abundance:
+        ab = nuc.abundance
+        tag += f" · {repo.format_number(ab, 2 if ab >= 1 else 4)} % del natural"
+    return tag
 
 
 def shells(e: dict) -> list[int]:
