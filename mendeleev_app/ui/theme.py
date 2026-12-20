@@ -517,6 +517,11 @@ QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 
 QSplitter::handle {{ background: {t.border}; }}
+QTabWidget::pane {{ border: 1px solid {t.border}; border-radius: 8px; background: {t.surface}; top: -1px; }}
+QTabBar::tab {{ background: {t.surface_alt}; color: {t.text_muted}; padding: 6px 13px; margin-right: 3px;
+    border: 1px solid {t.border}; border-bottom: none; border-top-left-radius: 7px; border-top-right-radius: 7px; }}
+QTabBar::tab:hover {{ color: {t.text}; }}
+QTabBar::tab:selected {{ background: {t.surface}; color: {t.accent}; border-bottom: 2px solid {t.accent}; }}
 QToolTip {{ background: {t.surface}; color: {t.text}; border: 1px solid {t.border}; padding: 5px; }}
 QMenu {{ background: {t.surface}; border: 1px solid {t.border}; padding: 4px; }}
 QMenu::item {{ padding: 6px 18px; border-radius: 5px; }}

@@ -9,6 +9,7 @@
 - [x] **Cinta más compacta y ordenada**: márgenes internos de grupos 12→9 px, separación entre controles 8→6 px y alto del encabezado 4→3 px; pestaña activa marcada con línea de acento. Ayudas de Comparar, Laboratorio y Radiactividad limitadas a 220–245 px y envueltas en dos líneas cuando hay espacio, para que el texto no ensanche la cinta.
 - [x] **Temperatura en menos ancho**: nombres cortos en los seis presets, detalle completo en tooltip, fila de presets alineada bajo el slider y 1 px menos entre botones.
 - [x] **Tarjeta de propiedades más densa sin achicar los datos**: 4 px menos de aire por encabezado de grupo; el espaciado de las filas queda intacto. Las ayudas resumidas de la cinta conservan el paso a paso en sus tooltips.
+- [x] **Pestañas secundarias alineadas con el tema**: Laboratorio y los widgets genéricos usan fondo, borde y radios comunes; Radiactividad conserva su pestaña mayor pero comparte el acento de selección de 2 px.
 
 ### UI pergamino (ideas y pendientes)
 > Ideas sueltas y detalles vistos al usarla: ver `MEJORAS.md`.

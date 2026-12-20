@@ -135,7 +135,8 @@ QTabWidget#RadioTabs > QTabBar::tab {{ background: {t.surface_alt}; color: {t.te
     margin-right: 3px; border: 1px solid {t.border}; border-bottom: none; border-top-left-radius: 8px;
     border-top-right-radius: 8px; font-size: 10.5pt; font-weight: 600; }}
 QTabWidget#RadioTabs > QTabBar::tab:hover {{ color: {t.text}; }}
-QTabWidget#RadioTabs > QTabBar::tab:selected {{ background: {t.surface}; color: {t.text}; }}
+QTabWidget#RadioTabs > QTabBar::tab:selected {{ background: {t.surface}; color: {t.accent};
+    border-bottom: 2px solid {t.accent}; }}
 QTextBrowser#RadioText {{ background: transparent; border: none; }}
 QToolButton#RadioStep {{ padding: 0; min-width: 22px; max-width: 22px; min-height: 22px; font-weight: 700; }}
 QDoubleSpinBox {{ min-width: 80px; padding: 3px 8px; }}
