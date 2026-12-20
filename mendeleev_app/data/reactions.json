@@ -489,6 +489,7 @@
    "aviso": "La mezcla explota con cualquier chispa (fue lo que pasó con el dirigible Hindenburg).",
    "nota": "Un estallido con un «¡pop!»: la prueba escolar de que había hidrógeno.",
    "reacciona": true,
+   "simple": "Una chispa ayuda al hidrógeno y al oxígeno a juntarse y formar agua. Es como encajar dos tipos de piezas para armar algo nuevo.",
    "izq": [
     [
      2,
@@ -530,6 +531,7 @@
    "aviso": "En lugares cerrados la combustión incompleta da monóxido de carbono, que mata sin olor.",
    "nota": "Es lo que pasa en una parrilla con carbón.",
    "reacciona": true,
+   "simple": "El carbón se combina con el oxígeno y se transforma en dióxido de carbono, un gas que no se ve. Al quemarse, libera calor.",
    "izq": [
     [
      1,
@@ -571,6 +573,7 @@
    "aviso": "Gas sofocante e irritante; causa lluvia ácida.",
    "nota": "El azufre arde con una llama azul.",
    "reacciona": true,
+   "simple": "Al arder, el azufre se combina con el oxígeno y forma un gas de olor fuerte. Es como cuando una pieza se une al aire y cambia por completo.",
    "izq": [
     [
      1,
@@ -613,6 +616,7 @@
    "aviso": "La luz es tan intensa que daña la vista; no se apaga con agua.",
    "nota": "Arde a unos 3.000 °C con luz blanca enceguecedora.",
    "reacciona": true,
+   "simple": "La cinta de magnesio arde con una luz blanca intensa y se vuelve un polvo blanco. El metal se unió al oxígeno del aire.",
    "izq": [
     [
      2,
@@ -655,6 +659,7 @@
    "aviso": "El aluminio en polvo puede explotar; en bloque solo se cubre de una capa protectora.",
    "nota": "Por esa capa de óxido una olla de aluminio no se oxida más.",
    "reacciona": true,
+   "simple": "El aluminio calentado se combina con el oxígeno y forma un sólido claro. El oxígeno queda unido al metal, como una capa nueva de armadura.",
    "izq": [
     [
      4,
@@ -692,6 +697,7 @@
    "usos": "Pigmento rojo (ocre), pulido de vidrios; es el óxido de la herrumbre.",
    "nota": "Con humedad tarda días o años: la animación va acelerada. En lana de acero sí arde.",
    "reacciona": true,
+   "simple": "El hierro se combina lentamente con el oxígeno y termina cubierto de óxido rojizo. Es el mismo proceso que va ennegreciendo o enrojeciendo una reja con el tiempo.",
    "izq": [
     [
      4,
@@ -730,6 +736,7 @@
    "usos": "Pigmento negro y verde en cerámica, baterías.",
    "nota": "Al calentarlo, el cobre rojizo se pone negro.",
    "reacciona": true,
+   "simple": "Al calentarse, el cobre se combina con oxígeno y su superficie se oscurece. Es como si el metal se pusiera una capa nueva encima.",
    "izq": [
     [
      2,
@@ -772,6 +779,7 @@
    "aviso": "La cal viva quema la piel y se calienta mucho con agua.",
    "nota": "El calcio arde con llama rojo anaranjada.",
    "reacciona": true,
+   "simple": "El calcio arde y se combina con el oxígeno para formar cal viva. Dos sustancias se unen y aparece un polvo nuevo, con propiedades distintas.",
    "izq": [
     [
      2,
@@ -813,6 +821,7 @@
    "aviso": "El litio encendido no se apaga con agua.",
    "nota": "Llama rojo carmín, típica del litio.",
    "reacciona": true,
+   "simple": "El litio se combina con el oxígeno y queda convertido en un polvo claro. El metal entrega electrones y el oxígeno los recibe, como un pase de mano en mano.",
    "izq": [
     [
      4,
@@ -852,6 +861,7 @@
    "aviso": "El sodio se guarda bajo aceite: al aire se empaña en segundos y con agua reacciona violento.",
    "nota": "Un corte fresco de sodio brilla como plata y en segundos se pone gris.",
    "reacciona": true,
+   "simple": "El sodio se combina con el oxígeno y forma un sólido nuevo. El metal y el gas dejan de estar por separado, como piezas que encajan.",
    "izq": [
     [
      4,
@@ -892,6 +902,7 @@
    "aviso": "Los vapores de mercurio son muy tóxicos.",
    "nota": "Al revés (calentándolo más) Lavoisier y Priestley descubrieron el oxígeno.",
    "reacciona": true,
+   "simple": "Al calentarlo, el mercurio se combina con oxígeno y forma un sólido rojizo. El cambio muestra que el metal quedó unido al oxígeno.",
    "izq": [
     [
      2,
@@ -932,6 +943,7 @@
    "peligro": 3,
    "aviso": "El plomo y sus vapores son tóxicos y se acumulan en el cuerpo.",
    "reacciona": true,
+   "simple": "El plomo se combina con oxígeno y forma un óxido. Es una transformación lenta: el metal va incorporando oxígeno, como una superficie que se cubre con el tiempo.",
    "izq": [
     [
      2,
@@ -973,6 +985,7 @@
    "aviso": "El fósforo blanco se enciende solo al aire y sus quemaduras son gravísimas.",
    "nota": "Brilla en la oscuridad mientras se oxida: de ahí su nombre, «portador de luz».",
    "reacciona": true,
+   "simple": "El fósforo arde y se combina con mucho oxígeno; aparece un humo blanco que forma un sólido al enfriarse. El aire aporta una de las piezas del producto.",
    "izq": [
     [
      1,
@@ -1098,6 +1111,7 @@
    "aviso": "Con poco aire da monóxido de carbono, que mata sin olor: los artefactos necesitan ventilación.",
    "nota": "La llama de la hornalla es azul cuando quema bien; si se pone naranja, le falta aire.",
    "reacciona": true,
+   "simple": "Al quemarse bien, el gas natural se combina con oxígeno y produce dióxido de carbono, agua y calor. Como una fogata, pero con el combustible mezclándose con el aire.",
    "izq": [
     [
      1,
@@ -1143,6 +1157,7 @@
    "aviso": "Es más pesado que el aire: una pérdida se junta abajo y puede explotar con una chispa.",
    "nota": "Rinde más del doble de calor por molécula que el metano, porque tiene más carbonos.",
    "reacciona": true,
+   "simple": "El gas de garrafa se quema con oxígeno y forma dióxido de carbono y agua. Es la llama de la cocina: el gas cambia y entrega calor.",
    "izq": [
     [
      1,
@@ -1188,6 +1203,7 @@
    "aviso": "La llama casi no se ve a la luz del día: es fácil quemarse sin darse cuenta.",
    "nota": "Arde con una llama azul pálida y limpia, casi sin humo.",
    "reacciona": true,
+   "simple": "El alcohol se quema con oxígeno y se transforma en dióxido de carbono y agua, mientras libera calor. La llama convierte el combustible en sustancias nuevas.",
    "izq": [
     [
      1,
@@ -1231,6 +1247,7 @@
    "usos": "Es la arena y el cuarzo: vidrio, fibra óptica.",
    "peligro": 1,
    "reacciona": true,
+   "simple": "El silicio se combina con oxígeno y forma sílice, el material del cuarzo y la arena. Dos elementos se unen para construir un sólido muy distinto.",
    "izq": [
     [
      1,
@@ -1390,6 +1407,7 @@
    "usos": "Es lo negro que oscurece la platería vieja.",
    "nota": "Tarda semanas con el azufre del aire (la animación va acelerada).",
    "reacciona": true,
+   "simple": "La plata se combina lentamente con compuestos de azufre del ambiente y se oscurece. Es como una pátina que aparece en la superficie con el paso del tiempo.",
    "izq": [
     [
      2,
@@ -2125,6 +2143,7 @@
    "aviso": "La soda cáustica es corrosiva y el cobre es tóxico.",
    "nota": "Al instante aparece una gelatina celeste que se hunde. Si la calentás se vuelve negra (óxido de cobre).",
    "reacciona": true,
+   "simple": "Al mezclar estos líquidos aparece un sólido celeste que antes no estaba. Las sustancias intercambian compañeros y uno de los nuevos productos no se disuelve: cae como nieve en un vaso.",
    "izq": [
     [
      1,
@@ -2169,6 +2188,7 @@
    "aviso": "Ambos reactivos manchan y queman la piel.",
    "nota": "Es la misma nube blanca que con la sal, porque lo que precipita es siempre el cloruro de plata.",
    "reacciona": true,
+   "simple": "Dos líquidos transparentes forman enseguida un sólido blanco. Al cambiar de compañeros, la plata y el cloro se juntan y dejan de disolverse en el agua.",
    "izq": [
     [
      1,
@@ -2212,6 +2232,7 @@
    "aviso": "La soda cáustica es corrosiva; la mezcla se calienta.",
    "nota": "El vinagre pierde su acidez al encontrar la base: queda una sal.",
    "reacciona": true,
+   "simple": "El vinagre y la soda cáustica se neutralizan y forman una sal disuelta y agua. Es parecido a emparejar dos piezas que se compensan: el ácido pierde su acidez.",
    "izq": [
     [
      1,
@@ -2256,6 +2277,7 @@
    "aviso": "Ambos reactivos son corrosivos; la mezcla se calienta.",
    "nota": "Con un indicador (fenolftaleína) el rosado desaparece justo al neutralizar.",
    "reacciona": true,
+   "simple": "El ácido y la base se neutralizan: quedan agua y sal disuelta. Como cuando dos equipos opuestos se emparejan y ninguno conserva su fuerza original.",
    "izq": [
     [
      1,
@@ -2300,6 +2322,7 @@
    "aviso": "El nitrato de plata mancha la piel.",
    "nota": "Aparece al instante una nube blanca que se va al fondo.",
    "reacciona": true,
+   "simple": "Al juntar las soluciones aparece una nube blanca de cloruro de plata. La plata y el cloro se encuentran y forman un sólido que el agua no puede mantener mezclado.",
    "izq": [
     [
      1,
@@ -2342,6 +2365,7 @@
    "usos": "El volcán de la feria de ciencias; también cómo leuda la masa con polvo de hornear.",
    "nota": "Absorbe un poquito de calor: el vaso se enfría.",
    "reacciona": true,
+   "simple": "El vinagre y el bicarbonato hacen espuma porque producen dióxido de carbono, el mismo gas de las burbujas. El gas se escapa y empuja el líquido hacia arriba.",
    "izq": [
     [
      1,
@@ -2390,6 +2414,7 @@
    "aviso": "El ácido clorhídrico es corrosivo.",
    "nota": "La lluvia ácida gasta las estatuas de mármol igual.",
    "reacciona": true,
+   "simple": "El ácido toca la tiza o el mármol y salen burbujas de dióxido de carbono. Esas burbujas son una pista visible de que el sólido se está transformando.",
    "izq": [
     [
      1,
@@ -2438,6 +2463,7 @@
    "aviso": "Concentrada quema la piel; la espuma sale caliente.",
    "nota": "Con detergente se hace la «pasta de dientes de elefante».",
    "reacciona": true,
+   "simple": "El agua oxigenada se separa en agua y oxígeno; el catalizador hace que pase más rápido. Las burbujas son el gas que se libera, como aire escapando de una bebida.",
    "izq": [
     [
      2,
@@ -2477,6 +2503,7 @@
    "peligro": 1,
    "nota": "Endotérmica: hay que darle calor todo el tiempo para que siga.",
    "reacciona": true,
+   "simple": "Con mucho calor, la piedra caliza se separa en cal viva y dióxido de carbono. Es como desarmar un bloque usando calor para que sus partes tomen caminos distintos.",
    "izq": [
     [
      1,
@@ -2519,6 +2546,7 @@
    "aviso": "Luz enceguecedora; un matafuegos de CO₂ no lo apaga.",
    "nota": "El magnesio sigue ardiendo dentro del dióxido de carbono y deja manchas negras de carbono.",
    "reacciona": true,
+   "simple": "El magnesio encendido puede quitarle el oxígeno al dióxido de carbono y deja carbono negro. Por eso puede seguir ardiendo incluso dentro de ese gas.",
    "izq": [
     [
      2,
@@ -2558,6 +2586,7 @@
    "usos": "Salmuera: conservar alimentos.",
    "nota": "No es una reacción química: los iones se separan pero no se forma nada nuevo. Evaporando, vuelve la sal.",
    "reacciona": true,
+   "simple": "La sal se separa en partículas diminutas al mezclarse con agua, pero sigue siendo sal. Es como repartir un montón de piezas por todo el vaso; si el agua se evapora, vuelven a juntarse.",
    "id": "H2O+NaCl"
   },
   {

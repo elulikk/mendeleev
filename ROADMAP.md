@@ -72,15 +72,16 @@ química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste
   ácido-base: «se anulan entre ellos, como el agua apaga el fuego»…).
   Avance (2026-12-16): campo `simple` en el JSON, que la app usa antes que la plantilla; hechas las **15
   síntesis**. Avance (2026-12-18): hechos los **15 desplazamientos** (metales con agua o ácido y desplazamiento
-  simple en solución). Faltan 29, por tipo: combustiones (12), oxidaciones (6), precipitación (3),
-  neutralización y ácido-base (4), descomposición y redox (3) y la disolución (1).
-  `build_reactions.py` imprime cuántas faltan.
+  simple en solución). Avance (2026-12-20): las **62 entradas del catálogo** ya tienen explicación
+  propia, incluidas combustiones, oxidaciones, precipitados, neutralizaciones, descomposiciones,
+  redox y disolución. `build_reactions.py` valida que ninguna supere 360 caracteres ni quede sin puntuación.
 - [ ] **Radiactividad**, cada pestaña con su versión simple: decaimiento (vida media = «cada tanto tiempo
   se va la mitad, como un pochoclo que explota de a uno sin saber cuál sigue»), cadenas («una escalera que
   el átomo baja hasta quedar tranquilo»), radiación (α = «pelota de bowling: pega fuerte pero la frena un
   papel»; β = «bolita»; γ = «luz que atraviesa casi todo»), datación, sievert y Rutherford («tirar pelotas
-  de ping-pong contra una pared de papel y que alguna rebote»). Las fórmulas (λ, Bateman, 1/sin⁴(θ/2),
-  w_R…) pasan al desplegable.
+  de ping-pong contra una pared de papel y que alguna rebote»). Avance (2026-12-20): sumadas frases de
+  entrada para Decaimiento y Rutherford, y analogía de escalera para Cadenas. Radiación y Datación ya
+  tienen explicación en palabras comunes; siguen pendientes el glosario y el modo Simple/Completo.
 - [ ] **Glosario con un clic**: las palabras difíciles (isótopo, mol, ion, catalizador, núcleo, entalpía)
   subrayadas; al pasar el mouse, una explicación de una línea.
 - [ ] **Modo de explicación** en la cinta o el menú: «Simple» (de entrada) / «Completo» (abre todos los

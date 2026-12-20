@@ -592,6 +592,10 @@ class RutherfordPanel(QWidget):
         ll = QVBoxLayout(left)
         ll.setContentsMargins(10, 10, 10, 10)
         ll.setSpacing(8)
+        intro = QLabel("Probá dos modelos del átomo: casi todas las partículas pasan, pero unas pocas rebotan. Ese rebote revela un núcleo diminuto y concentrado.")
+        intro.setObjectName("Muted")
+        intro.setWordWrap(True)
+        ll.addWidget(intro)
         self.view = ChamberView()
         ll.addWidget(self.view, 1)
 

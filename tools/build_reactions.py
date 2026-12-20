@@ -398,6 +398,40 @@ REACCIONES = [
       reacciona=False, nota="El oro no se oxida: las monedas de oro hundidas salen brillando."),
 ]
 
+# Explicación en palabras simples para el resto del catálogo. Se conserva junto
+# al generador para que regenerar reactions.json no borre el trabajo editorial.
+EXPLICACIONES_SIMPLES = {
+    "H+O": "Una chispa ayuda al hidrógeno y al oxígeno a juntarse y formar agua. Es como encajar dos tipos de piezas para armar algo nuevo.",
+    "C+O": "El carbón se combina con el oxígeno y se transforma en dióxido de carbono, un gas que no se ve. Al quemarse, libera calor.",
+    "O+S": "Al arder, el azufre se combina con el oxígeno y forma un gas de olor fuerte. Es como cuando una pieza se une al aire y cambia por completo.",
+    "Mg+O": "La cinta de magnesio arde con una luz blanca intensa y se vuelve un polvo blanco. El metal se unió al oxígeno del aire.",
+    "Al+O": "El aluminio calentado se combina con el oxígeno y forma un sólido claro. El oxígeno queda unido al metal, como una capa nueva de armadura.",
+    "Fe+O": "El hierro se combina lentamente con el oxígeno y termina cubierto de óxido rojizo. Es el mismo proceso que va ennegreciendo o enrojeciendo una reja con el tiempo.",
+    "Cu+O": "Al calentarse, el cobre se combina con oxígeno y su superficie se oscurece. Es como si el metal se pusiera una capa nueva encima.",
+    "Ca+O": "El calcio arde y se combina con el oxígeno para formar cal viva. Dos sustancias se unen y aparece un polvo nuevo, con propiedades distintas.",
+    "Li+O": "El litio se combina con el oxígeno y queda convertido en un polvo claro. El metal entrega electrones y el oxígeno los recibe, como un pase de mano en mano.",
+    "Na+O": "El sodio se combina con el oxígeno y forma un sólido nuevo. El metal y el gas dejan de estar por separado, como piezas que encajan.",
+    "Hg+O": "Al calentarlo, el mercurio se combina con oxígeno y forma un sólido rojizo. El cambio muestra que el metal quedó unido al oxígeno.",
+    "O+Pb": "El plomo se combina con oxígeno y forma un óxido. Es una transformación lenta: el metal va incorporando oxígeno, como una superficie que se cubre con el tiempo.",
+    "O+P": "El fósforo arde y se combina con mucho oxígeno; aparece un humo blanco que forma un sólido al enfriarse. El aire aporta una de las piezas del producto.",
+    "CH4+O": "Al quemarse bien, el gas natural se combina con oxígeno y produce dióxido de carbono, agua y calor. Como una fogata, pero con el combustible mezclándose con el aire.",
+    "C2H5OH+O": "El alcohol se quema con oxígeno y se transforma en dióxido de carbono y agua, mientras libera calor. La llama convierte el combustible en sustancias nuevas.",
+    "C3H8+O": "El gas de garrafa se quema con oxígeno y forma dióxido de carbono y agua. Es la llama de la cocina: el gas cambia y entrega calor.",
+    "O+Si": "El silicio se combina con oxígeno y forma sílice, el material del cuarzo y la arena. Dos elementos se unen para construir un sólido muy distinto.",
+    "Ag+S": "La plata se combina lentamente con compuestos de azufre del ambiente y se oscurece. Es como una pátina que aparece en la superficie con el paso del tiempo.",
+    "CuSO4+NaOH": "Al mezclar estos líquidos aparece un sólido celeste que antes no estaba. Las sustancias intercambian compañeros y uno de los nuevos productos no se disuelve: cae como nieve en un vaso.",
+    "AgNO3+HCl": "Dos líquidos transparentes forman enseguida un sólido blanco. Al cambiar de compañeros, la plata y el cloro se juntan y dejan de disolverse en el agua.",
+    "CH3COOH+NaOH": "El vinagre y la soda cáustica se neutralizan y forman una sal disuelta y agua. Es parecido a emparejar dos piezas que se compensan: el ácido pierde su acidez.",
+    "HCl+NaOH": "El ácido y la base se neutralizan: quedan agua y sal disuelta. Como cuando dos equipos opuestos se emparejan y ninguno conserva su fuerza original.",
+    "AgNO3+NaCl": "Al juntar las soluciones aparece una nube blanca de cloruro de plata. La plata y el cloro se encuentran y forman un sólido que el agua no puede mantener mezclado.",
+    "CH3COOH+NaHCO3": "El vinagre y el bicarbonato hacen espuma porque producen dióxido de carbono, el mismo gas de las burbujas. El gas se escapa y empuja el líquido hacia arriba.",
+    "CaCO3+HCl": "El ácido toca la tiza o el mármol y salen burbujas de dióxido de carbono. Esas burbujas son una pista visible de que el sólido se está transformando.",
+    "H2O2": "El agua oxigenada se separa en agua y oxígeno; el catalizador hace que pase más rápido. Las burbujas son el gas que se libera, como aire escapando de una bebida.",
+    "CaCO3": "Con mucho calor, la piedra caliza se separa en cal viva y dióxido de carbono. Es como desarmar un bloque usando calor para que sus partes tomen caminos distintos.",
+    "CO2+Mg": "El magnesio encendido puede quitarle el oxígeno al dióxido de carbono y deja carbono negro. Por eso puede seguir ardiendo incluso dentro de ese gas.",
+    "H2O+NaCl": "La sal se separa en partículas diminutas al mezclarse con agua, pero sigue siendo sal. Es como repartir un montón de piezas por todo el vaso; si el agua se evapora, vuelven a juntarse.",
+}
+
 
 def species_to_reagent(formula: str) -> str:
     rev = {v: k for k, v in SPECIES.items()}
@@ -419,6 +453,7 @@ def main() -> None:
             r["izq"] = [[k, f.rstrip("↓↑")] for k, f in left]
             r["der"] = [[k, f.rstrip("↓↑")] for k, f in right]
             r["texto"] = r["texto"] or chem.pretty_equation(r["ecuacion"])
+        r["simple"] = r["simple"] or EXPLICACIONES_SIMPLES.get("+".join(sorted(r["reactivos"] or [])), "")
         for rid in r["reactivos"]:
             if rid not in symbols and rid not in COMPUESTOS:
                 errors.append(f"reactivo desconocido {rid!r} en {r['producto']}")
