@@ -7,7 +7,8 @@
 - [x] **Splash única y con identidad completa**: la comprobación de instancia única ocurre antes de crear la splash; la fábrica `Splash.show_unique()` reutiliza la visible si el flujo de arranque la pide otra vez. El pie muestra Tiniebla Studio y la versión actual, con divisor adaptado a pergamino y a los temas oscuro/claro.
 - [x] **Lectura de rótulos secundarios**: tonos `text_faint` ajustados por tema para ganar contraste sin competir con títulos ni valores principales (oscuro `#8993a5`, claro `#6b7280`, pergamino `#705d45`).
 - [x] **Cinta más compacta y ordenada**: márgenes internos de grupos 12→9 px, separación entre controles 8→6 px y alto del encabezado 4→3 px; pestaña activa marcada con línea de acento. Ayudas de Comparar, Laboratorio y Radiactividad limitadas a 220–245 px y envueltas en dos líneas cuando hay espacio, para que el texto no ensanche la cinta.
-- [x] **Temperatura en menos ancho**: nombres cortos en los seis presets, detalle completo en tooltip, fila de presets alineada bajo el slider y 1 px menos entre botones.
+- [x] **Temperatura en una sola fila**: seis presets compactos en un selector en línea; slider 320→220 px mínimo, spinbox 110→100 px y resumen flexible desde 150 px. El selector se limpia al editar manualmente para que la referencia visible siga siendo correcta.
+- [x] **Botones principales más bajos**: alto mínimo 52→44 px, relleno vertical 6→3 px e ícono de 28 px conservado.
 - [x] **Tarjeta de propiedades más densa sin achicar los datos**: 4 px menos de aire por encabezado de grupo; el espaciado de las filas queda intacto. Las ayudas resumidas de la cinta conservan el paso a paso en sus tooltips.
 - [x] **Pestañas secundarias alineadas con el tema**: Laboratorio y los widgets genéricos usan fondo, borde y radios comunes; Radiactividad conserva su pestaña mayor pero comparte el acento de selección de 2 px.
 

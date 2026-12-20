@@ -443,7 +443,7 @@ QTabBar#RibbonTabs::tab:selected {{ color: {t.accent}; background: {t.surface_al
     border-bottom: 2px solid {t.accent}; }}
 QWidget#RibbonGroup {{ background: transparent; border-right: 1px solid {t.border}; }}
 QLabel#RibbonCaption {{ color: {t.text_faint}; font-size: 9pt; letter-spacing: 0.5px; }}
-QToolButton#RibbonBig, QToolButton#RibbonBigAccent {{ padding: 6px 10px; min-height: 52px; font-size: 9.5pt; }}
+QToolButton#RibbonBig, QToolButton#RibbonBigAccent {{ padding: 3px 8px; min-height: 44px; font-size: 9.5pt; }}
 QToolButton#RibbonBigAccent {{ background: {t.accent}; color: {t.accent_text}; border-color: {t.accent}; font-weight: 700; }}
 QToolButton#RibbonBigAccent:hover {{ border-color: {t.text}; }}
 QPushButton#TempPreset {{ padding: 3px 9px; font-size: 9pt; color: {t.text_muted}; }}
