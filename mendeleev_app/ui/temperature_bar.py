@@ -15,12 +15,12 @@ STEPS = 1000
 
 # (texto, kelvin, ayuda)
 PRESETS = (
-    ("Cero absoluto", 0.0, "0 K: casi todo es sólido, incluso el helio a presión"),
-    ("N₂ líquido", 77.0, "77 K: el nitrógeno líquido que se usa para congelar cosas"),
+    ("0 K", 0.0, "0 K: casi todo es sólido, incluso el helio a presión"),
+    ("N₂ · 77 K", 77.0, "77 K: el nitrógeno líquido que se usa para congelar cosas"),
     ("Ambiente", 298.15, "25 °C: solo el bromo y el mercurio son líquidos"),
-    ("Agua hierve", 373.15, "100 °C"),
-    ("Funde el hierro", 1811.0, "1.538 °C"),
-    ("Superficie solar", 5772.0, "≈ 5.500 °C: casi nada resiste sólido"),
+    ("Agua · 100 °C", 373.15, "100 °C: punto de ebullición del agua a presión ambiente"),
+    ("Hierro · 1.538 °C", 1811.0, "1.538 °C: punto de fusión del hierro"),
+    ("Sol · 5.772 K", 5772.0, "≈ 5.500 °C: casi nada resiste sólido"),
 )
 
 
@@ -49,11 +49,13 @@ class TemperatureBar(QWidget):
         lay.setSpacing(10)
         outer.addLayout(lay)
         pre = QHBoxLayout()
-        pre.setSpacing(6)
+        pre.setSpacing(5)
         outer.addLayout(pre)
         lbl = QLabel("Temperatura")
         lbl.setObjectName("Muted")
         lay.addWidget(lbl)
+        # Las referencias rápidas se alinean debajo del slider, no debajo del rótulo.
+        pre.addSpacing(lbl.sizeHint().width() + lay.spacing())
 
         self.slider = QSlider(Qt.Horizontal)
         self.slider.setRange(0, STEPS)

@@ -436,10 +436,11 @@ QWidget#RibbonBody {{ background: {t.surface_alt}; border-top: 1px solid {t.bord
 QToolButton#RibbonPin {{ background: transparent; border: none; color: {t.text_muted}; font-size: 12pt; padding: 0 6px; }}
 QToolButton#RibbonPin:hover {{ color: {t.accent}; }}
 QWidget#RibbonBody > QWidget {{ background: transparent; }}
-QTabBar#RibbonTabs::tab {{ padding: 6px 16px; margin-right: 2px; color: {t.text_muted}; font-weight: 600;
+QTabBar#RibbonTabs::tab {{ padding: 5px 14px; margin-right: 3px; color: {t.text_muted}; font-weight: 600;
     border: 1px solid transparent; border-bottom: none; border-top-left-radius: 7px; border-top-right-radius: 7px; }}
 QTabBar#RibbonTabs::tab:hover {{ color: {t.text}; }}
-QTabBar#RibbonTabs::tab:selected {{ color: {t.text}; background: {t.surface_alt}; border-color: {t.border}; }}
+QTabBar#RibbonTabs::tab:selected {{ color: {t.accent}; background: {t.surface_alt}; border-color: {t.border};
+    border-bottom: 2px solid {t.accent}; }}
 QWidget#RibbonGroup {{ background: transparent; border-right: 1px solid {t.border}; }}
 QLabel#RibbonCaption {{ color: {t.text_faint}; font-size: 9pt; letter-spacing: 0.5px; }}
 QToolButton#RibbonBig, QToolButton#RibbonBigAccent {{ padding: 6px 10px; min-height: 52px; font-size: 9.5pt; }}
@@ -459,7 +460,7 @@ QWidget#CardBody, QWidget#CompareBody {{ background: transparent; }}
 QLabel#Muted {{ color: {t.text_muted}; }}
 QLabel#Faint {{ color: {t.text_faint}; }}
 QLabel#GroupTitle {{ color: {t.accent}; font-weight: 700; font-size: 9.5pt;
-    letter-spacing: 1px; padding-top: 10px; }}
+    letter-spacing: 1px; padding-top: 6px; }}
 QLabel#PropLabel {{ color: {t.text_muted}; }}
 QLabel#PropValue {{ color: {t.text}; font-weight: 600; }}
 QLabel#CompareBest {{ color: {t.accent}; font-weight: 700; }}

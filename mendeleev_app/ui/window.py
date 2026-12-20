@@ -319,8 +319,11 @@ class MainWindow(QWidget):
         self.copy_img_btn.clicked.connect(lambda: self.card.copy_image())
         self.clear_cmp_btn = big_button("⇄", "Salir de comparar", "Volver a la tarjeta (Esc)")
         self.clear_cmp_btn.clicked.connect(self.clear_compare)
-        hint = QLabel("Ctrl+clic en 2 a 4 elementos\npara compararlos lado a lado")
+        hint = QLabel("Ctrl+clic en 2–4 elementos\npara comparar sus propiedades")
         hint.setObjectName("Muted")
+        hint.setWordWrap(True)
+        hint.setMaximumWidth(th.px(220))
+        hint.setToolTip("Mantené Ctrl y hacé clic en 2, 3 o 4 casillas. La comparación destaca el valor mayor cuando corresponde.")
         self.search_btn = big_button("⌕", "Buscar", "Buscar por nombre, símbolo, categoría, descubridor, año… (Ctrl+K)")
         self.search_btn.clicked.connect(lambda: self.palette.open())
         rb.add_tab("Elemento",
@@ -330,21 +333,26 @@ class MainWindow(QWidget):
                    RibbonGroup("Ir a", self.search_btn))
 
         # --- Laboratorio
-        self.lab_btn = big_button("⚗", "Abrir laboratorio", "Mezclar elementos y ver qué reacción pasa (Ctrl+L)",
+        self.lab_btn = big_button("⚗", "Abrir laboratorio",
+                                  "Mezclá hasta 4 reactivos; ajustá cantidades, temperatura, presión, catalizador y chispa (Ctrl+L)",
                                   accent=True)
         self.lab_btn.clicked.connect(self.open_lab)
-        lab_hint = QLabel("Elegí reactivos, calentá, agregá un catalizador\no una chispa y mirá la reacción. "
-                          "Con el\nlaboratorio abierto, arrastrá casillas de la tabla.")
+        lab_hint = QLabel("Arrastrá elementos al recipiente. Ajustá cantidad, temperatura y condiciones antes de mezclar.")
         lab_hint.setObjectName("Muted")
+        lab_hint.setWordWrap(True)
+        lab_hint.setMaximumWidth(th.px(245))
+        lab_hint.setToolTip("También podés arrastrar elementos desde la tabla o buscarlos en el estante del laboratorio.")
         rb.add_tab("Laboratorio", RibbonGroup("Mesa de mezcla", self.lab_btn), RibbonGroup("Cómo se usa", lab_hint))
 
         # --- Radiactividad
         self.radio_btn = big_button("☢", "Abrir radiactividad",
                                     "Decaimiento, cadenas, blindaje, datación y Rutherford (Ctrl+R)", accent=True)
         self.radio_btn.clicked.connect(self.open_radio)
-        radio_hint = QLabel("Hacé decaer un isótopo y mirá pasar el tiempo,\nsus cadenas hasta el plomo, "
-                            "qué frena a α, β y γ\ny cómo se fecha con carbono-14 o uranio–plomo.")
+        radio_hint = QLabel("Explorá el decaimiento, las cadenas, los blindajes, la datación y el experimento de Rutherford.")
         radio_hint.setObjectName("Muted")
+        radio_hint.setWordWrap(True)
+        radio_hint.setMaximumWidth(th.px(245))
+        radio_hint.setToolTip("Incluye animación de decaimiento, cadenas de nucleidos, blindajes y dosis, datación C-14/U–Pb y el experimento de Rutherford.")
         rb.add_tab("Radiactividad", RibbonGroup("Isótopos", self.radio_btn), RibbonGroup("Qué hay", radio_hint))
 
         # --- Exportar
