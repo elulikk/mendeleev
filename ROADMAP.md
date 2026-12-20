@@ -124,8 +124,12 @@ existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D
     Hecho (2026-12-19): desplegable «Isótopo» (`core/atom.py`: `isotope(e, a)`, `isotope_options`, `isotope_tag`, con
     datos de `core/decay.py`): naturales + radiactivos de vida media ≥ 1 h, hasta 12. Se recuerda por elemento
     solo en la sesión. Frase simple sobre isótopos y, en «Ver la física», vida media y modo de decaimiento.
-- [ ] **Escena con 3 o 4 átomos**: elegirlos desde la tabla (arrastrar casillas, como en el Laboratorio) o
+- [x] **Escena con 3 o 4 átomos**: elegirlos desde la tabla (arrastrar casillas, como en el Laboratorio) o
   con un buscador; cada uno con su etiqueta. Botón para sacarlos o cambiar el isótopo.
+  Hecho (2026-12-20): pestaña «Escena» del visor 3D (`ui/viewer3d/scene_view.py`), QPainter como «Átomo».
+  Átomos en fila (no en ronda: se encimaban), cada uno gira sobre su centro y mide según su radio atómico.
+  Falta, para los ítems que siguen: que la escena sea un espacio compartido donde los átomos se acerquen
+  (reaccionar) y que la temperatura de la ventana los haga vibrar.
 - [ ] **Vibrar con la temperatura**: el deslizador de temperatura hace que los átomos se agiten más o menos
   (y se explica en simple: «el calor es que las cosas se muevan»).
 - [ ] **Reaccionar**: si los átomos elegidos forman algo del catálogo del Laboratorio, se acercan, comparten

@@ -121,6 +121,17 @@ def run(win, out_dir: str) -> None:
         print(f"[captura] {out / 'atomo_isotopo.png'}")
         dlg.current_view().set_isotope(12)
         dlg.current_view().set_clouds(clouds_prev)
+        from ..core import repository as repo
+        dlg.show_element(1)                        # escena: hidrógeno, oxígeno, sodio y uranio
+        dlg.show_view("scene")
+        sc = dlg.current_view()
+        for z in (8, 11, 92):
+            sc.add_atom(repo.by_z(z))
+        sc.canvas.freeze(1.7)
+        settle()
+        dlg.grab().save(str(out / "atomo_escena.png"))
+        print(f"[captura] {out / 'atomo_escena.png'}")
+        sc.clear()
         dlg.show_view("sample")
         dlg.close()
         if last is not None:

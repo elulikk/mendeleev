@@ -252,3 +252,36 @@ def cloud(e: dict, radii: list[float]) -> tuple[tuple[float, float, float, int, 
     tenues: llenas son una bola pareja y taparían las formas de afuera). Determinista (semilla = Z) y memoizado: se arma una vez."""
     return _cloud(e.get("electron_config_full") or "", int(e["z"]), tuple(round(r, 6) for r in radii),
                   int(e["z"]))
+
+
+# ---------------------------------------------------------------- escena con varios átomos
+SCENE_MAX = 4                # átomos que entran a la vez en la escena
+
+
+def scene_size(e: dict) -> float:
+    """Tamaño relativo del átomo en la escena (la última órbita mide esto): sigue el radio atómico,
+    con raíz para que el hidrógeno no quede como un punto al lado del cesio."""
+    r = e.get("atomic_radius")
+    if not r:
+        r = 60.0 + 25.0 * len(shells(e))     # sin dato (los superpesados): por la cantidad de capas
+    return max(0.5, min(1.4, (float(r) / 140.0) ** 0.5))
+
+
+def scene_layout(sizes: list[float], gap: float = 0.45) -> list[float]:
+    """Centro (x) de cada átomo, en fila de izquierda a derecha y centrada en 0: cada uno ocupa su
+    diámetro (2·tamaño) más un espacio entre vecinos, así no se tocan aunque giren."""
+    if not sizes:
+        return []
+    total = sum(2 * s for s in sizes) + gap * (len(sizes) - 1)
+    out, x = [], -total / 2
+    for s in sizes:
+        out.append(x + s)
+        x += 2 * s + gap
+    return out
+
+
+def scene_extent(sizes: list[float], gap: float = 0.45) -> tuple[float, float]:
+    """(medio ancho, medio alto) de la fila de átomos, para encuadrarla."""
+    if not sizes:
+        return (1.0, 1.0)
+    return ((sum(2 * s for s in sizes) + gap * (len(sizes) - 1)) / 2, max(sizes))

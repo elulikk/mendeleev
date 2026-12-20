@@ -86,3 +86,18 @@ def test_opciones_de_isotopos():
         assert all(n.z == z for n in opts)
     assert A.isotope_tag(next(n for n in A.isotope_options(6) if n.a == 12)).startswith("estable · 98,94")
     assert "vida media" in A.isotope_tag(next(n for n in A.isotope_options(6) if n.a == 14))
+
+
+def test_escena_tamano_y_lugares():
+    assert A.scene_size(BY_Z[55]) > A.scene_size(BY_Z[1])          # el cesio, más grande que el hidrógeno
+    assert all(0.5 <= A.scene_size(e) <= 1.4 for e in ELEMENTS)
+    for n in range(1, A.SCENE_MAX + 1):
+        sizes = [A.scene_size(BY_Z[z]) for z in (1, 55, 92, 8)[:n]]
+        xs = A.scene_layout(sizes)
+        assert len(xs) == n and xs == sorted(xs)
+        assert abs(xs[0] - sizes[0] + xs[-1] + sizes[-1]) < 1e-9      # centrada
+        for i in range(n - 1):
+            assert xs[i + 1] - xs[i] >= sizes[i] + sizes[i + 1]          # no se pisan
+        hw, hh = A.scene_extent(sizes)
+        assert hw >= xs[-1] + sizes[-1] - 1e-9 and hh == max(sizes)
+    assert A.scene_layout([]) == []
