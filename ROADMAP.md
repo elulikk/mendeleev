@@ -2,6 +2,11 @@
 
 ## Pendiente
 
+### Presentación de la interfaz
+
+- [x] **Splash única y con identidad completa**: la comprobación de instancia única ocurre antes de crear la splash; la fábrica `Splash.show_unique()` reutiliza la visible si el flujo de arranque la pide otra vez. El pie muestra Tiniebla Studio y la versión actual, con divisor adaptado a pergamino y a los temas oscuro/claro.
+- [x] **Lectura de rótulos secundarios**: tonos `text_faint` ajustados por tema para ganar contraste sin competir con títulos ni valores principales (oscuro `#8993a5`, claro `#6b7280`, pergamino `#705d45`).
+
 ### UI pergamino (ideas y pendientes)
 > Ideas sueltas y detalles vistos al usarla: ver `MEJORAS.md`.
 

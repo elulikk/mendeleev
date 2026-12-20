@@ -41,7 +41,7 @@ class Theme:
 DARK = Theme(
     name="oscuro", dark=True,
     window="#0d0f14", surface="#161a22", surface_alt="#1e2330", titlebar="#090b0f",
-    border="#2a3040", text="#eef1f7", text_muted="#9aa3b5", text_faint="#5f687a",
+    border="#2a3040", text="#eef1f7", text_muted="#9aa3b5", text_faint="#8993a5",
     accent="#8b7cf6", accent_text="#ffffff",
     cell_mix=0.62, cell_base="#141821", cell_text="#f4f6fb",
     missing="#232834", danger="#e5484d",
@@ -50,7 +50,7 @@ DARK = Theme(
 LIGHT = Theme(
     name="claro", dark=False,
     window="#e9ecf2", surface="#ffffff", surface_alt="#f2f4f8", titlebar="#d9dde6",
-    border="#cfd5e0", text="#141821", text_muted="#5a6375", text_faint="#9aa2b2",
+    border="#cfd5e0", text="#141821", text_muted="#5a6375", text_faint="#6b7280",
     accent="#6d5ce8", accent_text="#ffffff",
     cell_mix=0.42, cell_base="#ffffff", cell_text="#141821",
     missing="#dde1e8", danger="#d13438",
@@ -61,7 +61,7 @@ LIGHT = Theme(
 PARCHMENT = Theme(
     name="pergamino", dark=False,
     window="#e3d5b8", surface="#ece0c6", surface_alt="#ddcca9", titlebar="#cdb68c",
-    border="#b29a72", text="#2e2117", text_muted="#6b5540", text_faint="#98805f",
+    border="#b29a72", text="#2e2117", text_muted="#6b5540", text_faint="#705d45",
     accent="#8c2f23", accent_text="#f6ecd8",
     cell_mix=0.5, cell_base="#efe3c8", cell_text="#2b1f15",
     missing="#d6c7a5", danger="#a8322a",

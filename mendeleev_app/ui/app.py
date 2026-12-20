@@ -7,8 +7,8 @@ import time
 
 _T0 = time.perf_counter()
 
-from PySide6.QtCore import QElapsedTimer, QPropertyAnimation, QRectF, Qt, QTimer  # noqa: E402
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPainter, QPainterPath  # noqa: E402
+from PySide6.QtCore import QElapsedTimer, QPropertyAnimation, QPointF, QRectF, Qt, QTimer  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPainter, QPainterPath, QPen  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
 from .. import identity  # noqa: E402
@@ -22,6 +22,19 @@ FONT_CANDIDATES = ("Segoe UI Variable Text", "Inter", "Segoe UI")
 
 class Splash(QWidget):
     """Splash sin marco y translúcida, con el logo animado."""
+
+    _active: Splash | None = None
+
+    @classmethod
+    def show_unique(cls) -> "Splash":
+        """Muestra una sola splash visible, incluso si el arranque la solicita dos veces."""
+        if cls._active is not None and cls._active.isVisible():
+            cls._active.raise_()
+            return cls._active
+        splash = cls()
+        cls._active = splash
+        splash.show()
+        return splash
 
     def __init__(self) -> None:
         super().__init__(None, Qt.SplashScreen | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
@@ -86,6 +99,14 @@ class Splash(QWidget):
         p.setFont(f)
         p.setPen(QColor("#e8dcc4") if self._art is not None else QColor("#9aa3b5"))
         self._text(p, QRectF(r.left(), logo.bottom() + 52, r.width(), 26), "Tabla periódica")
+        footer_y = r.bottom() - 34
+        p.setPen(QPen(QColor(232, 220, 196, 130) if self._art is not None else QColor(95, 104, 122, 150), 1))
+        p.drawLine(QPointF(r.left() + 34, footer_y - 8), QPointF(r.right() - 34, footer_y - 8))
+        f.setPixelSize(12)
+        f.setWeight(QFont.DemiBold)
+        p.setFont(f)
+        p.setPen(QColor("#f0e3ca") if self._art is not None else QColor("#aeb6c5"))
+        self._text(p, QRectF(r.left(), footer_y, r.width(), 20), f"TINIEBLA STUDIO  ·  v{identity.__version__}")
         p.end()
 
     def _text(self, p: QPainter, rect: QRectF, text: str) -> None:
@@ -101,6 +122,8 @@ class Splash(QWidget):
     def finish(self) -> None:
         self._timer.stop()
         self.close()
+        if Splash._active is self:
+            Splash._active = None
 
 
 def _ms_since_process_start() -> float | None:
@@ -174,8 +197,9 @@ def run(argv: list[str]) -> int:
     _pick_font(app)
 
     marks = {"qapp": time.perf_counter()}
-    splash = Splash()
-    splash.show()
+    # La instancia única se comprueba antes de llegar acá; la fábrica también
+    # hace idempotente la presentación para que el proceso nunca apile splash.
+    splash = Splash.show_unique()
     app.processEvents()
     marks["splash"] = time.perf_counter()
 
