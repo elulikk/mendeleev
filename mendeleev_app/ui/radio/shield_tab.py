@@ -351,14 +351,6 @@ class ShieldTab(QWidget):
         self.dose_note.setWordWrap(True)
         sl.addWidget(self.dose_note)
         sl.addStretch(1)
-        expl = QLabel("α (núcleos de helio) se frenan con una hoja de papel o unos centímetros de aire. "
-                      "β (electrones) atraviesan el papel pero no unos milímetros de aluminio. "
-                      "γ (luz de muy alta energía) nunca se frena del todo: cada «capa hemirreductora» "
-                      "la reduce a la mitad (≈ 1 cm de plomo, ≈ 6 cm de hormigón). "
-                      "Lejos de la fuente llega menos por la ley de la inversa del cuadrado.")
-        expl.setObjectName("Faint")
-        expl.setWordWrap(True)
-        sl.addWidget(expl)
         # el panel crece con la letra grande: si no entra a lo alto, se desplaza
         scroll = QScrollArea()
         scroll.setWidget(side)

@@ -182,7 +182,7 @@ class DecayPlot(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setMinimumHeight(220)
+        self.setMinimumHeight(135)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setMouseTracking(True)
         self.setCursor(Qt.CrossCursor)
@@ -489,11 +489,6 @@ class DecayTab(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(12, 12, 12, 12)
         root.setSpacing(10)
-
-        intro = QLabel("Cada punto representa un átomo. Con el tiempo, algunos cambian solos y se convierten en otro elemento; la animación muestra ese cambio y el gráfico cuenta cuántos quedan.")
-        intro.setObjectName("Faint")
-        intro.setWordWrap(True)
-        root.addWidget(intro)
 
         top = QHBoxLayout()
         top.setSpacing(12)

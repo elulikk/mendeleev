@@ -133,10 +133,10 @@ class DatingTab(QWidget):
 
         # ---- carbono-14
         box, lay = _panel("CARBONO-14 (RADIOCARBONO)")
-        txt = QLabel("Mientras un ser vive, incorpora carbono del aire con la misma proporción de C-14 que la "
-                     "atmósfera. Cuando muere deja de reponerlo y el C-14 decae (β⁻ → N-14) con una vida media de "
-                     "5.730 años. Midiendo cuánto C-14 queda respecto de un ser vivo, se sabe cuándo murió. "
-                     "Sirve hasta unos 50.000 años.")
+        txt = QLabel("Un árbol, un animal o una persona renueva su carbono-14 mientras vive, al comer y "
+                     "respirar. Cuando muere deja de reponerlo, y el que tenía se va yendo de a poquito. "
+                     "Cuanto menos queda, más vieja es la muestra. Sirve hasta unos 50.000 años: después ya "
+                     "casi no queda nada para medir.")
         txt.setWordWrap(True)
         txt.setObjectName("Muted")
         lay.addWidget(txt)
@@ -175,10 +175,9 @@ class DatingTab(QWidget):
 
         # ---- uranio-plomo
         box, lay = _panel("URANIO–PLOMO")
-        txt = QLabel("Al cristalizar, un zircón atrapa uranio pero rechaza el plomo. Con el tiempo el U-238 decae, "
-                     "por una cadena de 14 pasos, hasta Pb-206 estable (vida media: 4.468 millones de años). "
-                     "Midiendo cuánto plomo hay por cada átomo de uranio: edad = ln(1 + Pb/U) / λ. "
-                     "Con él se fechó la Tierra en unos 4.540 millones de años.")
+        txt = QLabel("Un zircón (un cristalito que hay en las rocas) nace con uranio y sin nada de plomo. "
+                     "El uranio se va convirtiendo en plomo muy, muy despacio: cuanto más plomo hay, más "
+                     "vieja es la roca. Así se supo que la Tierra tiene unos 4.540 millones de años.")
         txt.setWordWrap(True)
         txt.setObjectName("Muted")
         lay.addWidget(txt)

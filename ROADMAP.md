@@ -75,7 +75,7 @@ química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste
   Hecho en el Laboratorio (2026-12-15): `core/explain.py` arma la frase, la analogía por tipo de reacción
   (plantillas, sirven también para las estimadas), qué se ve y el calor; «▸ Ver la química» guarda el estado en
   `lab/ver_quimica`. Las fichas de Radiactividad tienen su propio ítem más abajo.
-- [ ] **Laboratorio**: texto simple + analogía para las 62 reacciones del catálogo, guardado en
+- [x] **Laboratorio**: texto simple + analogía para las 62 reacciones del catálogo, guardado en
   `data/reactions.json` (campos nuevos en `tools/build_reactions.py`, que valide que ninguna quede sin
   texto). Para las estimadas, una plantilla según el tipo (síntesis: «se juntan y forman algo nuevo, como
   piezas de Lego que encajan»; combustión: «se queman con el oxígeno del aire y largan calor»;
@@ -85,13 +85,20 @@ química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste
   simple en solución). Avance (2026-12-20): las **62 entradas del catálogo** ya tienen explicación
   propia, incluidas combustiones, oxidaciones, precipitados, neutralizaciones, descomposiciones,
   redox y disolución. `build_reactions.py` valida que ninguna supere 360 caracteres ni quede sin puntuación.
-- [ ] **Radiactividad**, cada pestaña con su versión simple: decaimiento (vida media = «cada tanto tiempo
+  Revisado (2026-12-21): son 59 con texto propio; las 3 «Sin reacción» (cobre u oro con ácido, oro con oxígeno)
+  usan la frase general de «no se llevan» más su nota.
+- [x] **Radiactividad**, cada pestaña con su versión simple: decaimiento (vida media = «cada tanto tiempo
   se va la mitad, como un pochoclo que explota de a uno sin saber cuál sigue»), cadenas («una escalera que
   el átomo baja hasta quedar tranquilo»), radiación (α = «pelota de bowling: pega fuerte pero la frena un
   papel»; β = «bolita»; γ = «luz que atraviesa casi todo»), datación, sievert y Rutherford («tirar pelotas
   de ping-pong contra una pared de papel y que alguna rebote»). Avance (2026-12-20): sumadas frases de
   entrada para Decaimiento y Rutherford, y analogía de escalera para Cadenas. Radiación y Datación ya
   tienen explicación en palabras comunes; siguen pendientes el glosario y el modo Simple/Completo.
+  Hecho (2026-12-21): tarjeta arriba de las cinco pestañas (`ui/radio/simple_card.py`, textos en
+  `core/explain_radio.py`) con la analogía y «▸ Ver la física» cerrado de entrada, recordado y compartido entre
+  pestañas (`radio/ver_fisica`). Decaimiento y Cadenas hablan del isótopo elegido.
+  - [ ] La nota de «Conteos por ángulo» de Rutherford todavía habla en fm y MeV: pasarla a palabras simples y
+    llevar los números al desplegable.
 - [ ] **Glosario con un clic**: las palabras difíciles (isótopo, mol, ion, catalizador, núcleo, entalpía)
   subrayadas; al pasar el mouse, una explicación de una línea.
 - [ ] **Modo de explicación** en la cinta o el menú: «Simple» (de entrada) / «Completo» (abre todos los

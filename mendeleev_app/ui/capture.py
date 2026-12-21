@@ -134,6 +134,36 @@ def run(win, out_dir: str) -> None:
         sc.clear()
         dlg.show_view("sample")
         dlg.close()
+        QTimer.singleShot(150, step5)
+
+    def step5():
+        """Las cinco pestañas de Radiactividad, con el desplegable cerrado (y una con la física abierta)."""
+        from ..core import decay as dk
+        from .radio import open_radio
+        from .radio.simple_card import PHYS_KEY
+        keys = ("radio/isotope", "radio/tab", "radio/geometry", PHYS_KEY)
+        prev = {k: st.store().value(k) for k in keys}
+        st.put(PHYS_KEY, False)
+        rad = open_radio(win)
+        rad.resize(1360, 1000)
+        rad.set_nuclide(dk.nuclide("92-238"))
+        rad._refresh_cards()
+
+        def radio_shot(name: str) -> None:
+            settle()
+            rad.grab().save(str(out / name))
+            print(f"[captura] {out / name}")
+
+        for i, name in enumerate(("decaimiento", "cadenas", "radiacion", "datacion", "rutherford")):
+            rad.tabs.setCurrentIndex(i)
+            radio_shot(f"radio_{name}.png")
+        rad.tabs.setCurrentIndex(0)
+        st.put(PHYS_KEY, True)
+        rad._refresh_cards()
+        radio_shot("radio_fisica.png")
+        rad.close()
+        for k, v in prev.items():
+            st.store().remove(k) if v is None else st.store().setValue(k, v)
         if last is not None:
             st.put("element/last", last)
         QTimer.singleShot(150, app.quit)

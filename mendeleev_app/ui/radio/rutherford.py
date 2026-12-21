@@ -21,7 +21,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QButtonGroup, QComboBox, QCompleter, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
-    QPushButton, QSizePolicy, QSlider, QToolButton, QVBoxLayout, QWidget,
+    QPushButton, QScrollArea, QSizePolicy, QSlider, QToolButton, QVBoxLayout, QWidget,
 )
 
 from ...core import repository as repo
@@ -592,10 +592,6 @@ class RutherfordPanel(QWidget):
         ll = QVBoxLayout(left)
         ll.setContentsMargins(10, 10, 10, 10)
         ll.setSpacing(8)
-        intro = QLabel("Probá dos modelos del átomo: casi todas las partículas pasan, pero unas pocas rebotan. Ese rebote revela un núcleo diminuto y concentrado.")
-        intro.setObjectName("Muted")
-        intro.setWordWrap(True)
-        ll.addWidget(intro)
         self.view = ChamberView()
         ll.addWidget(self.view, 1)
 
@@ -747,8 +743,16 @@ class RutherfordPanel(QWidget):
         story.setTextFormat(Qt.RichText)
         sl.addWidget(story)
         sl.addStretch(1)
-        side.setFixedWidth(th.px(360))
-        root.addWidget(side)
+        # la historia es larga: si no entra a lo alto se desplaza sola y los botones quedan siempre a la vista
+        scroll = QScrollArea()
+        scroll.setObjectName("RuScroll")
+        scroll.setWidget(side)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.viewport().setAutoFillBackground(False)
+        scroll.setFixedWidth(th.px(372))
+        root.addWidget(scroll)
 
         QShortcut(QKeySequence(Qt.Key_Space), self, activated=self.toggle)
         QShortcut(QKeySequence(Qt.Key_Z), self, activated=self.zoom.toggle)
@@ -780,12 +784,13 @@ class RutherfordPanel(QWidget):
     def _restyle(self, *_a) -> None:
         t = th.current()
         self.setStyleSheet(th.qss(f"""
-QWidget#RutherfordPanel {{ background: {t.window}; }}
+QWidget#RutherfordPanel {{ background: {t.surface}; }}
 QFrame#RuBench, QFrame#RuSide {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: 12px; }}
 QLabel#RuCaption {{ color: {t.accent}; font-weight: 700; font-size: 9pt; letter-spacing: 1.5px; }}
 QLabel#RuValue {{ color: {t.text}; font-weight: 700; }}
 QLabel#RuNote {{ color: {t.text_muted}; font-size: 9.5pt; }}
 QLabel#RuStory {{ color: {t.text}; }}
+QScrollArea#RuScroll {{ background: transparent; }}
 QFrame#RuLine {{ background: {t.border}; border: none; }}
 QPushButton#RuSeg:checked {{ background: {t.accent}; color: {t.accent_text}; border-color: {t.accent}; }}
 QPushButton#RuPreset {{ padding: 3px 8px; }}

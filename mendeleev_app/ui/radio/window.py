@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...core import decay as dk
+from ...core import explain_radio
 from ...core import repository as repo
 from .. import settings as st
 from .. import theme as th
@@ -16,6 +17,7 @@ from .common import panel_qss
 from .dating_tab import DatingTab
 from .decay_tab import DecayTab
 from .shield_tab import ShieldTab
+from .simple_card import SimpleCard, with_card
 
 MIME = "application/x-mendeleev-z"
 TAB_DECAY, TAB_CHAIN, TAB_RADIATION, TAB_DATING, TAB_RUTHERFORD = range(5)
@@ -110,11 +112,15 @@ class RadioWindow(QDialog):
         self.chain.picked.connect(self._pick_from_chain)
         self.shield = ShieldTab()
         self.dating = DatingTab()
-        self.tabs.addTab(self.decay, "Decaimiento")
-        self.tabs.addTab(self.chain, "Cadenas")
-        self.tabs.addTab(self.shield, "Radiación")
-        self.tabs.addTab(self.dating, "Datación")
-        self.tabs.addTab(_rutherford_panel(), "Rutherford")
+        self.cards = [SimpleCard() for _ in range(5)]
+        for card, page, name in zip(self.cards, (self.decay, self.chain, self.shield, self.dating,
+                                                 _rutherford_panel()),
+                                    ("Decaimiento", "Cadenas", "Radiación", "Datación", "Rutherford")):
+            card.toggled.connect(self._refresh_cards)
+            self.tabs.addTab(with_card(card, page), name)
+        self.cards[TAB_RADIATION].set_text(explain_radio.shield())
+        self.cards[TAB_DATING].set_text(explain_radio.dating())
+        self.cards[TAB_RUTHERFORD].set_text(explain_radio.rutherford())
         root.addWidget(self.tabs, 1)
 
         QShortcut(QKeySequence("Ctrl+F"), self, activated=lambda: (self.find.setFocus(), self.find.selectAll()))
@@ -125,14 +131,20 @@ class RadioWindow(QDialog):
         if isinstance(geo, QByteArray) and not geo.isEmpty():
             self.restoreGeometry(geo)
         else:
-            self.resize(1360, 860)
+            self.resize(1360, min(1000, self.screen().availableHeight() - 60))
         self.tabs.setCurrentIndex(max(0, min(4, st.get_int("radio/tab", 0))))
         last = dk.nuclide(st.get_str("radio/isotope", "92-238")) or dk.nuclide("92-238")
         self.set_nuclide(last)
 
     def _restyle(self, *_a) -> None:
         self.setStyleSheet(th.qss(panel_qss(th.current())))
+        self._refresh_cards()
         self.update()
+
+    def _refresh_cards(self) -> None:
+        """«Ver la física» se abre o se cierra en las cinco pestañas a la vez."""
+        for c in self.cards:
+            c.refresh()
 
     # ------------------------------------------------------------ isótopo
     def set_nuclide(self, nuc: dk.Nuclide | None) -> None:
@@ -159,6 +171,8 @@ class RadioWindow(QDialog):
         self.decay.set_nuclide(nuc)
         self.chain.set_nuclide(nuc)
         self.shield.set_nuclide(nuc)
+        self.cards[TAB_DECAY].set_text(explain_radio.decay(nuc))
+        self.cards[TAB_CHAIN].set_text(explain_radio.chain(self.chain.chain))
 
     def update_selected(self, z: int) -> None:
         """Sigue la selección de la tabla periódica (como el laboratorio)."""

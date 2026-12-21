@@ -216,7 +216,8 @@ class ChainTab(QWidget):
         self.info.setOpenLinks(False)
         self.info.anchorClicked.connect(lambda url: self.picked.emit(url.toString()))
         sl.addWidget(self.info, 1)
-        hint = QLabel("Un clic en una casilla la elige en Decaimiento. Pensá la cadena como una escalera: cada átomo cambia de identidad hasta llegar a uno estable. Las flechas coral son α (pierde 2 protones y 2 neutrones); las azules, β (un neutrón se vuelve protón).")
+        hint = QLabel("Un clic en una casilla la elige en Decaimiento. "
+                      "Las flechas coral son α; las azules, β.")
         hint.setObjectName("Faint")
         hint.setWordWrap(True)
         sl.addWidget(hint)
