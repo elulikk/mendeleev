@@ -137,8 +137,11 @@ existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D
   Átomos en fila (no en ronda: se encimaban), cada uno gira sobre su centro y mide según su radio atómico.
   Falta, para los ítems que siguen: que la escena sea un espacio compartido donde los átomos se acerquen
   (reaccionar) y que la temperatura de la ventana los haga vibrar.
-- [ ] **Vibrar con la temperatura**: el deslizador de temperatura hace que los átomos se agiten más o menos
+- [x] **Vibrar con la temperatura**: el deslizador de temperatura hace que los átomos se agiten más o menos
   (y se explica en simple: «el calor es que las cosas se muevan»).
+  Hecho (2026-12-22): termómetro «Frío — Calor» en la pestaña «Escena», sincronizado con la temperatura de la
+  ventana 3D. `core/atom.py` (`agitation`, `jitter`): amplitud y ritmo según temperatura, estado y peso, sin que
+  los vecinos se toquen. Cada etiqueta dice sólido/líquido/gas.
 - [ ] **Reaccionar**: si los átomos elegidos forman algo del catálogo del Laboratorio, se acercan, comparten
   o pasan electrones (enlace covalente o iónico animado) y quedan pegados como molécula (H₂O, NaCl,
   CO₂…). Usa el motor de `core/lab.py`; lo que no reacciona rebota.

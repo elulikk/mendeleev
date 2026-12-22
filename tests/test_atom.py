@@ -101,3 +101,18 @@ def test_escena_tamano_y_lugares():
         hw, hh = A.scene_extent(sizes)
         assert hw >= xs[-1] + sizes[-1] - 1e-9 and hh == max(sizes)
     assert A.scene_layout([]) == []
+
+
+def test_vibracion_con_la_temperatura():
+    assert A.agitation(0, "solid", 23) == (0.0, 0.0, 0.0)          # cero absoluto: quietos
+    frio, calor = A.agitation(100, "solid", 23), A.agitation(1000, "solid", 23)
+    assert all(c > f for f, c in zip(frio, calor))
+    assert A.agitation(300, "gas", 23)[0] > A.agitation(300, "solid", 23)[0]
+    assert A.agitation(300, "gas", 238)[2] < A.agitation(300, "gas", 1)[2]     # los pesados, más lentos
+    for state in ("solid", "liquid", "gas"):
+        ax, ay, _ = A.agitation(1e9, state, 1)
+        assert ax <= A.AGITATION_X and ay <= A.AGITATION_Y
+        for i in range(200):
+            x, y = A.jitter(i * 0.037, ax, ay, i % 4)
+            assert abs(x) <= ax + 1e-9 and abs(y) <= ay + 1e-9
+    assert 2 * A.AGITATION_X < 0.45                                # dos vecinos nunca se tocan

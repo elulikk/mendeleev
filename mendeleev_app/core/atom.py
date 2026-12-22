@@ -285,3 +285,38 @@ def scene_extent(sizes: list[float], gap: float = 0.45) -> tuple[float, float]:
     if not sizes:
         return (1.0, 1.0)
     return ((sum(2 * s for s in sizes) + gap * (len(sizes) - 1)) / 2, max(sizes))
+
+
+# ---------------------------------------------------------------- vibrar con la temperatura
+AGITATION_T_MAX = 6273.15       # K: el tope del termómetro de la ventana 3D (6.000 °C)
+AGITATION_X = 0.2               # corrimiento máximo a lo ancho: menos que medio espacio entre átomos
+AGITATION_Y = 0.3               # a lo alto hay más lugar
+_AGITATION_STATE = {"solid": 0.35, "liquid": 0.65, "gas": 1.0}
+
+
+def heat_level(t_k: float) -> float:
+    """0 (cero absoluto) a 1 (tope del termómetro). Sube rápido al principio para que a temperatura
+    ambiente ya se note el temblor."""
+    return max(0.0, min(1.0, t_k / AGITATION_T_MAX)) ** 0.4
+
+
+def agitation(t_k: float, state: str, a: int) -> tuple[float, float, float]:
+    """(amplitud x, amplitud y, vueltas por segundo) del temblor de un átomo de número másico `a`.
+
+    Un sólido tiembla rápido y cortito en su lugar; un líquido se hamaca; un gas va más lejos. A igual
+    temperatura los pesados van más lento. Es una ilustración, no una simulación."""
+    u = heat_level(t_k)
+    reach = u * _AGITATION_STATE.get(state, 0.35)
+    base = {"solid": 1.6 + 4.5 * u, "liquid": 0.8 + 2.2 * u, "gas": 0.6 + 1.9 * u}.get(state, 1.6 + 4.5 * u)
+    heavy = max(0.55, min(1.5, (23.0 / max(1, a)) ** 0.25))
+    return (min(AGITATION_X, 0.45 * reach), min(AGITATION_Y, 0.7 * reach), base * heavy if u else 0.0)
+
+
+def jitter(phase: float, amp_x: float, amp_y: float, seed: int) -> tuple[float, float]:
+    """Corrimiento (x, y) en el instante `phase` (en vueltas). Mezcla dos ondas por eje para que no se
+    vea como un péndulo; nunca pasa de las amplitudes. `seed` desfasa a cada átomo."""
+    w = 2 * math.pi * phase
+    s = seed * 2.399
+    x = 0.65 * math.sin(w + s) + 0.35 * math.sin(2.31 * w + 3 * s)
+    y = 0.65 * math.sin(1.27 * w + 2 * s + 1.0) + 0.35 * math.sin(2.83 * w + 5 * s)
+    return (amp_x * x, amp_y * y)

@@ -212,6 +212,8 @@ class Viewer3DDialog(QDialog):
         if w is None:
             w = self._views[key] = spec.factory()
             self.stack.addWidget(w)
+            if hasattr(w, "temperature_picked"):       # vistas con su propio termómetro: un solo valor
+                w.temperature_picked.connect(self.t_spin.setValue)
             if hasattr(w, "set_theme"):
                 w.set_theme(th.current())
         self.stack.setCurrentWidget(w)

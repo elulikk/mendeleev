@@ -5,6 +5,7 @@ en fila (`core.atom.scene_layout`) y del tamaño de su radio atómico. Cada uno 
 centro (la cámara rota todos a la vez), así la fila siempre se lee de izquierda a derecha y nunca se tapan.
 Los átomos se suman arrastrando casillas desde la tabla, con el buscador o con el botón del elemento
 que está abierto; cada uno tiene su ficha con el isótopo y una ✕ para sacarlo.
+El termómetro de abajo (el mismo de la ventana) los hace temblar: `core.atom.agitation`.
 """
 from __future__ import annotations
 
@@ -14,12 +15,13 @@ import time
 from PySide6.QtCore import QLineF, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QCompleter, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
-    QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QCompleter, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSlider,
+    QToolButton, QVBoxLayout, QWidget,
 )
 
 from ...core import atom as A
 from ...core import repository as repo
+from ...core import temperature as temp
 from .. import settings as st
 from .. import theme as th
 from .atom_view import (
@@ -29,18 +31,52 @@ from .atom_view import (
 MIME = "application/x-mendeleev-z"
 YAW0, PITCH0, ZOOM0 = 0.6, 0.38, 1.0
 RING_SEGS = 64
+SLIDER_STEPS = 1000
+ROOM_K = 298.15
+_HOW_PL = {temp.SOLID: "tiembla en su lugar", temp.LIQUID: "se hamaca y resbala", temp.GAS: "va de acá para allá"}
+
+
+def _state(z: int, t_k: float) -> str:
+    state = temp.state_at(z, t_k)
+    if state == temp.UNKNOWN:            # sin datos de fusión o ebullición: el mismo criterio que la muestra
+        from .materials import state_for
+        state = state_for(z, t_k)
+    return state
+
+
+def _slider_to_k(v: int) -> float:
+    """Recorrido cuadrático: la mitad del termómetro queda para las temperaturas de todos los días."""
+    return A.AGITATION_T_MAX * (v / SLIDER_STEPS) ** 2
+
+
+def _k_to_slider(t_k: float) -> int:
+    return round(SLIDER_STEPS * max(0.0, min(1.0, t_k / A.AGITATION_T_MAX)) ** 0.5)
+
+
+def _heat_word(t_k: float) -> str:
+    if t_k < 1:
+        return "quietos del todo"
+    if t_k < 200:
+        return "casi quietos"
+    if t_k < 500:
+        return "tiemblan un poquito"
+    if t_k < 1800:
+        return "se sacuden"
+    return "se agitan como locos"
 
 
 class _Atom:
     """Un átomo de la escena, con lo que hace falta para dibujarlo ya calculado."""
 
-    __slots__ = ("e", "iso", "nuc", "shells", "radii", "size")
+    __slots__ = ("e", "iso", "nuc", "shells", "radii", "size", "state", "phase")
 
     def __init__(self, e: dict, a: int | None = None) -> None:
         self.e = e
         self.set_isotope(a)
         self.shells = A.shells(e)
         self.size = A.scene_size(e)
+        self.state = temp.SOLID
+        self.phase = 0.0
 
     def set_isotope(self, a: int | None) -> None:
         self.iso = A.isotope(self.e, a)
@@ -58,6 +94,7 @@ class SceneCanvas(QWidget):
         self.atoms: list[_Atom] = []
         self._xs: list[float] = []
         self._extent = (1.0, 1.0)
+        self._t_k = ROOM_K
         self._yaw, self._pitch, self._zoom = YAW0, PITCH0, ZOOM0
         self._auto = True
         self._t = 0.0
@@ -78,8 +115,17 @@ class SceneCanvas(QWidget):
         self.atoms = atoms
         sizes = [a.size for a in atoms]
         self._xs = A.scene_layout(sizes)
-        self._extent = A.scene_extent(sizes)
+        hw, hh = A.scene_extent(sizes)
+        self._extent = (hw + A.AGITATION_X, hh + A.AGITATION_Y)      # lugar para temblar sin salirse
+        self.set_temperature(self._t_k)
         self._sync_timer()
+
+    def set_temperature(self, t_k: float) -> None:
+        self._t_k = t_k
+        for at in self.atoms:
+            at.state = _state(at.e["z"], t_k)
+            if self._frozen:
+                at.phase = self._t * A.agitation(t_k, at.state, at.iso.a)[2]
         self.update()
 
     def set_colors(self, top: QColor, bottom: QColor, ring: QColor, text: QColor, muted: QColor,
@@ -104,7 +150,7 @@ class SceneCanvas(QWidget):
         """Congela la animación en el instante `t` (capturas reproducibles)."""
         self._frozen, self._t = True, t
         self._tick.stop()
-        self.update()
+        self.set_temperature(self._t_k)
 
     # ------------------------------------------------------------ animación
     def _sync_timer(self) -> None:
@@ -120,6 +166,8 @@ class SceneCanvas(QWidget):
         dt = min(0.1, now - self._last)
         self._last = now
         self._t += dt
+        for at in self.atoms:
+            at.phase += dt * A.agitation(self._t_k, at.state, at.iso.a)[2]
         if self._auto and self._drag is None:
             self._yaw += dt * 0.14
         self.update()
@@ -156,7 +204,9 @@ class SceneCanvas(QWidget):
 
         back, front, spheres, labels = [], [], [], []
         for idx, (at, x0) in enumerate(zip(self.atoms, self._xs)):
-            cx = W / 2 + x0 * f
+            ax, ay, _ = A.agitation(self._t_k, at.state, at.iso.a)
+            dx, dy = A.jitter(at.phase, ax, ay, idx)
+            cx, cyi = W / 2 + (x0 + dx) * f, cy + dy * f
             fa = f * at.size                    # cada átomo en sus unidades (última órbita = 1)
             e_size = ELECTRON_R * (1.0 if at.iso.z <= 20 else max(0.7, 1.0 - (at.iso.z - 20) / 240)) * 1.2
             for i, (r, count) in enumerate(zip(at.radii, at.shells)):
@@ -165,18 +215,18 @@ class SceneCanvas(QWidget):
                 def world(ang, r=r, tx=tx, ty=ty):
                     return _rot_y(_rot_x((r * math.cos(ang), 0.0, r * math.sin(ang)), tx), ty)
 
-                pts = [self._project(world(2 * math.pi * k / RING_SEGS), cx, cy, fa) for k in range(RING_SEGS + 1)]
+                pts = [self._project(world(2 * math.pi * k / RING_SEGS), cx, cyi, fa) for k in range(RING_SEGS + 1)]
                 for a, b in zip(pts, pts[1:]):
                     (front if a[2] + b[2] > 0 else back).append(QLineF(a[0], a[1], b[0], b[1]))
                 if count:
                     phase = self._t * A.shell_speed(i) * 2 * math.pi + i * 0.7 + idx * 1.9
                     for j in range(count):
-                        sx, sy, sz, k = self._project(world(phase + 2 * math.pi * j / count), cx, cy, fa)
+                        sx, sy, sz, k = self._project(world(phase + 2 * math.pi * j / count), cx, cyi, fa)
                         spheres.append((sz, "e", sx, sy, e_size * fa * k * 2.6))
             for x, y, z, is_p in at.nuc:
-                sx, sy, sz, k = self._project((x, y, z), cx, cy, fa)
+                sx, sy, sz, k = self._project((x, y, z), cx, cyi, fa)
                 spheres.append((sz, "p" if is_p else "n", sx, sy, A.NUCLEON_R * fa * k * 1.06))
-            labels.append((cx, cy - fa * 1.1, at))      # etiqueta arriba de cada átomo, siempre derecha
+            labels.append((W / 2 + x0 * f, cy - fa * 1.1 - A.AGITATION_Y * f * 0.5, at))      # etiqueta arriba de cada átomo, siempre derecha
 
         ring = QColor(self._ring)
         pen = QPen(ring, 1.2)
@@ -201,12 +251,13 @@ class SceneCanvas(QWidget):
         font = QFont(self.font())
         font.setPixelSize(th.px(12.5))
         font.setWeight(QFont.Bold)
-        p.setFont(font)
-        fm = p.fontMetrics()
+        small = QFont(self.font())
+        small.setPixelSize(th.px(11))
         for x, y, at in labels:
             txt = f"{at.e['name']}-{at.iso.a}"
-            w = fm.horizontalAdvance(txt) + 18
-            r = QRectF(x - w / 2, y - 24, w, 22)
+            p.setFont(font)
+            w = p.fontMetrics().horizontalAdvance(txt) + 18
+            r = QRectF(x - w / 2, y - 38, w, 36)
             bg = QColor(self._bg_bot)
             bg.setAlpha(190)
             cat = th.manager().category_color(at.e.get("category"))
@@ -214,7 +265,10 @@ class SceneCanvas(QWidget):
             p.setBrush(bg)
             p.drawRoundedRect(r, 11, 11)
             p.setPen(self._text)
-            p.drawText(r, Qt.AlignCenter, txt)
+            p.drawText(r.adjusted(0, 2, 0, -15), Qt.AlignCenter, txt)
+            p.setFont(small)
+            p.setPen(self._muted)
+            p.drawText(r.adjusted(0, 18, 0, -2), Qt.AlignCenter, temp.STATE_LABEL[at.state].lower())
 
     def _paint_legend(self, p: QPainter, H: int) -> None:
         font = QFont(self.font())
@@ -323,7 +377,9 @@ class _Chip(QFrame):
 
 
 class SceneView(QWidget):
-    """Canvas con varios átomos + buscador, fichas y explicación simple con «Ver la física»."""
+    """Canvas con varios átomos + buscador, fichas, termómetro y explicación simple con «Ver la física»."""
+
+    temperature_picked = Signal(float)          # °C elegidos en el termómetro: la ventana es la que manda
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -331,6 +387,7 @@ class SceneView(QWidget):
         self._e: dict | None = None      # el elemento abierto en la ventana (para el botón «+ X»)
         self._seeded = False
         self.atoms: list[_Atom] = []
+        self._t_k = ROOM_K
         self.canvas = SceneCanvas(self)
 
         # ---- fila de arriba: sumar átomos
@@ -377,12 +434,30 @@ class SceneView(QWidget):
         bottom.addLayout(self.chips_row)
         bottom.addStretch(1)
 
+        # ---- termómetro: el calor es movimiento
+        self.heat = QSlider(Qt.Horizontal)
+        self.heat.setRange(0, SLIDER_STEPS)
+        self.heat.setPageStep(40)
+        self.heat.setValue(_k_to_slider(ROOM_K))
+        self.heat.setToolTip("Más calor, más se mueven los átomos")
+        self.heat.valueChanged.connect(lambda v: self.temperature_picked.emit(temp.to_celsius(_slider_to_k(v))))
+        self.heat_label = QLabel()
+        self.heat_label.setMinimumWidth(250)
+        heat_row = QHBoxLayout()
+        heat_row.setSpacing(8)
+        heat_row.addWidget(QLabel("Frío"))
+        heat_row.addWidget(self.heat, 1)
+        heat_row.addWidget(QLabel("Calor"))
+        heat_row.addSpacing(6)
+        heat_row.addWidget(self.heat_label)
+
         self.bar = QWidget(self)
         rows = QVBoxLayout(self.bar)
         rows.setContentsMargins(0, 0, 0, 0)
         rows.setSpacing(6)
         rows.addLayout(top)
         rows.addLayout(bottom)
+        rows.addLayout(heat_row)
 
         self.hint = QLabel("Arrastrá casillas de la tabla hasta acá · Arrastrá para rotar · Rueda para acercar · Doble clic para reiniciar")
         self.hint.setAlignment(Qt.AlignCenter)
@@ -410,6 +485,13 @@ class SceneView(QWidget):
     # ------------------------------------------------------------ API de vista
     def set_element(self, e: dict, t_k: float) -> None:
         self._e = e
+        self._t_k = t_k
+        self.canvas.set_temperature(t_k)
+        if not self.heat.isSliderDown() and abs(temp.to_celsius(_slider_to_k(self.heat.value()))
+                                                - temp.to_celsius(t_k)) > 0.1:
+            self.heat.blockSignals(True)
+            self.heat.setValue(_k_to_slider(t_k))
+            self.heat.blockSignals(False)
         if not self._seeded:            # la primera vez arranca con el elemento abierto
             self._seeded = True
             self.add_atom(e)
@@ -483,6 +565,9 @@ class SceneView(QWidget):
         self.clear_btn.setEnabled(bool(self.atoms))
         self._render_text()
 
+    def _celsius_text(self) -> str:
+        return repo.format_value("melting_point", round(temp.to_celsius(self._t_k)))
+
     def _add_from_search(self) -> None:
         txt = self.search.currentText().strip().lower()
         if not txt:
@@ -534,6 +619,7 @@ class SceneView(QWidget):
         if t is None:
             return
         ats = self.atoms
+        self.heat_label.setText(f"{self._celsius_text()}: {_heat_word(self._t_k)}")
         if not ats:
             simple = ("Armá tu propia escena: poné hasta cuatro átomos uno al lado del otro y comparalos. "
                       "Arrastrá casillas desde la tabla o buscalos arriba.")
@@ -545,8 +631,7 @@ class SceneView(QWidget):
             big = max(ats, key=lambda a: a.size)
             small = min(ats, key=lambda a: a.size)
             heavy = max(ats, key=lambda a: a.iso.a)
-            names = ", ".join(a.e["name"].lower() for a in ats[:-1]) + " y " + ats[-1].e["name"].lower()
-            simple = (f"Tenés juntos: {names}. Todos están hechos de lo mismo: "
+            simple = (f"Todos están hechos de lo mismo: "
                       f"<b style='color:{PROTON.name()}'>protones</b>, "
                       f"<b style='color:{NEUTRON.darker(115).name()}'>neutrones</b> y "
                       f"<b style='color:{ELECTRON.name()}'>electrones</b>, como si fueran casas armadas con los "
@@ -557,6 +642,16 @@ class SceneView(QWidget):
                            "electrones, no el núcleo. ")
             simple += (f"El más pesado es el de <b>{heavy.e['name'].lower()}</b>, porque tiene más protones y "
                        "neutrones apretados en el centro.")
+        if ats:
+            groups = []
+            for state in (temp.GAS, temp.LIQUID, temp.SOLID):
+                names = list(dict.fromkeys(a.e["name"].lower() for a in ats if a.state == state))
+                if names:
+                    who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " y " + names[-1]
+                    groups.append(f"{who}, {temp.STATE_LABEL[state].lower()} ({_HOW_PL[state]})")
+            simple = (f"<b>El calor es que las cosas se muevan.</b> A {self._celsius_text()}, un montón de cada uno "
+                      f"estaría así: {'; '.join(groups)}. Con frío casi ni se mueven; con calor no paran, como chicos "
+                      f"en el recreo.<br>{simple}")
         open_ = st.get_bool(PHYS_KEY, False)
         arrow = "▾ Ocultar la física" if open_ else "▸ Ver la física"
         parts = [f"<p style='margin:0'>{simple}</p>"]
@@ -578,7 +673,11 @@ class SceneView(QWidget):
                 "<br><b>Escala:</b> el tamaño de cada átomo sigue la raíz de su radio atómico (si no, el hidrógeno "
                 "sería un punto al lado del cesio); los núcleos, en realidad, son unas 10.000 a 100.000 veces más "
                 "chicos que el átomo. Modelo de Bohr: los electrones no giran en círculos, están en orbitales "
-                "(mirá «Ver las nubes» en la pestaña Átomo).</p>")
+                "(mirá «Ver las nubes» en la pestaña Átomo)."
+                "<br><b>Temperatura:</b> mide la energía de movimiento promedio (en un gas, 3/2·k·T por átomo), así "
+                "que a igual temperatura los átomos pesados van más lento. En el cero absoluto (−273,15 °C) queda "
+                "apenas un temblor cuántico. Sólido, líquido o gas es cosa de muchos átomos juntos (a 1 atm), no de "
+                "uno solo; el movimiento del dibujo está muy exagerado y frenado para poder verlo.</p>")
         self.text.setText("".join(parts))
 
     def _on_link(self, url: str) -> None:

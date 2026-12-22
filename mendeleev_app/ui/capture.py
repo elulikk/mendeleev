@@ -131,6 +131,11 @@ def run(win, out_dir: str) -> None:
         settle()
         dlg.grab().save(str(out / "atomo_escena.png"))
         print(f"[captura] {out / 'atomo_escena.png'}")
+        dlg.t_spin.setValue(1200)                  # con calor: el sodio ya es gas y todos se agitan
+        settle()
+        dlg.grab().save(str(out / "atomo_escena_calor.png"))
+        print(f"[captura] {out / 'atomo_escena_calor.png'}")
+        dlg.t_spin.setValue(25)
         sc.clear()
         dlg.show_view("sample")
         dlg.close()
