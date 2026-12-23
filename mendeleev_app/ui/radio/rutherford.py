@@ -24,9 +24,12 @@ from PySide6.QtWidgets import (
     QPushButton, QScrollArea, QSizePolicy, QSlider, QToolButton, QVBoxLayout, QWidget,
 )
 
+from ...core import explain_radio
 from ...core import repository as repo
 from ...core import rutherford as ru
+from .. import settings as st
 from .. import theme as th
+from .simple_card import PHYS_KEY
 
 AR = QLocale(QLocale.Spanish, QLocale.Argentina)
 MAX_FLIGHT = 70          # α animadas a la vez en la vista del aparato (el resto solo destella)
@@ -721,6 +724,7 @@ class RutherfordPanel(QWidget):
             self._counters[key] = val
         sl.addLayout(grid)
         self.note = QLabel()
+        self.note.setTextFormat(Qt.RichText)
         self.note.setObjectName("RuNote")
         self.note.setWordWrap(True)
         sl.addWidget(self.note)
@@ -799,6 +803,8 @@ QDoubleSpinBox {{ min-width: 92px; }}
 """))
         self.view.restyle()
         self.hist.restyle()
+        if hasattr(self, "note"):
+            self._note()
 
     # ------------------------------------------------------------ parámetros
     def _element(self) -> dict:
@@ -839,21 +845,16 @@ QDoubleSpinBox {{ min-width: 92px; }}
         self._wake()
 
     def _note(self) -> None:
+        """En palabras; los números aparecen solo con «Ver la física» abierto (arriba)."""
         e = self._element()
-        d = ru.closest_approach(self.z, self.energy)
-        rn = ru.nuclear_radius(float(e.get("atomic_weight") or 2.5 * self.z)) + ru.nuclear_radius(4)
-        if self.model == ru.THOMSON:
-            text = ("Con el modelo de Thomson ninguna α encuentra una fuerza grande: se desvían apenas un grado "
-                    "y nunca vuelven. Así esperaban que saliera el experimento.")
-        elif d < rn:
-            text = (f"A {fmt(self.energy, 1)} MeV la α llega a {fmt(d, 1)} fm, menos que la suma de los radios "
-                    f"({fmt(rn, 1)} fm): toca el núcleo y la fuerza nuclear hace fallar la fórmula de Rutherford. "
-                    "Así se midió por primera vez el tamaño del núcleo.")
-        else:
-            text = (f"Acá el haz apunta cerca de los núcleos (hasta {fmt(ru.B_MAX)} fm) para ver más rebotes; "
-                    f"en la lámina real fue 1 de cada {fmt(ru.REAL_GOLD_RATIO)}. La α más cercana se queda a "
-                    f"{fmt(d, 1)} fm del núcleo.")
-        self.note.setText(text)
+        mass = float(e.get("atomic_weight") or 2.5 * self.z)
+        simple, science = explain_radio.rutherford_note(self.model, self.z, self.energy, mass, e["name"].lower())
+        if st.get_bool(PHYS_KEY, False):
+            simple += f"<br><span style='color:{th.current().text_faint}'>{science}</span>"
+        self.note.setText(simple)
+
+    def refresh_note(self) -> None:
+        self._note()
 
     # ------------------------------------------------------------ acciones
     def toggle(self) -> None:

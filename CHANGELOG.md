@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### 🔧 Cambiado
+- 🔧 **Rutherford: la nota del costado, en palabras comunes**. Debajo de los conteos ahora dice qué está pasando sin unidades raras («apuntamos cerca del núcleo para que veas más rebotes», «algunas llegan a chocar contra el núcleo», o el «budín blando» de Thomson). Los números en femtómetros y MeV aparecen solo si abrís **«▸ Ver la física»**.
+
 ### ✨ Agregado
 - 🌡️ **Escena 3D: el calor mueve los átomos**. La pestaña «Escena» suma un termómetro **«Frío — Calor»**: con frío los átomos casi ni se mueven y con calor no paran. Un sólido tiembla en su lugar, un líquido se hamaca y un gas va de acá para allá; los pesados se mueven más lento. Cada etiqueta dice si un montón de ese elemento estaría sólido, líquido o gas, y la explicación arranca con «el calor es que las cosas se muevan» (la física, en «▸ Ver la física»). Es el mismo valor que la temperatura de la ventana 3D.
 - ☢️ **Radiactividad explicada para cualquiera**. Cada pestaña arranca con una explicación con analogías: los átomos como **pochoclos en la olla** (Decaimiento), la **escalera** que se baja hasta quedar tranquilo (Cadenas), la **pelota de bowling, la bolita y la luz invisible** (Radiación), el **reloj de arena** (Datación) y las **pelotitas de ping-pong contra una pared de papel** (Rutherford). Decaimiento y Cadenas hablan del isótopo que elegiste («en el uranio-238, cada 4,46 mil millones de años, ¡como la edad de la Tierra!»). Las fórmulas pasan a **«▸ Ver la física»**, cerrado de entrada; si lo abrís, queda abierto en todas las pestañas y se recuerda.

@@ -6,11 +6,13 @@ Los textos usan HTML mínimo; las clases `alpha`, `beta` y `gamma` las colorea l
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from . import decay as dk
 from . import explain
 from . import repository as repo
+from . import rutherford as ru
 
 ALPHA = "<b class='alpha'>alfa (α)</b>"
 BETA = "<b class='beta'>beta (β)</b>"
@@ -121,6 +123,30 @@ def dating() -> RadioText:
                f"<b>Uranio–plomo:</b> el U-238 llega a Pb-206 en 14 pasos, con vida media de {u238}. "
                "Edad = ln(1 + Pb/U) / λ. Supone que el cristal nació sin plomo y que no perdió ni ganó nada.")
     return RadioText(simple, "las cuentas de la edad", science)
+
+
+def rutherford_note(model: str, z: int, energy: float, mass: float, name: str) -> tuple[str, str]:
+    """Nota de «Conteos por ángulo»: (lo que pasa, en palabras; los números, para «Ver la física»)."""
+    d = ru.closest_approach(z, energy)
+    touch = ru.nuclear_radius(mass) + ru.nuclear_radius(4)
+    speed = repo.format_number(energy, 1)
+    if model == ru.THOMSON:
+        simple = ("Si el átomo fuera un <b>budín blando</b>, las pelotitas lo cruzarían casi derecho y "
+                  "ninguna volvería. Eso esperaban ver.")
+        science = (f"Thomson: con α de {speed} MeV contra {name}, el desvío típico es de "
+                   f"{repo.format_number(math.degrees(ru.thomson_rms(z, energy)), 1)}° y la chance de pasar "
+                   "los 90° es prácticamente cero.")
+    elif d < touch:
+        simple = ("Van tan rápido que algunas llegan a <b>chocar contra el núcleo</b>. Ahí las cuentas de "
+                  "Rutherford ya no alcanzan: así se supo qué tamaño tiene.")
+        science = (f"A {speed} MeV la α llega a {repo.format_number(d, 1)} fm, menos que la suma de los radios "
+                   f"({repo.format_number(touch, 1)} fm): actúa la fuerza nuclear. 1 fm = 10⁻¹⁵ m.")
+    else:
+        simple = ("Acá apuntamos <b>cerca del núcleo</b> para que veas más rebotes. En la lámina de oro de "
+                  f"verdad volvía apenas 1 de cada {repo.format_number(ru.REAL_GOLD_RATIO, 0)}.")
+        science = (f"Haz hasta {repo.format_number(ru.B_MAX, 0)} fm del núcleo; con {speed} MeV, la α que va de "
+                   f"frente frena a {repo.format_number(d, 1)} fm. 1 fm = 10⁻¹⁵ m.")
+    return simple, science
 
 
 def rutherford() -> RadioText:

@@ -42,3 +42,16 @@ def test_todos_los_isotopos_tienen_texto(fn):
         if n.radioactive:
             t = fn(n)
             assert "None" not in t.simple + t.science and "—" not in t.simple, n.key
+
+
+@pytest.mark.parametrize("model,z,energy,clave", [
+    ("rutherford", 79, 7.7, "8.000"),
+    ("rutherford", 13, 30.0, "chocar"),
+    ("thomson", 79, 7.7, "budín"),
+])
+def test_nota_de_rutherford_sin_unidades_en_lo_simple(model, z, energy, clave):
+    simple, science = er.rutherford_note(model, z, energy, 2.3 * z, "oro")
+    assert clave in simple and simple.endswith(".")
+    assert not re.search(r"\bfm\b|MeV|°", simple)
+    assert "MeV" in science
+

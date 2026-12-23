@@ -97,8 +97,9 @@ química» / «Ver la física», cerrado de entrada y que recuerda si lo abriste
   Hecho (2026-12-21): tarjeta arriba de las cinco pestañas (`ui/radio/simple_card.py`, textos en
   `core/explain_radio.py`) con la analogía y «▸ Ver la física» cerrado de entrada, recordado y compartido entre
   pestañas (`radio/ver_fisica`). Decaimiento y Cadenas hablan del isótopo elegido.
-  - [ ] La nota de «Conteos por ángulo» de Rutherford todavía habla en fm y MeV: pasarla a palabras simples y
+  - [x] La nota de «Conteos por ángulo» de Rutherford todavía habla en fm y MeV: pasarla a palabras simples y
     llevar los números al desplegable.
+    Hecho (2026-12-23): `explain_radio.rutherford_note`; los números salen debajo de la nota con «Ver la física» abierto.
 - [ ] **Glosario con un clic**: las palabras difíciles (isótopo, mol, ion, catalizador, núcleo, entalpía)
   subrayadas; al pasar el mouse, una explicación de una línea.
 - [ ] **Modo de explicación** en la cinta o el menú: «Simple» (de entrada) / «Completo» (abre todos los

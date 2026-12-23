@@ -113,8 +113,9 @@ class RadioWindow(QDialog):
         self.shield = ShieldTab()
         self.dating = DatingTab()
         self.cards = [SimpleCard() for _ in range(5)]
+        self.rutherford = _rutherford_panel()
         for card, page, name in zip(self.cards, (self.decay, self.chain, self.shield, self.dating,
-                                                 _rutherford_panel()),
+                                                 self.rutherford),
                                     ("Decaimiento", "Cadenas", "Radiación", "Datación", "Rutherford")):
             card.toggled.connect(self._refresh_cards)
             self.tabs.addTab(with_card(card, page), name)
@@ -145,6 +146,9 @@ class RadioWindow(QDialog):
         """«Ver la física» se abre o se cierra en las cinco pestañas a la vez."""
         for c in self.cards:
             c.refresh()
+        note = getattr(self.rutherford, "refresh_note", None)   # sus números siguen al desplegable
+        if note:
+            note()
 
     # ------------------------------------------------------------ isótopo
     def set_nuclide(self, nuc: dk.Nuclide | None) -> None:
