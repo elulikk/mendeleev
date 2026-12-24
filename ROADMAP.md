@@ -143,9 +143,14 @@ existe (`ui/viewer3d/`, que hoy muestra la muestra del elemento) o en `QtQuick3D
   Hecho (2026-12-22): termómetro «Frío — Calor» en la pestaña «Escena», sincronizado con la temperatura de la
   ventana 3D. `core/atom.py` (`agitation`, `jitter`): amplitud y ritmo según temperatura, estado y peso, sin que
   los vecinos se toquen. Cada etiqueta dice sólido/líquido/gas.
-- [ ] **Reaccionar**: si los átomos elegidos forman algo del catálogo del Laboratorio, se acercan, comparten
+- [x] **Reaccionar**: si los átomos elegidos forman algo del catálogo del Laboratorio, se acercan, comparten
   o pasan electrones (enlace covalente o iónico animado) y quedan pegados como molécula (H₂O, NaCl,
   CO₂…). Usa el motor de `core/lab.py`; lo que no reacciona rebota.
+  Hecho (2026-12-24): botón «⚡ Reaccionar» / «Separar» en la «Escena». `core/bond.py` arma las moléculas
+  (catálogo primero, estimación del Laboratorio si el par no está, H₂/O₂/N₂ y halógenos de a pares) y dice qué
+  falta; `core/explain_bond.py` lo cuenta en simple + «Ver la física». Iónico: el electrón viaja y aparecen
+  Na⁺/Cl⁻; covalente: electrones compartidos girando entre los dos. No mira la temperatura para reaccionar
+  (se aclara en la física). Las moléculas se ven de frente, no giran como conjunto.
 - [ ] **Decaimiento en vivo**: con un átomo radiactivo (uranio, radón, carbono 14) en la escena, cada tanto
   (al azar, con la vida media acelerada) el núcleo larga una partícula: α (2 protones + 2 neutrones que
   salen volando), β (un electrón y un neutrón que pasa a protón) o un destello γ; el átomo cambia de

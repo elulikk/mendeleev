@@ -136,6 +136,15 @@ def run(win, out_dir: str) -> None:
         dlg.grab().save(str(out / "atomo_escena_calor.png"))
         print(f"[captura] {out / 'atomo_escena_calor.png'}")
         dlg.t_spin.setValue(25)
+        for name, zs in (("agua", (1, 8, 1)), ("sal", (11, 17)), ("rebote", (2, 8, 10))):
+            sc.clear()                             # «Reaccionar»: covalente, iónico y lo que no se junta
+            for z in zs:
+                sc.add_atom(repo.by_z(z))
+            sc.toggle_reaction()
+            sc.canvas.freeze(1.7)
+            settle()
+            dlg.grab().save(str(out / f"atomo_reaccion_{name}.png"))
+            print(f"[captura] {out / f'atomo_reaccion_{name}.png'}")
         sc.clear()
         dlg.show_view("sample")
         dlg.close()
